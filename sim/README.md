@@ -68,6 +68,20 @@ IDE (CLion/VSCode) it shows up under the `display-sim` environment as the
 - **State** (settings, profiles, shot history) persists under `sim_data/`
   (git-ignored). Delete it to start fresh.
 
+## Automatic tests
+
+`sim/tests` operates the simulator like a person would: it touches the screen, presses the buttons and uses the web UI,
+and checks what the machine does. It runs on a virtual screen, so no window opens. Linux only; needs Node 22 and
+`sudo apt install xvfb libxtst6`.
+
+```shell
+pio run -e display-sim-amoled && python3 sim/tests/run.py                       # AMOLED panel
+pio run -e display-sim && SIM_ENV=display-sim python3 sim/tests/run.py          # LCD panel
+scripts/coverage.sh                                                             # with the unit tests, reports the coverage
+```
+
+`SIM_TEST_WORKERS` sets how many tests run at the same time (default 4).
+
 ## 3. How it works
 
 Everything simulator-only lives here in `sim/`; the firmware in `src/` is built

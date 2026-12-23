@@ -1,0 +1,80 @@
+"""What must not happen to a running machine: lost links, updates and restarts at the wrong moment, and lost Wi-Fi."""
+
+import time
+import unittest
+
+from simulator import BREW, STANDBY, START_BUTTON, Simulator, wait_for
+
+BUSY, OK = 409, 200
+UPDATE_FAILED = 5
+AUTOTUNE = {"tp": "req:autotune-start", "samples": 4}
+
+
+class MachineTest(unittest.TestCase):
+    def simulator(self, **env):
+        sim = Simulator({"idleBrightnessTimeout": 0, "standbyTimeout": 900}, **env)
+        self.addCleanup(sim.close)
+        return sim
+
+    def with_running_shot(self):
+        sim = self.simulator()
+        sim.tap()
+        self.assertTrue(wait_for(lambda: sim.mode() == BREW))
+        sim.tap(START_BUTTON)
+        self.assertTrue(wait_for(sim.active))
+        return sim
+
+    def assertRestarts(self, sim):
+        """The simulator quits where the device restarts."""
+        self.assertIn(sim.post(restart=1), (OK, 0))
+        self.assertTrue(wait_for(lambda: not sim.running()))
+
+    def test_a_shot_does_not_go_on_after_a_lost_link(self):
+        sim = self.with_running_shot()
+        sim.key("c")
+        self.assertTrue(wait_for(lambda: sim.mode() == STANDBY))
+        sim.key("c")
+        time.sleep(2)
+        self.assertEqual((STANDBY, False), (sim.mode(), sim.active()))
+
+    def test_restart_waits_for_the_shot(self):
+        sim = self.with_running_shot()
+        self.assertEqual(BUSY, sim.post(restart=1))
+        self.assertTrue(sim.running() and sim.active())
+        sim.state({"tp": "req:process:deactivate"})
+        self.assertTrue(wait_for(lambda: not sim.active()))
+        self.assertRestarts(sim)
+
+    def test_update_is_refused_during_a_shot(self):
+        sim = self.with_running_shot()
+        self.assertIn(UPDATE_FAILED, sim.state({"tp": "req:ota-start", "cp": "display"})["phases"])
+        self.assertTrue(sim.active())
+
+    def test_a_lost_autotune_answer_does_not_block_the_machine(self):
+        sim = self.simulator()
+        sim.state({**AUTOTUNE, "time": 1})
+        started = time.time()
+        sim.key("c")
+        time.sleep(3)
+        sim.key("c")
+        self.assertEqual(BUSY, sim.post(restart=1))
+        time.sleep(max(0, started + 33 - time.time()))  # the test time plus 30 seconds
+        self.assertRestarts(sim)
+
+    def test_an_error_ends_autotune(self):
+        sim = self.simulator()
+        sim.state({**AUTOTUNE, "time": 120})
+        self.assertEqual(BUSY, sim.post(restart=1))
+        sim.key("e")
+        time.sleep(0.5)
+        self.assertRestarts(sim)
+
+    def test_wifi_comes_back_after_a_slow_router(self):
+        sim = self.simulator(GAGGIMATE_SIM_WIFI_AFTER="15")
+        access_point = sim.settings()["deviceIp"]
+        self.assertEqual("4.4.4.1", access_point)
+        self.assertTrue(wait_for(lambda: sim.settings()["deviceIp"] != access_point, 75))
+
+
+if __name__ == "__main__":
+    unittest.main()
