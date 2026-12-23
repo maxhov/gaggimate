@@ -18,6 +18,7 @@ using progress_callback_t = std::function<void(uint8_t phase, int progress)>;
 
 class GitHubOTA {
   public:
+    // An empty controller_firmware_name makes this display-only: the controller is never offered or sent an update.
     GitHubOTA(const String &display_version, const String &controller_version, const String &release_url,
               const phase_callback_t &phase_callback, const progress_callback_t &progress_callback,
               const String &firmware_name = "firmware.bin", const String &filesystem_name = "filesystem.bin",
@@ -32,6 +33,7 @@ class GitHubOTA {
     void setControllerVersion(const String &controller_version);
 
   private:
+    bool updatesController() const { return !_controller_firmware_name.isEmpty(); }
     bool flashDisplayFirmware(const String &url);
     void setPhase(uint8_t newPhase);
 
