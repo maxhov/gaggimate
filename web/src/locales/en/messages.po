@@ -5787,6 +5787,7 @@ msgstr "The machine has been in steam mode for 5 minutes."
 msgid "The machine is busy, try again in a moment."
 msgstr "The machine is busy, try again in a moment."
 
+#: src/pages/Settings/tabs/SystemTab.jsx
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The machine is busy. Stop the running process and try again."
 msgstr "The machine is busy. Stop the running process and try again."

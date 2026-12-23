@@ -20,7 +20,7 @@ class GitHubOTA {
         : _version(display_version) {}
 
     void init() {}
-    void checkForUpdates() {}
+    bool checkForUpdates() { return true; }
     bool isUpdateAvailable(bool = false) const { return false; }
     String getCurrentVersion() const { return _version; }
     uint32_t getReleaseProtocol() const { return 0; }

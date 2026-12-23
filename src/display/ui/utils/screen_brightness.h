@@ -5,7 +5,8 @@
 #include <cstdint>
 
 // Brightness levels are 0 (dark) to 16 (full), as in Settings.
-constexpr int FAULT_MIN_BRIGHTNESS = 8; // half brightness: red text is hard to read below that
+constexpr int FAULT_MIN_BRIGHTNESS = 8;       // half brightness: red text is hard to read below that
+constexpr uint32_t MIN_STANDBY_LIT_MS = 3000; // the first tap lights standby: leave time for the second, which wakes the machine
 
 struct BrightnessSettings {
     int main = 16;
@@ -36,7 +37,8 @@ inline int screenBrightness(const BrightnessState &state, const BrightnessSettin
     const int main = std::max(settings.main, 1); // 0 would black out every screen for good
     if (state.busy)
         return main;
-    const bool standbyExpired = std::min(state.sinceStandbyMs, state.sinceTouchMs) >= settings.standbyTimeoutMs;
+    const bool standbyExpired =
+        std::min(state.sinceStandbyMs, state.sinceTouchMs) >= std::max(settings.standbyTimeoutMs, MIN_STANDBY_LIT_MS);
     if (state.fault)
         return std::max(standbyExpired ? std::min(settings.standby, main) : main, FAULT_MIN_BRIGHTNESS);
 
@@ -48,9 +50,9 @@ inline int screenBrightness(const BrightnessState &state, const BrightnessSettin
 }
 
 // True when the next tap should only light the screen, not press what is under the finger.
-// Not when idling left the screen as bright as it was: then nothing tells the user that a first tap is needed.
+// Not when the screen is as bright as ever: then nothing tells the user that a first tap is needed.
 inline bool tapOnlyWakes(const BrightnessState &state, const BrightnessSettings &settings) {
-    return isIdle(state, settings) && !state.standbyScreen && settings.idle < std::max(settings.main, 1);
+    return screenBrightness(state, settings) < std::max(settings.main, 1);
 }
 
 #endif // SCREEN_BRIGHTNESS_H

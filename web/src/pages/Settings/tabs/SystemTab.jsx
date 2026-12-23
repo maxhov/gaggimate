@@ -360,7 +360,8 @@ export function SystemTab() {
   // Firmware without a choice of source does not report one.
   const source = formData.source && (pickedSource ?? formData.source);
   // The buttons install from the saved source, so they wait until the choice on screen is saved.
-  const cannotUpdate = submitting || source !== formData.source;
+  const machineBusy = Boolean(machine.value.status.process?.a);
+  const cannotUpdate = submitting || machineBusy || source !== formData.source;
 
   return (
     <div className='space-y-4 sm:space-y-6 lg:grid lg:grid-cols-2 lg:gap-4'>
@@ -498,6 +499,13 @@ export function SystemTab() {
                   Version {formData.latestVersion} can't be installed: it may not work with the
                   firmware on your controller. Update the controller over USB first.
                 </Trans>
+              </span>
+            </div>
+          )}
+          {machineBusy && (
+            <div role='status' className='alert text-sm md:col-span-2'>
+              <span>
+                <Trans>The machine is busy. Stop the running process and try again.</Trans>
               </span>
             </div>
           )}

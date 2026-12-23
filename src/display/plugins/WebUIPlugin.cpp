@@ -56,6 +56,10 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
         OTA_DISPLAY_FIRMWARE, OTA_DISPLAY_FILESYSTEM, OTA_CONTROLLER_FIRMWARE);
     pluginManager->on("controller:wifi:connect", [this](Event const &event) {
         apMode = event.getInt("AP");
+        if (!apMode && dnsServer != nullptr) { // the access point made way for the normal Wi-Fi
+            dnsServer->stop();
+            dnsServer.reset();
+        }
         start();
     });
     // Intentionally do NOT stop the server on a WiFi disconnect: the listen
@@ -78,14 +82,11 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
 }
 
 void WebUIPlugin::loop() {
-    // The page may have asked for this before the source or the controller changed, so check again.
-    if (updating && !updateFitsController()) {
-        ESP_LOGE("WebUIPlugin", "Refusing an update that does not fit the controller");
+    if (updating && !canStartUpdate()) {
         updateOTAProgress(PHASE_FAILED, 0);
         updating = false;
     }
     if (updating) {
-        ota->setReleaseUrl(releaseUrl());
         // Pass which component is being flashed: a controller update streams the
         // firmware over the controller link (BLE wants low latency), a display update
         // is over Wi-Fi (wants BLE to stay out of the radio's way). "" = both.
@@ -105,10 +106,7 @@ void WebUIPlugin::loop() {
     // (not now > last + interval) keeps the interval check millis()-rollover-safe.
     if (!controller->isActive() && (lastUpdateCheck == 0 || now - lastUpdateCheck > UPDATE_CHECK_INTERVAL)) {
         lastUpdateCheck = now; // before the check: a source saved while it runs resets this for another one
-        const char *url = releaseUrl();
-        ota->setReleaseUrl(url);
-        ota->checkForUpdates();
-        checkedUrl = url;
+        checkForUpdates();
         pluginManager->trigger("ota:update:status", "value",
                                isSourceChecked() && ota->isUpdateAvailable() && updateFitsController());
         updateOTAStatus(ota->getCurrentVersion());
@@ -321,6 +319,33 @@ bool WebUIPlugin::updateFitsController() const {
                              gm_proto::PROTOCOL_VERSION, controller->getSystemInfo().protocolVersion);
 }
 
+bool WebUIPlugin::checkForUpdates() {
+    const char *url = releaseUrl();
+    ota->setReleaseUrl(url);
+    const bool checked = ota->checkForUpdates();
+    checkedUrl = url;
+    return checked;
+}
+
+// The page shows the result of a check of up to 30 minutes ago. The release may have been replaced since, under the same
+// address, so what is installed must be checked right before. Busy is asked last: the check takes a few seconds.
+bool WebUIPlugin::canStartUpdate() {
+    if (!controller->isBusy() && !checkForUpdates()) {
+        ESP_LOGE("WebUIPlugin", "Refusing an update: the release could not be checked");
+        return false;
+    }
+    if (controller->isBusy()) {
+        ESP_LOGE("WebUIPlugin", "Refusing an update while the machine is busy");
+        return false;
+    }
+    // Another source may have been saved during the check, and each source has its own rule for what fits.
+    if (!isSourceChecked() || !updateFitsController()) {
+        ESP_LOGE("WebUIPlugin", "Refusing an update that does not fit the controller");
+        return false;
+    }
+    return true;
+}
+
 void WebUIPlugin::handleOTASettings(JsonDocument &request) {
     if (request["update"].as<bool>()) {
         if (!request["channel"].isNull()) {
@@ -336,12 +361,12 @@ void WebUIPlugin::handleOTASettings(JsonDocument &request) {
 }
 
 void WebUIPlugin::handleOTAStart(JsonDocument &request) {
-    updating = true;
     if (request["cp"].is<String>()) {
         updateComponent = request["cp"].as<String>();
     } else {
         updateComponent = "";
     }
+    updating = true; // last: loop() runs on another task and reads the component
 }
 
 // Booleans are only touched when present, so a partial POST keeps the rest (GM-214).
@@ -417,6 +442,11 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
     const bool hardwareSupported =
         controller->getSystemInfo().capabilities.dualBoiler && !controller->getSystemInfo().protocolMismatch;
     if (request->method() == HTTP_POST) {
+        if (request->hasArg("restart") && controller->isBusy()) {
+            request->send(409, "application/json",
+                          "{\"error\":\"The machine is busy. Stop the running process and try again.\"}");
+            return;
+        }
         if (request->hasArg("setupStep")) {
             const String step = request->arg("setupStep");
             if (step != "machine" && step != "tests" && step != "plugins" && step != "wifi" && step != "done" &&

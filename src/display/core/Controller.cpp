@@ -36,6 +36,7 @@
 #include <display/plugins/mDNSPlugin.h>
 #endif
 #include <display/util/PsramAllocator.h>
+#include <display/util/WifiRetry.h>
 #if defined(GAGGIMATE_HEADLESS)
 #include <display/drivers/HeadlessDriver.h>
 #elif defined(GAGGIMATE_SIM)
@@ -291,6 +292,9 @@ void Controller::setupBluetooth() {
         steamLevelKnown = false;
         controlStateSent = false;
         settleResendAt = 0;
+        // Ends a running process, or it would go on with the pump when the link comes back. For a new link too: a quick
+        // reconnect replaces the disconnect that is still waiting to be handled.
+        deactivate();
         if (connected) {
             waitingForController = false;
             applyConnectionPriority(true);
@@ -363,12 +367,13 @@ void Controller::setupBluetooth() {
         // event. Don't latch this->error (would gate future setupBluetooth).
         if (error == ERROR_CODE_AUTOTUNE_TIMEOUT) {
             ESP_LOGW(LOG_TAG, "Autotune timed out — previous PID preserved");
-            autotuning = false;
-            pluginManager->trigger("controller:autotune:failed");
+            failAutotune();
             return;
         }
         if (error != ERROR_CODE_TIMEOUT && error != this->error) {
             this->error = error;
+            if (autotuning) // the controller has stopped it
+                failAutotune();
             deactivate();
             setMode(MODE_STANDBY);
             pluginManager->trigger(F("controller:error"));
@@ -382,8 +387,7 @@ void Controller::setupBluetooth() {
         if (!std::isfinite(Kp) || !std::isfinite(Ki) || !std::isfinite(Kd) || !std::isfinite(Kf) || Kp <= 0.0f ||
             (Kp + Ki + Kd) <= 0.0f) {
             ESP_LOGW(LOG_TAG, "Rejecting autotune result: invalid gains, preserving existing PID");
-            autotuning = false;
-            pluginManager->trigger("controller:autotune:failed");
+            failAutotune();
             return;
         }
         char pid[64];
@@ -489,6 +493,15 @@ void Controller::onIncompatibleController(const String &infoJson) {
     systemInfo.capabilities.hwScale = doc["cp"]["hs"].as<bool>();
 }
 
+static void startClock(const Settings &settings) {
+    configTzTime(resolve_timezone(settings.getTimezone()), NTP_SERVER);
+    setenv("TZ", resolve_timezone(settings.getTimezone()), 1);
+    tzset();
+    sntp_set_sync_mode(SNTP_SYNC_MODE_SMOOTH);
+    sntp_setservername(0, NTP_SERVER);
+    sntp_init();
+}
+
 void Controller::setupWifi() {
     // Generate and persist a WPA2 AP password on first start
     if (settings.getWifiApPassword().isEmpty()) {
@@ -496,6 +509,7 @@ void Controller::setupWifi() {
     }
 
     if (settings.getWifiSsid() != "" && settings.getWifiPassword() != "") {
+        wifiConfigured = true;
         WiFi.setHostname(settings.getMdnsName().c_str());
         WiFi.mode(WIFI_STA);
         WiFi.setAutoReconnect(true);
@@ -553,12 +567,7 @@ void Controller::setupWifi() {
         if (WiFi.status() == WL_CONNECTED) {
             ESP_LOGI(LOG_TAG, "Connected to %s with IP address %s", settings.getWifiSsid().c_str(),
                      WiFi.localIP().toString().c_str());
-            configTzTime(resolve_timezone(settings.getTimezone()), NTP_SERVER);
-            setenv("TZ", resolve_timezone(settings.getTimezone()), 1);
-            tzset();
-            sntp_set_sync_mode(SNTP_SYNC_MODE_SMOOTH);
-            sntp_setservername(0, NTP_SERVER);
-            sntp_init();
+            startClock(settings);
         } else {
             WiFi.disconnect(true, true);
             ESP_LOGI(LOG_TAG, "Timed out while connecting to WiFi");
@@ -567,10 +576,11 @@ void Controller::setupWifi() {
     }
     if (WiFi.status() != WL_CONNECTED) {
         isApConnection = true;
+        lastWifiTry = millis();
         const String apPassword = settings.getWifiApPassword();
         // WPA2 requires >= 8 chars; fall back to an open AP if somehow shorter.
         const bool secured = apPassword.length() >= WIFI_AP_PASSWORD_MIN_LENGTH;
-        // APSTA keeps an idle station for setup-wizard network scans; it never connects until the next boot
+        // APSTA keeps an idle station for setup-wizard network scans; it only connects through retryWifi()
         WiFi.setAutoReconnect(false);
         WiFi.mode(WIFI_AP_STA);
         WiFi.softAPConfig(WIFI_AP_IP, WIFI_AP_IP, WIFI_SUBNET_MASK);
@@ -600,6 +610,23 @@ void Controller::setupWifi() {
     }
 }
 
+// The access point is a way in when the saved Wi-Fi does not work, but that may just be a router that is still starting.
+void Controller::retryWifi() {
+    if (!wifiConfigured || !wifiRetryDue(millis() - lastWifiTry, WiFi.softAPgetStationNum(), isBusy()))
+        return;
+    lastWifiTry = millis();
+    ESP_LOGI(LOG_TAG, "Trying %s again", settings.getWifiSsid().c_str());
+    WiFi.begin(settings.getWifiSsid(), settings.getWifiPassword()); // returns at once; STA_GOT_IP reports success
+}
+
+void Controller::leaveAccessPoint() {
+    ESP_LOGI(LOG_TAG, "Connected to %s, closing the access point", settings.getWifiSsid().c_str());
+    isApConnection = false;
+    WiFi.mode(WIFI_STA);
+    WiFi.setAutoReconnect(true);
+    startClock(settings);
+}
+
 void Controller::loop() {
     // Act on WiFi link-state changes flagged by the (small-stack) event task here
     // on the main loop. Disconnect before connect so a flap is ordered correctly.
@@ -609,8 +636,15 @@ void Controller::loop() {
     }
     if (wifiConnectedPending) {
         wifiConnectedPending = false;
+        if (isApConnection && WiFi.status() == WL_CONNECTED)
+            leaveAccessPoint();
         pluginManager->trigger("controller:wifi:connect", "AP", isApConnection ? 1 : 0);
     }
+    if (isApConnection)
+        retryWifi();
+    // The controller always ends autotune within the test time, but its answer is lost when the link is down at that moment.
+    if (autotuning && static_cast<long>(millis() - autotuneDeadline) >= 0)
+        failAutotune();
 
     warnings.loop();
     pluginManager->loop();
@@ -764,6 +798,8 @@ bool Controller::isUpdating() const { return updating; }
 
 bool Controller::isAutotuning() const { return autotuning; }
 
+bool Controller::isBusy() const { return isActive() || isUpdating() || isAutotuning() || isWaterValveActive(); }
+
 bool Controller::isReady() const { return !isUpdating() && !isErrorState() && !isAutotuning() && isMachineHardwareReady(); }
 
 const char *systemStateKey(SystemState state) {
@@ -820,9 +856,15 @@ void Controller::autotune(int testTime, int samples, int heaterWattage) {
     if (mode != MODE_STANDBY) {
         activateStandby();
     }
+    autotuneDeadline = millis() + (testTime > 0 ? testTime : DEFAULT_AUTOTUNE_TIME_S) * 1000UL + AUTOTUNE_GRACE_MS;
     autotuning = true;
     comms.sendAutotune(testTime, samples, heaterWattage);
     pluginManager->trigger("controller:autotune:start");
+}
+
+void Controller::failAutotune() {
+    autotuning = false;
+    pluginManager->trigger("controller:autotune:failed");
 }
 
 void Controller::startProcess(Process *process) {

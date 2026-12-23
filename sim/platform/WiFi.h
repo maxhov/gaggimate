@@ -5,7 +5,9 @@
 
 #include "IPAddress.h"
 #include "WString.h"
+#include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <functional>
 #include <stdint.h>
 #include <utility>
@@ -110,6 +112,11 @@ class WiFiClass {
     bool begin(const char *ssid, const char *pass = nullptr) {
         (void)ssid;
         (void)pass;
+        // GAGGIMATE_SIM_WIFI_AFTER=<seconds>: a router that starts slower than the display.
+        static const time_t up =
+            time(nullptr) + atoi(getenv("GAGGIMATE_SIM_WIFI_AFTER") ? getenv("GAGGIMATE_SIM_WIFI_AFTER") : "0");
+        if (time(nullptr) < up)
+            return false;
         _status = WL_CONNECTED;
         _ip = IPAddress(192, 168, 1, 123);
         fireConnect();

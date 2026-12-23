@@ -25,7 +25,8 @@ class GitHubOTA {
               const String &controller_firmware_name = "controller.bin");
 
     void init();
-    void checkForUpdates();
+    // False when the release could not be read; the result of the last good check then stays.
+    bool checkForUpdates();
     bool isUpdateAvailable(bool controller = false) const;
     String getCurrentVersion() const;
     // Protocol version from the release's protocol.txt; 0 = unknown.

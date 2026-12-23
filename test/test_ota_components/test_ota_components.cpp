@@ -100,7 +100,8 @@ class ResumableDownloader {
 static String releaseVersion;
 static String releaseProtocol;
 static std::vector<std::string> fileRequests;
-static String get_updated_base_url_via_redirect(WiFiClientSecure &, String &) { return ""; }
+static String redirectUrl; // set for a release behind a "latest" link
+static String get_updated_base_url_via_redirect(WiFiClientSecure &, String &) { return redirectUrl; }
 static String get_updated_version_via_txt_file(WiFiClientSecure &, String &) { return releaseVersion; }
 static String get_release_file(WiFiClientSecure &, const String &url) { return fileRequests.push_back(url), releaseProtocol; }
 static bool update_required(semver_t latest, semver_t current) { return latest > current; }
@@ -127,6 +128,7 @@ void setUp() {
     restarts = 0;
     releaseVersion = "v1.10.0-12-gbbbbbbbb";
     releaseProtocol = "16\n";
+    redirectUrl = "";
     fileRequests.clear();
 }
 void tearDown() {}
@@ -198,6 +200,29 @@ void test_failed_check_of_the_same_repository_keeps_the_offer() {
     ota.setReleaseUrl(URL);
     ota.checkForUpdates();
     TEST_ASSERT_TRUE(ota.isUpdateAvailable(false));
+}
+
+void test_failed_check_keeps_the_address_of_the_offer() {
+    redirectUrl = "https://example.test/releases/download/v1.11.0/";
+    GitHubOTA ota = makeOta("");
+    ota.checkForUpdates();
+    redirectUrl = ""; // GitHub cannot be reached for a moment
+    releaseVersion = "";
+    ota.checkForUpdates();
+    ota.update(true, true, nullptr);
+    TEST_ASSERT_EQUAL(1, displayDownloads.size());
+    TEST_ASSERT_EQUAL_STRING("https://example.test/releases/download/v1.11.0/display-firmware.bin", displayDownloads[0].c_str());
+}
+
+void test_check_tells_whether_it_worked() {
+    GitHubOTA ota = makeOta("");
+    TEST_ASSERT_TRUE(ota.checkForUpdates());
+    releaseVersion = "";
+    TEST_ASSERT_FALSE(ota.checkForUpdates());
+    redirectUrl = "https://example.test/releases/download/v1.11.0/";
+    TEST_ASSERT_TRUE(ota.checkForUpdates());
+    redirectUrl = "https://example.test/login/"; // not a release
+    TEST_ASSERT_FALSE(ota.checkForUpdates());
 }
 
 void test_update_waits_for_a_check_of_the_new_repository() {
@@ -277,6 +302,8 @@ int main() {
     RUN_TEST(test_same_version_is_not_an_update);
     RUN_TEST(test_switching_repository_drops_the_old_offer);
     RUN_TEST(test_failed_check_of_the_same_repository_keeps_the_offer);
+    RUN_TEST(test_failed_check_keeps_the_address_of_the_offer);
+    RUN_TEST(test_check_tells_whether_it_worked);
     RUN_TEST(test_update_waits_for_a_check_of_the_new_repository);
     RUN_TEST(test_release_protocol_comes_with_the_offer);
     RUN_TEST(test_release_protocol_is_not_kept_for_another_version);

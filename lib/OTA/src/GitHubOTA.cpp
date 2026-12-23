@@ -37,12 +37,13 @@ void GitHubOTA::init() {
     _controller_ota.init([this](int progress) { _progress_callback(PHASE_CONTROLLER_FW, progress); });
 }
 
-void GitHubOTA::checkForUpdates() {
+bool GitHubOTA::checkForUpdates() {
     const char *TAG = "checkForUpdates";
 
     if (_checked_url != _release_url) {
         // Another repository or channel: the last result says nothing about it, also when this check fails.
         _checked_url = _release_url;
+        _latest_url = "";
         _latest_version_string = "";
         semver_free(&_latest_version);
         _latest_version = {0, 0, 0, nullptr, nullptr};
@@ -51,35 +52,38 @@ void GitHubOTA::checkForUpdates() {
         _controller_update_required = false;
     }
 
-    _latest_url = get_updated_base_url_via_redirect(_wifi_client, _release_url);
-    if (_latest_url != "") {
-        ESP_LOGI(TAG, "base_url %s\n", _latest_url.c_str());
+    // Only stored once the check worked: a failed one must not change the address of the update on offer.
+    String latest_url = get_updated_base_url_via_redirect(_wifi_client, _release_url);
+    if (latest_url != "") {
+        ESP_LOGI(TAG, "base_url %s\n", latest_url.c_str());
 
-        auto last_slash = _latest_url.lastIndexOf('/', _latest_url.length() - 2);
-        auto semver_str = _latest_url.substring(last_slash + 1);
+        auto last_slash = latest_url.lastIndexOf('/', latest_url.length() - 2);
+        auto semver_str = latest_url.substring(last_slash + 1);
         semver_str.replace("/", "");
         if (semver_str.substring(0, 1) != "v") {
             ESP_LOGW(TAG, "not a valid version URL");
-            return;
+            return false;
         }
         semver_str = semver_str.substring(1);
         ESP_LOGI(TAG, "semver_str %s\n", semver_str.c_str());
+        _latest_url = latest_url;
         _latest_version_string = semver_str;
         semver_free(&_latest_version);
         _latest_version = from_string(semver_str.c_str());
         _screen_update_required = update_required(_latest_version, _version);
         _controller_update_required = updatesController() && update_required(_latest_version, _controller_version);
     } else {
-        _latest_url = _release_url + "/";
-        _latest_url.replace("tag", "download");
-        String version = get_updated_version_via_txt_file(_wifi_client, _latest_url);
+        latest_url = _release_url + "/";
+        latest_url.replace("tag", "download");
+        String version = get_updated_version_via_txt_file(_wifi_client, latest_url);
 
         if (version.length() == 0) {
             ESP_LOGW(TAG, "version.txt did not return a valid version string");
-            return;
+            return false;
         }
 
         version = version.substring(1);
+        _latest_url = latest_url;
         if (_latest_version_string != version)
             _release_protocol = 0;
         _latest_version_string = version;
@@ -90,6 +94,7 @@ void GitHubOTA::checkForUpdates() {
         if (_screen_update_required && _release_protocol == 0)
             _release_protocol = strtoul(get_release_file(_wifi_client, _latest_url + "protocol.txt").c_str(), nullptr, 10);
     }
+    return true;
 }
 
 String GitHubOTA::getCurrentVersion() const { return _latest_version_string; }

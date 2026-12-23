@@ -48,6 +48,8 @@ class WebUIPlugin : public Plugin {
     const char *releaseUrl() const;
     bool isSourceChecked() const;
     bool updateFitsController() const;
+    bool checkForUpdates();
+    bool canStartUpdate();
     void handleOTAStart(JsonDocument &request);
 
     // HTTP handlers

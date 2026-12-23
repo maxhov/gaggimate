@@ -194,7 +194,30 @@ void test_tap_works_at_once_when_the_screen_did_not_get_darker() {
     TEST_ASSERT_FALSE(tapOnlyWakes(brewScreen(LONG, LONG), cfg));
 }
 
-void test_tap_on_standby_still_wakes_the_machine() { TEST_ASSERT_FALSE(tapOnlyWakes(standbyScreen(LONG, LONG), settings())); }
+void test_first_tap_on_a_black_standby_screen_only_lights_it() {
+    TEST_ASSERT_TRUE(tapOnlyWakes(standbyScreen(LONG, LONG), settings()));
+    BrightnessState lcd = standbyScreen(LONG, LONG);
+    lcd.amoled = false;
+    TEST_ASSERT_TRUE(tapOnlyWakes(lcd, settings()));
+}
+
+// The web UI saves an empty timeout as 0. Every tap would then only light the screen and never wake the machine.
+void test_tap_lights_standby_long_enough_for_a_second_tap() {
+    BrightnessSettings cfg = settings();
+    cfg.standbyTimeoutMs = 0;
+    TEST_ASSERT_TRUE(tapOnlyWakes(standbyScreen(LONG, LONG), cfg));
+    TEST_ASSERT_EQUAL(16, screenBrightness(standbyScreen(LONG, 2000), cfg));
+    TEST_ASSERT_FALSE(tapOnlyWakes(standbyScreen(LONG, 2000), cfg));
+}
+
+void test_tap_on_a_lit_standby_screen_wakes_the_machine() {
+    TEST_ASSERT_FALSE(tapOnlyWakes(standbyScreen(59999, LONG), settings()));
+    TEST_ASSERT_FALSE(tapOnlyWakes(standbyScreen(LONG, 0), settings()));
+    BrightnessSettings cfg = settings();
+    cfg.standby = cfg.main; // standby never gets darker
+    cfg.idleTimeoutMs = 0;
+    TEST_ASSERT_FALSE(tapOnlyWakes(standbyScreen(LONG, LONG), cfg));
+}
 
 int main(int, char **) {
     UNITY_BEGIN();
@@ -222,6 +245,8 @@ int main(int, char **) {
     RUN_TEST(test_idle_is_never_brighter_than_main);
     RUN_TEST(test_first_tap_on_a_dimmed_screen_only_wakes_it);
     RUN_TEST(test_tap_works_at_once_when_the_screen_did_not_get_darker);
-    RUN_TEST(test_tap_on_standby_still_wakes_the_machine);
+    RUN_TEST(test_first_tap_on_a_black_standby_screen_only_lights_it);
+    RUN_TEST(test_tap_lights_standby_long_enough_for_a_second_tap);
+    RUN_TEST(test_tap_on_a_lit_standby_screen_wakes_the_machine);
     return UNITY_END();
 }

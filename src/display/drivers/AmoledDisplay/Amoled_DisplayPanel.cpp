@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <esp_adc_cal.h>
 
+static constexpr uint8_t TOUCH_MAX_POINTS = 2;
+
 Amoled_DisplayPanel::Amoled_DisplayPanel(const AmoledHwConfig &hw_config)
     : hwConfig(hw_config), displayBus(nullptr), display(nullptr), _touchDrv(nullptr), _wakeupMethod(WAKEUP_FROM_NONE),
       _sleepTimeUs(0), currentBrightness(0) {
@@ -147,7 +149,14 @@ void Amoled_DisplayPanel::wakeup() {}
 
 uint8_t Amoled_DisplayPanel::getPoint(int16_t *x_array, int16_t *y_array, uint8_t get_point) {
     if (touchType == TOUCH_CST92XX) {
-        return _touchDrv->getPoint(x_array, y_array, _touchDrv->getSupportTouchPoint());
+        // This driver needs room for every finger it supports, which is more than the caller asks for.
+        int16_t x[TOUCH_MAX_POINTS] = {};
+        int16_t y[TOUCH_MAX_POINTS] = {};
+        const uint8_t supported = std::min(_touchDrv->getSupportTouchPoint(), TOUCH_MAX_POINTS);
+        const uint8_t points = std::min(_touchDrv->getPoint(x, y, supported), get_point);
+        std::copy_n(x, points, x_array);
+        std::copy_n(y, points, y_array);
+        return points;
     }
 
     if (!_touchDrv || !_touchDrv->isPressed()) {

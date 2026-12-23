@@ -84,8 +84,8 @@ void BLEScalePlugin::setup(Controller *controller, PluginManager *manager) {
     manager->on("controller:bluetooth:connect", [this](Event const &) {
         if (this->controller != nullptr && this->controller->getMode() != MODE_STANDBY) {
             ESP_LOGI("BLEScalePlugin", "Resuming scanning");
-            scan();
             active = true;
+            scan();
         }
     });
     manager->on("controller:bluetooth:disconnect", [this](Event const &) {
@@ -102,9 +102,9 @@ void BLEScalePlugin::setup(Controller *controller, PluginManager *manager) {
     manager->on("controller:mode:change", [this](Event const &event) {
         if (event.getInt("value") != MODE_STANDBY) {
             ESP_LOGI("BLEScalePlugin", "Resuming scanning");
-            scan();
             active = true;
             shutdownPending = false;
+            scan();
         } else {
             shutdownPending = true;
             active = false;
@@ -142,6 +142,10 @@ void BLEScalePlugin::loop() {
     }
     const unsigned long now = millis();
     if (scanRequested.exchange(false)) {
+        // Started here and not in scan(): without a saved scale, update() stops every scan that has no window.
+        if (active && scanner != nullptr && !isConnected()) {
+            scanner->initializeAsyncScan();
+        }
         // No running scan (scale connected, scanner missing) closes the window right away.
         const bool scanning = scanner != nullptr && scanner->isScanRunning();
         scanWindowOpen = true;
@@ -206,7 +210,13 @@ void BLEScalePlugin::update() {
                 }
             }
         }
-        maintainScan(millis());
+        if (scanWindowOpen || controller->getSettings().getSavedScale() != "") {
+            maintainScan(millis());
+        } else if (scanner->isScanRunning()) {
+            // No scale to wait for: scanning on would only take radio time from the controller link and Wi-Fi.
+            scanner->stopAsyncScan();
+            scanRunningSince = 0;
+        }
     }
 }
 
@@ -250,17 +260,7 @@ void BLEScalePlugin::connect(const std::string &uuid) {
     controller->getSettings().setSavedScale(uuid.data());
 }
 
-void BLEScalePlugin::scan() {
-    scanRequested = true;
-    if (scale != nullptr && scale->isConnected()) {
-        return;
-    }
-    if (scanner == nullptr) {
-        ESP_LOGE("BLEScalePlugin", "Scanner not initialized, cannot start scan");
-        return;
-    }
-    scanner->initializeAsyncScan();
-}
+void BLEScalePlugin::scan() { scanRequested = true; }
 
 void BLEScalePlugin::forget() { forgetRequested = true; }
 

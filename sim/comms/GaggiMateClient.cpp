@@ -39,7 +39,7 @@ void GaggiMateClient::loop() {
     }
     if (_autotunePending && (int32_t)(millis() - _autotuneDueMs) >= 0) {
         _autotunePending = false;
-        if (_autotuneResultCb)
+        if (_connected && _autotuneResultCb)                    // lost when the link is down, as on the real machine
             _autotuneResultCb(58.397f, 1.027f, 249.055f, 0.0f); // plausible Gaggia PID
     }
     if (_connected)

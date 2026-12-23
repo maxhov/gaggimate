@@ -73,6 +73,7 @@ class Controller {
     bool isBrewActive() const;
     bool isUpdating() const;
     bool isAutotuning() const;
+    bool isBusy() const; // anything that a restart or an update must not interrupt
     bool isReady() const;
     bool isVolumetricAvailable() const;
     bool isSDCard() const { return sdcard; }
@@ -207,6 +208,9 @@ class Controller {
     // the legacy INFO characteristic contents (hardware/version/capabilities).
     void onIncompatibleController(const String &infoJson);
     void setupWifi();
+    void failAutotune();
+    void retryWifi();
+    void leaveAccessPoint();
 
     // Functional methods
     void updateControl();
@@ -311,7 +315,10 @@ class Controller {
     bool loaded = false;
     bool updating = false;
     bool autotuning = false;
+    unsigned long autotuneDeadline = 0;
     bool isApConnection = false;
+    bool wifiConfigured = false; // Wi-Fi was set up at boot, so its event handlers are registered
+    unsigned long lastWifiTry = 0;
     // WiFi up/down is signalled (flag only) from the Arduino WiFi event task and
     // acted on in loop(): doing server/socket/mDNS start-stop in that small-stack
     // callback corrupted the heap under load. See setupWifi() + loop().

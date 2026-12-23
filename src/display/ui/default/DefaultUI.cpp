@@ -785,8 +785,7 @@ void DefaultUI::updateBrightness() {
     const unsigned long now = ::millis();
     BrightnessState state;
     state.amoled = panelDriver->isAmoled();
-    state.busy = controller->isActive() || controller->isGrindActive() || controller->isUpdating() ||
-                 controller->isAutotuning() || controller->isWaterValveActive() || brewConfirmVisible;
+    state.busy = controller->isBusy() || brewConfirmVisible;
     state.fault = fault;
     state.standbyScreen = currentScreen == SCREEN_ID_STANDBY_SCREEN;
     state.enteredDimmed = standbyEnteredDimmed;

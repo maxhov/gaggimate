@@ -35,6 +35,8 @@ constexpr char DEFAULT_HOME_ASSISTANT_TOPIC[] = "homeassistant";
 constexpr float DEFAULT_STEAM_PUMP_PERCENTAGE = 4.f;
 constexpr float DEFAULT_STEAM_PUMP_CUTOFF = 2.f;
 constexpr int WIFI_CONNECT_ATTEMPTS = 20;
+constexpr int DEFAULT_AUTOTUNE_TIME_S = 120; // what the controller uses when it gets 0
+constexpr unsigned long AUTOTUNE_GRACE_MS = 30000;
 
 constexpr float DEFAULT_COMMUTATION_GAIN = 0.7f;
 constexpr float DEFAULT_CONVERGENCE_GAIN = 1.0f;
