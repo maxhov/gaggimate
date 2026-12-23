@@ -143,6 +143,10 @@ if [[ $SKIP_BUILD -eq 0 ]]; then
     VERSION="$(git describe --tags --dirty --match 'v*')"
     echo "$VERSION" >"$OUT/version.txt"
     echo "==> Firmware version: $VERSION"
+    # The display only installs a release that still fits its controller, see otaFitsController().
+    PROTOCOL="$(sed -nE 's/.* PROTOCOL_VERSION = ([0-9]+);.*/\1/p' lib/NanoPbComm/src/Protocol.h)"
+    [[ "$PROTOCOL" =~ ^[0-9]+$ ]] || die "could not read PROTOCOL_VERSION from lib/NanoPbComm/src/Protocol.h"
+    echo "$PROTOCOL" >"$OUT/protocol.txt"
 
     if [[ $NIGHTLY -eq 1 ]]; then
         export PLATFORMIO_BUILD_FLAGS="${PLATFORMIO_BUILD_FLAGS:-} '-DNIGHTLY_BUILD'"

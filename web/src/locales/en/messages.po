@@ -2527,6 +2527,10 @@ msgstr "INCOMPLETE"
 msgid "Infusion"
 msgstr "Infusion"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Installing an official version removes the changes from your fork, including this choice. Going back to your fork then needs a USB cable."
+msgstr "Installing an official version removes the changes from your fork, including this choice. Going back to your fork then needs a USB cable."
+
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgctxt "ramp style"
 msgid "Instant"
@@ -3344,6 +3348,10 @@ msgstr "Now Brewing"
 msgctxt "pump mode"
 msgid "Off"
 msgstr "Off"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Official"
+msgstr "Official"
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
 #: src/utils/metricDefinitions.js
@@ -4476,6 +4484,10 @@ msgctxt "import mode badge"
 msgid "SAVE"
 msgstr "SAVE"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Save & Refresh"
+msgstr "Save & Refresh"
+
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "Save & Restart"
 msgstr "Save & Restart"
@@ -4487,10 +4499,6 @@ msgstr "Save as New Preset"
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Save as Standard"
 msgstr "Save as Standard"
-
-#: src/pages/Settings/tabs/SystemTab.jsx
-msgid "Save Channel & Refresh"
-msgstr "Save Channel & Refresh"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Save current selection as your new 'Standard'?"
@@ -6152,6 +6160,10 @@ msgstr "Update failed"
 msgid "Update Headless"
 msgstr "Update Headless"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Update Source"
+msgstr "Update Source"
+
 #: src/app/AppSettings.jsx
 msgid "Updates"
 msgstr "Updates"
@@ -6302,6 +6314,11 @@ msgstr "Valve open, releasing pressure…"
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "Valve state selection"
 msgstr "Valve state selection"
+
+#. placeholder {0}: formData.latestVersion
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Version {0} can't be installed: it may not work with the firmware on your controller. Update the controller over USB first."
+msgstr "Version {0} can't be installed: it may not work with the firmware on your controller. Update the controller over USB first."
 
 #: src/app/AppSettings.jsx
 msgid "Version {bundleVersion}"
@@ -6628,6 +6645,10 @@ msgstr "Your {currentBoard} board is not compatible with the {profileName} singl
 #: src/components/VisualizerUploadModal.jsx
 msgid "Your credentials are only used for this upload and will be stored locally only if you choose to remember your username."
 msgstr "Your credentials are only used for this upload and will be stored locally only if you choose to remember your username."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Your fork"
+msgstr "Your fork"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Your grinder last ground recipe {lastRecipe}."

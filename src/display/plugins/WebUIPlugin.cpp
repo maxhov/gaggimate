@@ -11,6 +11,7 @@
 #include <display/models/profile.h>
 #include <display/plugins/BLEScalePlugin.h>
 #include <display/plugins/ShotHistoryPlugin.h>
+#include <display/util/OtaSource.h>
 #include <display/webassets/web_ui_manifest.h>
 #include <esp32-hal-psram.h>
 #include <esp_core_dump.h>
@@ -43,8 +44,7 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
     this->profileManager = _controller->getProfileManager();
     this->pluginManager = _pluginManager;
     this->ota = new GitHubOTA(
-        BUILD_GIT_VERSION, controller->getSystemInfo().version,
-        RELEASE_URL + (controller->getSettings().getOTAChannel() == "latest" ? "latest" : "tag/nightly"),
+        BUILD_GIT_VERSION, controller->getSystemInfo().version, releaseUrl(),
         [this](uint8_t phase) {
             pluginManager->trigger("ota:update:phase", "phase", phase);
             updateOTAProgress(phase, 0);
@@ -78,7 +78,14 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
 }
 
 void WebUIPlugin::loop() {
+    // The page may have asked for this before the source or the controller changed, so check again.
+    if (updating && !updateFitsController()) {
+        ESP_LOGE("WebUIPlugin", "Refusing an update that does not fit the controller");
+        updateOTAProgress(PHASE_FAILED, 0);
+        updating = false;
+    }
     if (updating) {
+        ota->setReleaseUrl(releaseUrl());
         // Pass which component is being flashed: a controller update streams the
         // firmware over the controller link (BLE wants low latency), a display update
         // is over Wi-Fi (wants BLE to stay out of the radio's way). "" = both.
@@ -97,9 +104,13 @@ void WebUIPlugin::loop() {
     // with it for memory. isActive() is the reliable "a process is running" signal. Subtraction
     // (not now > last + interval) keeps the interval check millis()-rollover-safe.
     if (!controller->isActive() && (lastUpdateCheck == 0 || now - lastUpdateCheck > UPDATE_CHECK_INTERVAL)) {
+        lastUpdateCheck = now; // before the check: a source saved while it runs resets this for another one
+        const char *url = releaseUrl();
+        ota->setReleaseUrl(url);
         ota->checkForUpdates();
-        pluginManager->trigger("ota:update:status", "value", ota->isUpdateAvailable() || ota->isUpdateAvailable(true));
-        lastUpdateCheck = now;
+        checkedUrl = url;
+        pluginManager->trigger("ota:update:status", "value",
+                               isSourceChecked() && ota->isUpdateAvailable() && updateFitsController());
         updateOTAStatus(ota->getCurrentVersion());
     }
     wsHandler.loop(now);
@@ -294,11 +305,30 @@ void WebUIPlugin::stop() {
     ESP_LOGI("WebUIPlugin", "WebUIPlugin stopped (wifi disconnected)");
 }
 
+const char *WebUIPlugin::releaseUrl() const {
+    Settings const &settings = controller->getSettings();
+    return otaReleaseUrl(settings.getOTASource().c_str(), settings.getOTAChannel().c_str());
+}
+
+// False until the selected source has been checked: an update found in another one is not on offer.
+bool WebUIPlugin::isSourceChecked() const {
+    const char *checked = checkedUrl;
+    return checked != nullptr && strcmp(checked, releaseUrl()) == 0;
+}
+
+bool WebUIPlugin::updateFitsController() const {
+    return otaFitsController(controller->getSettings().getOTASource().c_str(), ota->getReleaseProtocol(),
+                             gm_proto::PROTOCOL_VERSION, controller->getSystemInfo().protocolVersion);
+}
+
 void WebUIPlugin::handleOTASettings(JsonDocument &request) {
     if (request["update"].as<bool>()) {
         if (!request["channel"].isNull()) {
             controller->getSettings().setOTAChannel(request["channel"].as<String>() == "latest" ? "latest" : "nightly");
-            ota->setReleaseUrl(RELEASE_URL + (controller->getSettings().getOTAChannel() == "latest" ? "latest" : "tag/nightly"));
+            lastUpdateCheck = 0;
+        }
+        if (!request["source"].isNull()) {
+            controller->getSettings().setOTASource(otaSource(request["source"].as<const char *>()));
             lastUpdateCheck = 0;
         }
     }
@@ -982,15 +1012,19 @@ void WebUIPlugin::updateOTAStatus(const String &version) {
         return;
     Settings const &settings = controller->getSettings();
     JsonDocument doc(&psramAllocator);
-    doc["latestVersion"] = ota->getCurrentVersion();
     doc["tp"] = "res:ota-settings";
-    doc["displayUpdateAvailable"] = ota->isUpdateAvailable(false);
+    const bool checked = isSourceChecked();
+    const bool found = checked && ota->isUpdateAvailable();
+    const bool fits = updateFitsController();
+    doc["displayUpdateAvailable"] = found && fits;
+    doc["updateBlocked"] = found && !fits;
     doc["controllerUpdateAvailable"] = ota->isUpdateAvailable(true);
     doc["displayVersion"] = BUILD_GIT_VERSION;
     doc["controllerVersion"] = controller->getSystemInfo().version;
     doc["hardware"] = controller->getSystemInfo().hardware;
-    doc["latestVersion"] = ota->getCurrentVersion();
+    doc["latestVersion"] = checked ? ota->getCurrentVersion() : String("");
     doc["channel"] = settings.getOTAChannel();
+    doc["source"] = otaSource(settings.getOTASource().c_str());
     doc["updating"] = updating;
     // LittleFS usage metrics
     {

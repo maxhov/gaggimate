@@ -7,6 +7,8 @@
 
 String get_updated_base_url_via_redirect(WiFiClientSecure &wifi_client, String &release_url);
 String get_redirect_location(WiFiClientSecure &wifi_client, String &initial_url);
+// The trimmed content of a small text file, or "" when it cannot be downloaded.
+String get_release_file(WiFiClientSecure &wifi_client, const String &url);
 String get_updated_version_via_txt_file(WiFiClientSecure &wifi_client, String &_release_url);
 
 bool update_required(semver_t _new_version, semver_t _current_version);

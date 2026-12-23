@@ -4,6 +4,7 @@
 #define ELEGANTOTA_USE_ASYNC_WEBSERVER 1
 
 #include <DNSServer.h>
+#include <atomic>
 #include <memory>
 
 #include "GitHubOTA.h"
@@ -17,8 +18,7 @@ constexpr size_t UPDATE_CHECK_INTERVAL = 30 * 60 * 1000;
 constexpr size_t DNS_PERIOD = 50;
 
 const String LOCAL_URL = "http://4.4.4.1/";
-// This fork updates from its own releases, and only the display: the controller keeps its official firmware.
-const String RELEASE_URL = "https://github.com/maxhov/gaggimate/releases/";
+// This build only updates the display: the controller keeps its official firmware.
 constexpr char OTA_CONTROLLER_FIRMWARE[] = "";
 // Headless builds must pull their own release assets; the screen firmware would not boot on them.
 #ifdef GAGGIMATE_HEADLESS
@@ -45,6 +45,9 @@ class WebUIPlugin : public Plugin {
 
     // OTA requests arrive over the WebSocket but are executed here, where GitHubOTA lives
     void handleOTASettings(JsonDocument &request);
+    const char *releaseUrl() const;
+    bool isSourceChecked() const;
+    bool updateFitsController() const;
     void handleOTAStart(JsonDocument &request);
 
     // HTTP handlers
@@ -69,6 +72,7 @@ class WebUIPlugin : public Plugin {
     void handleProfileImageBody(AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total);
 
     GitHubOTA *ota = nullptr;
+    std::atomic<const char *> checkedUrl{nullptr}; // the releaseUrl() that the result in ota belongs to
     AsyncWebServer server;
     WebSocketHandler wsHandler;
     Controller *controller = nullptr;

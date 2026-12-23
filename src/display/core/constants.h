@@ -29,6 +29,7 @@ constexpr char DEFAULT_PUMP_MODEL_COEFFS[] = "10.205,5.521";
 constexpr char DEFAULT_PUMP_SLIP_COEFFS[] = "0,0,0,0";
 constexpr char DEFAULT_MDNS_NAME[] = "gaggimate";
 constexpr char DEFAULT_OTA_CHANNEL[] = "latest";
+constexpr char DEFAULT_OTA_SOURCE[] = "fork"; // see util/OtaSource.h
 constexpr char DEFAULT_TIMEZONE[] = "Europe/Rome";
 constexpr char DEFAULT_HOME_ASSISTANT_TOPIC[] = "homeassistant";
 constexpr float DEFAULT_STEAM_PUMP_PERCENTAGE = 4.f;

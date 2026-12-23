@@ -188,6 +188,12 @@ components:
           type: boolean
         channel:
           type: string
+        source:
+          type: string
+          enum: [fork, official]
+        updateBlocked:
+          type: boolean
+          description: A display update was found, but it would not work with the firmware on the controller
         updating:
           type: boolean
       required: [tp]
@@ -334,6 +340,11 @@ components:
             type: boolean
           channel:
             type: string
+            description: Only used by the official source.
+          source:
+            type: string
+            enum: [fork, official]
+            description: Repository to update from. Any other value means fork.
         required: [tp]
     OtaStartRequest:
       payload:

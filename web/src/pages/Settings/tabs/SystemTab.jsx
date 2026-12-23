@@ -236,6 +236,7 @@ export function SystemTab() {
   const [isLoading, setIsLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({});
+  const [pickedSource, setPickedSource] = useState(null); // not saved yet
   const [phase, setPhase] = useState(0);
   const [progress, setProgress] = useState(0);
   const rssi = machine.value.status.rssi;
@@ -319,7 +320,13 @@ export function SystemTab() {
       setSubmitting(true);
       const form = formRef.current;
       const data = new FormData(form);
-      apiService.send({ tp: 'req:ota-settings', update: true, channel: data.get('channel') });
+      // A field that is not shown is null, which leaves that setting as it is.
+      apiService.send({
+        tp: 'req:ota-settings',
+        update: true,
+        channel: data.get('channel'),
+        source: data.get('source'),
+      });
     },
     [apiService],
   );
@@ -350,17 +357,49 @@ export function SystemTab() {
     return <SystemTabSkeleton />;
   }
 
+  // Firmware without a choice of source does not report one.
+  const source = formData.source && (pickedSource ?? formData.source);
+  // The buttons install from the saved source, so they wait until the choice on screen is saved.
+  const cannotUpdate = submitting || source !== formData.source;
+
   return (
     <div className='space-y-4 sm:space-y-6 lg:grid lg:grid-cols-2 lg:gap-4'>
       {/* Firmware updates channel */}
       <Section title={t`System Version & Updates`} className='h-full'>
         <form ref={formRef} onSubmit={onSubmit} className='space-y-4'>
-          <div className='form-control max-w-md'>
-            <label htmlFor='channel' className='mb-2 block text-sm font-medium'>
-              <Trans>Update Channel</Trans>
-            </label>
-            <div className='mb-2 flex w-full items-center gap-2'>
-              <select id='channel' name='channel' className='select select-bordered grow'>
+          {source && (
+            <div className='form-control max-w-md'>
+              <label htmlFor='source' className='mb-2 block text-sm font-medium'>
+                <Trans>Update Source</Trans>
+              </label>
+              <select
+                id='source'
+                name='source'
+                className='select select-bordered w-full'
+                value={source}
+                onChange={e => setPickedSource(e.currentTarget.value)}
+              >
+                <option value='fork'>{t`Your fork`} (maxhov/gaggimate)</option>
+                <option value='official'>{t`Official`} (jniebuhr/gaggimate)</option>
+              </select>
+              {source === 'official' && (
+                <div role='alert' className='alert alert-warning mt-2 text-sm'>
+                  <span>
+                    <Trans>
+                      Installing an official version removes the changes from your fork, including
+                      this choice. Going back to your fork then needs a USB cable.
+                    </Trans>
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+          {source !== 'fork' && (
+            <div className='form-control max-w-md'>
+              <label htmlFor='channel' className='mb-2 block text-sm font-medium'>
+                <Trans>Update Channel</Trans>
+              </label>
+              <select id='channel' name='channel' className='select select-bordered w-full'>
                 <option value='latest' selected={formData.channel === 'latest'}>
                   {t({ message: 'Stable', context: 'update channel' })}
                 </option>
@@ -368,11 +407,11 @@ export function SystemTab() {
                   {t({ message: 'Nightly', context: 'update channel' })}
                 </option>
               </select>
-              <button type='submit' className='btn btn-secondary' disabled={submitting}>
-                <Trans>Save Channel & Refresh</Trans>
-              </button>
             </div>
-          </div>
+          )}
+          <button type='submit' className='btn btn-secondary' disabled={submitting}>
+            <Trans>Save & Refresh</Trans>
+          </button>
         </form>
 
         <div className='border-base-content/5 mt-6 grid grid-cols-1 gap-6 border-t pt-6 md:grid-cols-2'>
@@ -441,6 +480,7 @@ export function SystemTab() {
           {/* Own grid row, so the update buttons below stay on one line */}
           <div className='flex md:col-span-2'>
             <PatchNotes
+              source={formData.source}
               channel={formData.channel}
               // shortcut: when both are behind, the display wins even if the controller is older; both share one build.
               installedVersion={
@@ -451,10 +491,20 @@ export function SystemTab() {
               latestVersion={formData.latestVersion}
             />
           </div>
+          {formData.updateBlocked && (
+            <div role='alert' className='alert alert-warning text-sm md:col-span-2'>
+              <span>
+                <Trans>
+                  Version {formData.latestVersion} can't be installed: it may not work with the
+                  firmware on your controller. Update the controller over USB first.
+                </Trans>
+              </span>
+            </div>
+          )}
           <button
             type='button'
             className='btn btn-secondary btn-sm'
-            disabled={!formData.controllerUpdateAvailable || submitting}
+            disabled={!formData.controllerUpdateAvailable || cannotUpdate}
             onClick={() => onUpdate('controller')}
           >
             <Trans>Update Controller</Trans>
@@ -462,7 +512,7 @@ export function SystemTab() {
           <button
             type='button'
             className='btn btn-secondary btn-sm'
-            disabled={!formData.displayUpdateAvailable || submitting}
+            disabled={!formData.displayUpdateAvailable || cannotUpdate}
             onClick={() => onUpdate('display')}
           >
             {headless ? <Trans>Update Headless</Trans> : <Trans>Update Display</Trans>}
@@ -473,7 +523,7 @@ export function SystemTab() {
               className='btn btn-secondary btn-sm flex-auto'
               disabled={
                 (!formData.controllerUpdateAvailable && !formData.displayUpdateAvailable) ||
-                submitting
+                cannotUpdate
               }
               onClick={() => onUpdate('both')}
             >

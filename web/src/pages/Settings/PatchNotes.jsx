@@ -8,7 +8,8 @@ import { Spinner } from '../../components/Spinner.jsx';
 import { Markdown } from '../../components/Markdown.jsx';
 import TabBar from '../../components/TabBar.jsx';
 
-const API = 'https://api.github.com/repos/maxhov/gaggimate';
+// Same two sources as the firmware (OtaSource.h); firmware without the choice is official.
+const REPOS = { fork: 'maxhov/gaggimate', official: 'jniebuhr/gaggimate' };
 
 // `git describe` strings look like v1.8.0-12-gabc1234[-dirty]; a plain tag has no -g part. The device
 // reports the latest version without its leading v (1.9.0), but the GitHub tag is v1.9.0.
@@ -17,8 +18,8 @@ const refOf = version => {
   return v?.match(/-g([0-9a-f]+)$/)?.[1] ?? (/^\d/.test(v ?? '') ? `v${v}` : v);
 };
 
-async function gh(path) {
-  const res = await fetch(`${API}/${path}`, {
+async function gh(repo, path) {
+  const res = await fetch(`https://api.github.com/repos/${repo}/${path}`, {
     headers: { Accept: 'application/vnd.github+json' },
     signal: AbortSignal.timeout(20000), // a stalled request would otherwise keep the spinner forever
   });
@@ -31,13 +32,13 @@ async function gh(path) {
 
 // Unpaged, compare returns the newest 250 commits and total_commits; paging would not help, since
 // page 1 always carries up to 300 file patches (MBs) and an older range belongs in the release tabs.
-async function commitsSinceInstalled(installed, latest) {
+async function commitsSinceInstalled(repo, installed, latest) {
   const base = refOf(installed);
   const head = refOf(latest);
   // An empty latestVersion means the device's update check failed or hasn't run yet, not "up to date".
   if (!base || !head) throw new Error(t`The firmware version is not known yet`);
   if (head === base) return { commits: [], total: 0 };
-  const res = await gh(`compare/${base}...${head}`);
+  const res = await gh(repo, `compare/${base}...${head}`);
   return { commits: res.commits.reverse(), total: res.total_commits };
 }
 
@@ -176,17 +177,20 @@ function PatchNotesModal({ title, onClose, children }) {
   );
 }
 
-export function PatchNotes({ channel, installedVersion, latestVersion }) {
+export function PatchNotes({ source, channel, installedVersion, latestVersion }) {
   const { t } = useLingui();
   const [isOpen, setOpen] = useState(false);
   const [tab, setTab] = useState('pending'); // nightly only: 'pending' | 'nightly' | 'stable'
   const [data, setData] = useState({});
   const [errors, setErrors] = useState({});
 
-  const nightly = channel === 'nightly';
+  const fork = source === 'fork'; // a single rolling release, no stable one
+  const repo = fork ? REPOS.fork : REPOS.official;
+  const nightly = fork || channel === 'nightly';
   const key = isOpen && (nightly ? tab : 'stable');
   // The versions are part of the key: "Save channel and refresh" delivers a new latestVersion later.
-  const cacheKey = key === 'pending' ? `pending:${installedVersion}:${latestVersion}` : key;
+  const cacheKey =
+    key && `${repo}:${key}${key === 'pending' ? `:${installedVersion}:${latestVersion}` : ''}`;
 
   // Fetch only what is shown (and only once per key) so we don't burn the unauthenticated GitHub rate limit.
   useEffect(() => {
@@ -194,15 +198,15 @@ export function PatchNotes({ channel, installedVersion, latestVersion }) {
     setData(d => ({ ...d, [cacheKey]: null })); // null = in flight, so a tab switch doesn't refetch
     const load =
       key === 'pending'
-        ? commitsSinceInstalled(installedVersion, latestVersion)
-        : gh(key === 'stable' ? 'releases/latest' : 'releases/tags/nightly');
+        ? commitsSinceInstalled(repo, installedVersion, latestVersion)
+        : gh(repo, key === 'stable' ? 'releases/latest' : 'releases/tags/nightly');
     load
       .then(result => setData(d => ({ ...d, [cacheKey]: result })))
       .catch(e => {
         setData(({ [cacheKey]: _, ...d }) => d);
         setErrors(es => ({ ...es, [cacheKey]: e.message }));
       });
-  }, [key, cacheKey, data, errors, installedVersion, latestVersion]);
+  }, [repo, key, cacheKey, data, errors, installedVersion, latestVersion]);
 
   // Stable identity, so the modal's Escape listener isn't re-bound on every status tick re-render.
   const close = useCallback(() => setOpen(false), []);
@@ -238,7 +242,9 @@ export function PatchNotes({ channel, installedVersion, latestVersion }) {
               tabs={[
                 { id: 'pending', label: t`Since the last update` },
                 { id: 'nightly', label: t`All nightly changes` },
-                { id: 'stable', label: t({ message: 'Stable', context: 'update channel' }) },
+                ...(fork
+                  ? []
+                  : [{ id: 'stable', label: t({ message: 'Stable', context: 'update channel' }) }]),
               ]}
               activeTab={tab}
               onTabChange={setTab}

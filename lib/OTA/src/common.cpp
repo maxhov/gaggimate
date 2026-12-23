@@ -53,11 +53,14 @@ String get_redirect_location(WiFiClientSecure &wifi_client, String &initial_url)
 }
 
 String get_updated_version_via_txt_file(WiFiClientSecure &wifi_client, String &_release_url) {
-    const char *TAG = "get_updated_version_via_txt_file";
+    return get_release_file(wifi_client, _release_url + "version.txt");
+}
+
+String get_release_file(WiFiClientSecure &wifi_client, const String &url) {
+    const char *TAG = "get_release_file";
     HTTPClient https;
     https.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
 
-    String url = _release_url + "version.txt";
     ESP_LOGI(TAG, "url: %s\n", url.c_str());
     if (!https.begin(wifi_client, url)) {
         ESP_LOGE(TAG, "[HTTPS] Unable to connect\n");
@@ -73,11 +76,11 @@ String get_updated_version_via_txt_file(WiFiClientSecure &wifi_client, String &_
         https.end();
         return "";
     }
-    String version = https.getString();
-    version.trim();
+    String content = https.getString();
+    content.trim();
     https.end();
-    ESP_LOGI(TAG, "returns: %s\n", version.c_str());
-    return version;
+    ESP_LOGI(TAG, "returns: %s\n", content.c_str());
+    return content;
 }
 
 bool update_required(semver_t _new_version, semver_t _current_version) {

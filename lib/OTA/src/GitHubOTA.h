@@ -28,6 +28,8 @@ class GitHubOTA {
     void checkForUpdates();
     bool isUpdateAvailable(bool controller = false) const;
     String getCurrentVersion() const;
+    // Protocol version from the release's protocol.txt; 0 = unknown.
+    uint32_t getReleaseProtocol() const { return _release_protocol; }
     void update(bool controller = true, bool display = true, OtaSender *controllerLink = nullptr);
     void setReleaseUrl(const String &release_url);
     void setControllerVersion(const String &controller_version);
@@ -43,7 +45,9 @@ class GitHubOTA {
     String _latest_version_string;
     semver_t _latest_version = {0, 0, 0, nullptr, nullptr};
     String _release_url;
+    String _checked_url; // the _release_url that the _latest_* fields belong to
     String _latest_url;
+    uint32_t _release_protocol = 0;
     String _firmware_name;
     String _filesystem_name;
     String _controller_firmware_name;

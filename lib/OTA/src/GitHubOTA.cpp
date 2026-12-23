@@ -40,6 +40,17 @@ void GitHubOTA::init() {
 void GitHubOTA::checkForUpdates() {
     const char *TAG = "checkForUpdates";
 
+    if (_checked_url != _release_url) {
+        // Another repository or channel: the last result says nothing about it, also when this check fails.
+        _checked_url = _release_url;
+        _latest_version_string = "";
+        semver_free(&_latest_version);
+        _latest_version = {0, 0, 0, nullptr, nullptr};
+        _release_protocol = 0;
+        _screen_update_required = false;
+        _controller_update_required = false;
+    }
+
     _latest_url = get_updated_base_url_via_redirect(_wifi_client, _release_url);
     if (_latest_url != "") {
         ESP_LOGI(TAG, "base_url %s\n", _latest_url.c_str());
@@ -69,11 +80,15 @@ void GitHubOTA::checkForUpdates() {
         }
 
         version = version.substring(1);
+        if (_latest_version_string != version)
+            _release_protocol = 0;
         _latest_version_string = version;
         semver_free(&_latest_version);
         _latest_version = from_string(version.c_str());
         _screen_update_required = update_required(_latest_version, _version);
         _controller_update_required = updatesController() && update_required(_latest_version, _controller_version);
+        if (_screen_update_required && _release_protocol == 0)
+            _release_protocol = strtoul(get_release_file(_wifi_client, _latest_url + "protocol.txt").c_str(), nullptr, 10);
     }
 }
 
@@ -96,6 +111,12 @@ void GitHubOTA::update(bool controller, bool display, OtaSender *controllerLink)
     OtaWatchdogRelax watchdogRelax;
 
     bool updateExecuted = false;
+
+    if (_checked_url != _release_url) {
+        ESP_LOGE(TAG, "The release URL changed after the last check, refusing the old update");
+        setPhase(PHASE_FAILED);
+        return;
+    }
 
     // checkForUpdates() stores a server-provided Location; never let a downgraded redirect reach the downloads.
     if (!_latest_url.startsWith("https://")) {
