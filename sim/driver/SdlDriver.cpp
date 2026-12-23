@@ -2,6 +2,7 @@
 
 #include <SDL.h>
 #include <SD_MMC.h>
+#include <algorithm>
 #include <cstdlib>
 #include <display/main.h>
 #include <lvgl.h>
@@ -12,14 +13,21 @@ float g_simScaleTarget = -1.0f;
 float g_simScaleOffset = 0.0f;
 static constexpr float SIM_CUP_WEIGHT = 62.4f; // g, empty dosing cup
 
-// The LilyGo T-RGB panel the default UI targets is 480x480.
+// The LilyGo T-RGB panel the default UI targets is 480x480, the round AMOLED panels are 466x466.
+#ifdef GAGGIMATE_SIM_AMOLED
+static constexpr int DISP_W = 466;
+static constexpr int DISP_H = 466;
+static constexpr const char *WINDOW_TITLE = "GaggiMate Simulator (AMOLED)";
+#else
 static constexpr int DISP_W = 480;
 static constexpr int DISP_H = 480;
+static constexpr const char *WINDOW_TITLE = "GaggiMate Simulator";
+#endif
 
 static SDL_Window *s_window = nullptr;
 static SDL_Renderer *s_renderer = nullptr;
 static SDL_Texture *s_texture = nullptr;
-static SDL_Texture *s_mask = nullptr; // opaque outside the 480px circle, transparent inside
+static SDL_Texture *s_mask = nullptr; // opaque outside the panel circle, transparent inside
 
 // "Bezel" colour shown outside the round panel (corners of the square window).
 static constexpr Uint8 BEZEL_R = 0x28, BEZEL_G = 0x28, BEZEL_B = 0x28;
@@ -31,6 +39,7 @@ static int s_mouseX = 0;
 static int s_mouseY = 0;
 static bool s_mousePressed = false;
 static bool s_quit = false;
+static int s_brightness = 16; // 0-16 like the panels; 0 = dark
 
 static void disp_flush(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t *color_p) {
     SDL_Rect r{area->x1, area->y1, area->x2 - area->x1 + 1, area->y2 - area->y1 + 1};
@@ -50,12 +59,11 @@ void SdlDriver::init() {
         fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
         exit(1);
     }
-    s_window =
-        SDL_CreateWindow("GaggiMate Simulator", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, DISP_W, DISP_H, SDL_WINDOW_SHOWN);
+    s_window = SDL_CreateWindow(WINDOW_TITLE, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, DISP_W, DISP_H, SDL_WINDOW_SHOWN);
     s_renderer = SDL_CreateRenderer(s_window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     s_texture = SDL_CreateTexture(s_renderer, SDL_PIXELFORMAT_RGB565, SDL_TEXTUREACCESS_STREAMING, DISP_W, DISP_H);
 
-    // Build the round-display mask: the device panel is a 480px circle, so paint
+    // Build the round-display mask: the device panel is a circle, so paint
     // everything outside that circle with the bezel colour and leave the inside
     // transparent. Overlaid on every frame so the square framebuffer reads as round.
     s_mask = SDL_CreateTexture(s_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, DISP_W, DISP_H);
@@ -90,6 +98,24 @@ void SdlDriver::init() {
     indev_drv.type = LV_INDEV_TYPE_POINTER;
     indev_drv.read_cb = mouse_read;
     lv_indev_drv_register(&indev_drv);
+}
+
+void SdlDriver::setBrightness(int brightness) {
+    if (brightness == s_brightness)
+        return;
+    s_brightness = brightness;
+    printf("[sim] brightness %d\n", brightness);
+    fflush(stdout);
+}
+
+// Draws the panel at its current brightness, then rounds off the corners with the bezel mask.
+static void renderPanel() {
+    SDL_SetRenderDrawColor(s_renderer, BEZEL_R, BEZEL_G, BEZEL_B, 0xFF);
+    SDL_RenderClear(s_renderer);
+    const Uint8 level = static_cast<Uint8>(std::min(std::max(s_brightness, 0) * 16, 255)); // same scale as the panels
+    SDL_SetTextureColorMod(s_texture, level, level, level);
+    SDL_RenderCopy(s_renderer, s_texture, nullptr, nullptr);
+    SDL_RenderCopy(s_renderer, s_mask, nullptr, nullptr);
 }
 
 void SdlDriver::pumpAndRender() {
@@ -137,6 +163,12 @@ void SdlDriver::pumpAndRender() {
                 case SDLK_6:
                     g_simScaleTarget = SIM_CUP_WEIGHT + 20.5f;
                     break;
+                case SDLK_c:
+                    controller.getClientController()->simulateLinkToggle();
+                    break;
+                case SDLK_e:
+                    controller.getClientController()->simulateError(ERROR_CODE_RUNAWAY);
+                    break;
                 default:
                     break;
                 }
@@ -148,10 +180,7 @@ void SdlDriver::pumpAndRender() {
             break;
         }
     }
-    SDL_SetRenderDrawColor(s_renderer, BEZEL_R, BEZEL_G, BEZEL_B, 0xFF);
-    SDL_RenderClear(s_renderer);
-    SDL_RenderCopy(s_renderer, s_texture, nullptr, nullptr);
-    SDL_RenderCopy(s_renderer, s_mask, nullptr, nullptr); // round off the corners
+    renderPanel();
     SDL_RenderPresent(s_renderer);
 }
 
@@ -160,10 +189,7 @@ bool SdlDriver::installSDCard() { return SD_MMC.begin("/sdcard", true, false); }
 bool SdlDriver::shouldQuit() const { return s_quit; }
 
 void SdlDriver::screenshot(const char *path) {
-    SDL_SetRenderDrawColor(s_renderer, BEZEL_R, BEZEL_G, BEZEL_B, 0xFF);
-    SDL_RenderClear(s_renderer);
-    SDL_RenderCopy(s_renderer, s_texture, nullptr, nullptr);
-    SDL_RenderCopy(s_renderer, s_mask, nullptr, nullptr); // round off the corners
+    renderPanel();
     SDL_Surface *surface = SDL_CreateRGBSurfaceWithFormat(0, DISP_W, DISP_H, 16, SDL_PIXELFORMAT_RGB565);
     if (surface) {
         SDL_RenderReadPixels(s_renderer, nullptr, SDL_PIXELFORMAT_RGB565, surface->pixels, surface->pitch);

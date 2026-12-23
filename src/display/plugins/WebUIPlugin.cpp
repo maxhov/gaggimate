@@ -632,12 +632,16 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
                 settings->setClockFormat(parseBoolArg(request->arg("clock24hFormat")));
             if (request->hasArg("standbyTimeout"))
                 settings->setStandbyTimeout(request->arg("standbyTimeout").toInt() * 1000);
-            if (request->hasArg("mainBrightness"))
+            if (request->hasArg("mainBrightness") && !request->arg("mainBrightness").isEmpty())
                 settings->setMainBrightness(request->arg("mainBrightness").toInt());
             if (request->hasArg("standbyBrightness"))
                 settings->setStandbyBrightness(request->arg("standbyBrightness").toInt());
             if (request->hasArg("standbyBrightnessTimeout"))
                 settings->setStandbyBrightnessTimeout(request->arg("standbyBrightnessTimeout").toInt() * 1000);
+            if (request->hasArg("idleBrightness"))
+                settings->setIdleBrightness(request->arg("idleBrightness").toInt());
+            if (request->hasArg("idleBrightnessTimeout"))
+                settings->setIdleBrightnessTimeout(request->arg("idleBrightnessTimeout").toInt() * 1000);
             if (request->hasArg("steamPumpPercentage"))
                 settings->setSteamPumpPercentage(request->arg("steamPumpPercentage").toFloat());
             if (request->hasArg("steamPumpCutoff"))
@@ -849,6 +853,8 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
     doc["mainBrightness"] = settings.getMainBrightness();
     doc["standbyBrightness"] = settings.getStandbyBrightness();
     doc["standbyBrightnessTimeout"] = settings.getStandbyBrightnessTimeout() / 1000;
+    doc["idleBrightness"] = settings.getIdleBrightness();
+    doc["idleBrightnessTimeout"] = settings.getIdleBrightnessTimeout() / 1000;
     doc["steamPumpPercentage"] = settings.getSteamPumpPercentage();
     doc["steamPumpCutoff"] = settings.getSteamPumpCutoff();
     doc["themeMode"] = settings.getThemeMode();

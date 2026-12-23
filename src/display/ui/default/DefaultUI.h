@@ -57,11 +57,6 @@ class DefaultUI {
     void onPreviousProfile();
     void onProfileSelect();
     void onProfileDetailToggle();
-    void setBrightness(int brightness) {
-        if (panelDriver) {
-            panelDriver->setBrightness(brightness);
-        }
-    };
 
     void onVolumetricDelete();
     // Flush started from the touch start button; loop() releases it once the pointer lifts (GM-201).
@@ -89,6 +84,10 @@ class DefaultUI {
     void setupState();
 
     void handleScreenChange();
+    bool isFault() const;
+    void updateBrightness();
+    void updateWakeCover();
+    void updateFaultLook();
     void updateAccessQrCode(lv_obj_t *qrcode);
     static ScreensEnum screenForMode(int mode);
 
@@ -250,8 +249,15 @@ class DefaultUI {
     ScreensEnum targetScreen = ScreensEnum::SCREEN_ID_STANDBY_SCREEN;
     ScreensEnum currentScreen = ScreensEnum::SCREEN_ID_STANDBY_SCREEN;
 
-    // Standby brightness control
-    unsigned long standbyEnterTime = 0;
+    // Screen brightness, see screen_brightness.h
+    unsigned long standbyEnterTime = 0; // when the standby screen, or a new error on it, appeared
+    bool faultShown = false;
+    int currentBrightness = -1;
+    bool idleDimmed = false;           // dimmed because nobody used the machine
+    bool standbyEnteredDimmed = false; // it was dimmed like that when standby appeared
+    bool nextTapOnlyWakes = false;     // the cover below is wanted
+    lv_obj_t *wakeCover = nullptr;     // invisible; catches the tap that wakes a dimmed screen
+    lv_obj_t *faultSign = nullptr;     // red warning triangle that replaces the logo
 
     xTaskHandle taskHandle;
     static void loopTask(void *arg);

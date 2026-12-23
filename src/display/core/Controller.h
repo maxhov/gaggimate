@@ -76,6 +76,7 @@ class Controller {
     bool isReady() const;
     bool isVolumetricAvailable() const;
     bool isSDCard() const { return sdcard; }
+    bool isAmoledPanel() const { return driver != nullptr && driver->isAmoled(); }
     virtual float getTargetPressure() const { return targetPressure; }
     virtual float getTargetFlow() const { return targetFlow; }
     virtual float getCurrentPressure() const { return pressure; }
@@ -109,6 +110,7 @@ class Controller {
 
     // Event callback methods
     void updateLastAction();
+    unsigned long getLastAction() const { return lastAction; }
     void raiseTemp();
     void lowerTemp();
     void toggleSteamHeater();

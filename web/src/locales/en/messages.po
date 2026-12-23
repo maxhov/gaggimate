@@ -1490,6 +1490,10 @@ msgstr "Device Settings"
 msgid "Difference"
 msgstr "Difference"
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Dims the screen when nobody has used it for a while, to prevent burn-in"
+msgstr "Dims the screen when nobody has used it for a while, to prevent burn-in"
+
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Disable compare mode"
 msgstr "Disable compare mode"
@@ -2431,6 +2435,14 @@ msgstr "I have read this and the machine is ready"
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "ID: {shotId}"
 msgstr "ID: {shotId}"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Idle Brightness (1-16)"
+msgstr "Idle Brightness (1-16)"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Idle Brightness Timeout"
+msgstr "Idle Brightness Timeout"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Idle Color"
@@ -4758,6 +4770,10 @@ msgstr "Set the tank distances in Settings → Machine to see the level."
 msgid "Set to 0 to disable feedforward control."
 msgstr "Set to 0 to disable feedforward control."
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Set to 0 to never dim"
+msgstr "Set to 0 to never dim"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Set to current measurement: {distance}mm"
 msgstr "Set to current measurement: {distance}mm"
@@ -5009,6 +5025,7 @@ msgstr "Show the control column panels as separate cards, or group them into a s
 #: src/pages/Settings/PatchNotes.jsx
 msgid "showing the newest {0}"
 msgstr "showing the newest {0}"
+
 #: src/pages/Statistics/components/StatisticsShotCompareSection.jsx
 msgid "Showing up to 100 latest shots. Refine with filters."
 msgstr "Showing up to 100 latest shots. Refine with filters."

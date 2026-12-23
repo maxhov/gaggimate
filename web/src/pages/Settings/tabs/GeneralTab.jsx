@@ -20,6 +20,7 @@ import {
 
 const pressureAvailable = computed(() => machine.value.capabilities.pressure);
 const headless = computed(() => !!machine.value.capabilities.headless);
+const amoled = computed(() => !!machine.value.capabilities.amoled);
 
 const FLUSH_DURATION_STEPS = [0, 5, 10, 15, 20];
 
@@ -293,6 +294,50 @@ export function GeneralTab({
               </SettingsFormField>
             )}
           </div>
+
+          {/* Idle dimming — only AMOLED panels burn in */}
+          {amoled.value && (
+            <div className='border-base-content/5 mt-6 border-t pt-6'>
+              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+                <SettingsFormField
+                  label={t`Idle Brightness (1-16)`}
+                  htmlFor='idleBrightness'
+                  helpText={t`Dims the screen when nobody has used it for a while, to prevent burn-in`}
+                  noMargin
+                >
+                  <input
+                    id='idleBrightness'
+                    name='idleBrightness'
+                    type='number'
+                    className='input input-bordered w-full'
+                    placeholder='4'
+                    min='1'
+                    max='16'
+                    value={formData.idleBrightness}
+                    onChange={onChange('idleBrightness')}
+                  />
+                </SettingsFormField>
+                <InputGroupField
+                  label={t`Idle Brightness Timeout`}
+                  htmlFor='idleBrightnessTimeout'
+                  helpText={t`Set to 0 to never dim`}
+                  unit='s'
+                  unitAriaLabel={t`seconds`}
+                  noMargin
+                >
+                  <input
+                    id='idleBrightnessTimeout'
+                    name='idleBrightnessTimeout'
+                    type='number'
+                    min='0'
+                    placeholder='120'
+                    value={formData.idleBrightnessTimeout}
+                    onChange={onChange('idleBrightnessTimeout')}
+                  />
+                </InputGroupField>
+              </div>
+            </div>
+          )}
 
           {/* Standby Display */}
           <div className='border-base-content/5 mt-6 border-t pt-6'>

@@ -8,8 +8,11 @@
 class SdlDriver : public Driver {
   public:
     bool isCompatible() override { return true; }
-    void init() override; // SDL_Init + window + LVGL display/indev registration
-    void setBrightness(int) override {}
+    void init() override;                        // SDL_Init + window + LVGL display/indev registration
+    void setBrightness(int brightness) override; // darkens the window and logs each change
+#ifdef GAGGIMATE_SIM_AMOLED
+    bool isAmoled() const override { return true; }
+#endif
     bool supportsSDCard() override { return true; } // mounts only with GAGGIMATE_SIM_SD=1 (see sim/platform/SD_MMC.h)
     bool installSDCard() override;
 

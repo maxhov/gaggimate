@@ -18,6 +18,8 @@ class Driver {
     virtual void setBrightness(int brightness);
     virtual bool supportsSDCard();
     virtual bool installSDCard();
+    // Self-emitting pixels: true black costs nothing and static content can burn in.
+    virtual bool isAmoled() const { return false; }
     // Boards wired straight to the controller PCB report their UART pins here.
     virtual bool supportsUART() { return false; }
     virtual UartConf getUARTConf() { return {}; }

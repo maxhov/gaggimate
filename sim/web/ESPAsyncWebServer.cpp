@@ -6,6 +6,7 @@
 #include <arpa/inet.h>
 #include <cctype>
 #include <cerrno>
+#include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -301,6 +302,9 @@ void AsyncWebServer::begin() {
     if (_listenFd >= 0)
         return;
     uint16_t port = _port < 1024 ? 8080 : _port; // avoid needing root for :80
+    if (const char *custom = getenv("GAGGIMATE_SIM_PORT"))
+        port = static_cast<uint16_t>(atoi(custom));
+    signal(SIGPIPE, SIG_IGN); // a browser tab closing mid-send must not end the simulator
     _listenFd = socket(AF_INET, SOCK_STREAM, 0);
     int yes = 1;
     setsockopt(_listenFd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes));

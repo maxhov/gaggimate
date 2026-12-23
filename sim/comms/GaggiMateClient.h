@@ -9,6 +9,7 @@
 #include "MockController.h"
 #include <Arduino.h>
 #include <cstdint>
+#include <cstdlib>
 #include <functional>
 #include <vector>
 
@@ -80,6 +81,20 @@ class GaggiMateClient {
     bool connectToServer();
     bool isConnected() const { return _connected; }
     void disconnect() { _connected = false; }
+
+    // Simulator keys: pull the controller link (or plug it back in), and report an error code.
+    void simulateLinkToggle() {
+        _linkDown = !_linkDown;
+        if (_linkDown && _connected) {
+            _connected = false;
+            if (_connCb)
+                _connCb(false);
+        }
+    }
+    void simulateError(int code) {
+        if (_errorCb)
+            _errorCb(code);
+    }
 
     uint32_t getLatencyMs() const { return 18; }
     uint32_t getLastLatencyMs() const { return 18; }
@@ -158,6 +173,7 @@ class GaggiMateClient {
     bool _initialized = false;
     bool _connected = false;
     bool _pendingConnect = false;
+    bool _linkDown = getenv("GAGGIMATE_SIM_NO_CONTROLLER") != nullptr;
     bool _autotunePending = false;
     uint32_t _autotuneDueMs = 0;
 

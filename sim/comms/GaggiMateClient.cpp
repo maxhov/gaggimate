@@ -21,6 +21,8 @@ void GaggiMateClient::init(const String &) { _initialized = true; }
 bool GaggiMateClient::connectToServer() {
     if (_connected)
         return true;
+    if (_linkDown)
+        return false;
     _connected = true;
     _pendingConnect = true; // emit connection + system info from loop()
     return true;

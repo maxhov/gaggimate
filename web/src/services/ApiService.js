@@ -264,6 +264,7 @@ export default class ApiService {
     if (has('hs')) capabilities.hardwareScale = !!message.hs;
     if (has('sd')) capabilities.sdCard = !!message.sd;
     if (has('hl')) capabilities.headless = !!message.hl;
+    if (has('amo')) capabilities.amoled = !!message.amo;
 
     // Only telemetry frames extend the chart history; state-only frames would duplicate points.
     let history = this.state.value.history;
@@ -347,6 +348,7 @@ export const createMachineState = () =>
       hardwareScale: false,
       sdCard: false,
       headless: false,
+      amoled: false,
     },
     // BLE scale lifecycle from evt:scale:* (GM-257).
     scale: {

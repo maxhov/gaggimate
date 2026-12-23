@@ -13,6 +13,7 @@ class AmoledDisplayDriver : public Driver {
     void setBrightness(int brightness) override { panel->setBrightness(brightness); };
     bool supportsSDCard() override;
     bool installSDCard() override;
+    bool isAmoled() const override { return true; }
     bool supportsUART() override { return true; }
     UartConf getUARTConf() override { return {UART_TX_PIN, UART_RX_PIN}; }
 

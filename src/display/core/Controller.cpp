@@ -200,6 +200,7 @@ void Controller::setupPanel() {
     driver->init();
 #elif defined(GAGGIMATE_SIM)
     driver = SdlDriver::getInstance(); // desktop SDL panel
+    gaugeSetpointsInside = driver->isAmoled();
     driver->init();
 #else
     // The panel can't change after flashing, so cache the detection result in NVS

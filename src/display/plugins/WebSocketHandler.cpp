@@ -435,6 +435,7 @@ void WebSocketHandler::publishState(unsigned long now) {
 #else
     doc["hl"] = false;
 #endif
+    doc["amo"] = controller->isAmoledPanel();
     doc["htl"] = controller->hasTankLevel();
     if (controller->hasTankLevelReading())
         doc["tlo"] = controller->isTankLevelOK();

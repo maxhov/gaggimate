@@ -135,6 +135,9 @@ components:
         hl:
           type: boolean
           description: True on headless display firmware (no screen); the web UI hides display settings
+        amo:
+          type: boolean
+          description: True when the display has an AMOLED panel; the web UI then shows the idle dimming settings
         lnk:
           type: string
           enum: [ble, uart, none]

@@ -359,12 +359,18 @@ void Settings::setProfileOrder(std::vector<String> profile_order) {
     profileOrder.set(cleaned);
 }
 
-void Settings::setMainBrightness(int main_brightness) { mainBrightness.set(main_brightness); }
+void Settings::setMainBrightness(int main_brightness) { mainBrightness.set(std::clamp(main_brightness, 1, 16)); }
 
 void Settings::setStandbyBrightness(int standby_brightness) { standbyBrightness.set(standby_brightness); }
 
 void Settings::setStandbyBrightnessTimeout(int standby_brightness_timeout) {
     standbyBrightnessTimeout.set(standby_brightness_timeout);
+}
+
+void Settings::setIdleBrightness(int idle_brightness) { idleBrightness.set(std::clamp(idle_brightness, 1, 16)); }
+
+void Settings::setIdleBrightnessTimeout(int idle_brightness_timeout) {
+    idleBrightnessTimeout.set(std::max(idle_brightness_timeout, 0));
 }
 
 void Settings::setWifiApTimeout(int timeout) { wifiApTimeout.set(timeout); }
