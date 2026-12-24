@@ -1,0 +1,3 @@
+#pragma once
+#define XL9555_SLAVE_ADDRESS0 0x20
+#define XL9555_SLAVE_ADDRESS7 0x27

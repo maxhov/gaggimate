@@ -28,7 +28,7 @@ def run(test):
 
 if __name__ == "__main__":
     # Longest first, so that a slow test does not start last.
-    tests = sorted(tests_in(unittest.defaultTestLoader.discover(HERE)), key=lambda t: "wifi" not in t.id() and "lost" not in t.id())
+    tests = sorted(tests_in(unittest.defaultTestLoader.discover(HERE)), key=lambda t: not any(word in t.id() for word in ("wifi", "lost", "shot")))
     with ThreadPoolExecutor(WORKERS) as pool:
         results = list(pool.map(run, tests))
     print(f"{sum(results)} of {len(results)} simulator tests passed")

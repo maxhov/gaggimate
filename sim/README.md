@@ -82,6 +82,9 @@ scripts/coverage.sh                                                             
 
 `SIM_TEST_WORKERS` sets how many tests run at the same time (default 4).
 
+`pio test -e native-firmware` tests how shots run and stop, and the safety net of the controller: it runs the real
+controller code with a fake clock, relays, thermometer and boiler (`test/firmware_common`, `test/test_firmware_*`).
+
 ## 3. How it works
 
 Everything simulator-only lives here in `sim/`; the firmware in `src/` is built

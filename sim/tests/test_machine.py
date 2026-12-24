@@ -3,7 +3,7 @@
 import time
 import unittest
 
-from simulator import BREW, STANDBY, START_BUTTON, Simulator, wait_for
+from simulator import BREW, STANDBY, STEAM, START_BUTTON, WATER, Simulator, wait_for
 
 BUSY, OK = 409, 200
 UPDATE_FAILED = 5
@@ -11,8 +11,8 @@ AUTOTUNE = {"tp": "req:autotune-start", "samples": 4}
 
 
 class MachineTest(unittest.TestCase):
-    def simulator(self, **env):
-        sim = Simulator({"idleBrightnessTimeout": 0, "standbyTimeout": 900}, **env)
+    def simulator(self, settings=None, **env):
+        sim = Simulator({"idleBrightnessTimeout": 0, "standbyTimeout": 900, **(settings or {})}, **env)
         self.addCleanup(sim.close)
         return sim
 
@@ -35,6 +35,26 @@ class MachineTest(unittest.TestCase):
         self.assertTrue(wait_for(lambda: sim.mode() == STANDBY))
         sim.key("c")
         time.sleep(2)
+        self.assertEqual((STANDBY, False), (sim.mode(), sim.active()))
+
+    def test_every_mode_has_its_own_temperature_and_standby_has_none(self):
+        sim = self.simulator({"targetSteamTemp": 141, "targetWaterTemp": 82})
+        self.assertEqual((STANDBY, 0), (sim.mode(), sim.state()["target"]))
+        for mode, temperature in ((STEAM, 141), (WATER, 82), (BREW, 93), (STANDBY, 0)):
+            sim.state({"tp": "req:change-mode", "mode": mode})
+            state = sim.state()
+            self.assertEqual((mode, temperature), (state["mode"], state["target"]))
+
+    def test_unused_machine_goes_to_standby(self):
+        sim = self.simulator({"standbyTimeout": 5})
+        sim.state({"tp": "req:change-mode", "mode": BREW})
+        self.assertEqual(BREW, sim.mode())
+        self.assertTrue(wait_for(lambda: sim.mode() == STANDBY, 10))
+        self.assertEqual(0, sim.state()["target"])
+
+    def test_going_to_standby_stops_the_shot(self):
+        sim = self.with_running_shot()
+        sim.state({"tp": "req:change-mode", "mode": STANDBY})
         self.assertEqual((STANDBY, False), (sim.mode(), sim.active()))
 
     def test_restart_waits_for_the_shot(self):

@@ -10,7 +10,13 @@ find .pio/coverage -name '*.gcda' -delete 2>/dev/null || true # counts of earlie
 # Each has its own folder: PlatformIO empties the build folder when the project has new files, also while the other uses it.
 export PLATFORMIO_BUILD_DIR=.pio/coverage/simulator
 pio run -e display-sim-amoled
-PLATFORMIO_BUILD_DIR=.pio/coverage/unit scripts/ota_testbench.sh -f "test_*" &
+(
+    export PLATFORMIO_BUILD_DIR=.pio/coverage/unit
+    UNIT_RESULT=0
+    scripts/ota_testbench.sh -f "test_*" || UNIT_RESULT=1
+    pio test -e native-firmware || UNIT_RESULT=1
+    exit "$UNIT_RESULT"
+) &
 UNIT_TESTS=$!
 RESULT=0
 SIM_ENV=display-sim-amoled python3 sim/tests/run.py || RESULT=1

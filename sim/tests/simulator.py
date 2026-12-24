@@ -22,7 +22,7 @@ ENV = os.environ.get("SIM_ENV", "display-sim-amoled")
 AMOLED = "amoled" in ENV
 SIZE = 466 if AMOLED else 480
 
-STANDBY, BREW = 0, 1
+STANDBY, BREW, STEAM, WATER = 0, 1, 2, 3
 CENTER = (0.5, 0.5)
 START_BUTTON = (0.5, 0.785)  # on the brew screen
 
@@ -55,10 +55,22 @@ ws.onmessage = event => {
   const m = JSON.parse(event.data);
   if ('process' in m) state.active = !!(m.process && m.process.a);
   if ('m' in m) state.mode = m.m;
+  if ('tt' in m) state.target = m.tt;
   if ('phase' in m) state.phases.push(m.phase);
   if (!message && 'active' in state && 'mode' in state) done();
 };
 setTimeout(done, 5000);
+"""
+
+# Sends a request and prints its answer.
+REQUEST_SCRIPT = """
+const [url, request] = process.argv.slice(1);
+const ws = new WebSocket(url);
+ws.onopen = () => ws.send(request);
+ws.onmessage = event => {
+  if (JSON.parse(event.data).rid === 'test') { console.log(event.data); process.exit(0); }
+};
+setTimeout(() => process.exit(1), 5000);
 """
 
 
@@ -92,7 +104,7 @@ class Simulator:
         # Settings are read at start, so save them in a first run.
         self.start()
         self.post(setupDone="true", **(settings or {}))
-        time.sleep(2.5)  # written to disk every 2 seconds
+        time.sleep(2.5)  # settings are written to disk every 2 seconds
         self.stop()
         self.start(**env)
 
@@ -134,6 +146,11 @@ class Simulator:
         self.xvfb.wait()
         shutil.rmtree(self.folder, ignore_errors=True)
 
+    def restart(self):
+        time.sleep(2.5)  # settings are written to disk every 2 seconds
+        self.stop()
+        self.start()
+
     def running(self):
         return self.process.poll() is None
 
@@ -164,6 +181,22 @@ class Simulator:
             return error.code
         except OSError:
             return 0
+
+    def get(self, path):
+        """The content of a page or file; None when there is none."""
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{self.port}{path}", timeout=5) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                return None
+            raise
+
+    def request(self, name, **values):
+        """Sends a request like the web UI does and returns the answer."""
+        message = json.dumps({"tp": "req:" + name, "rid": "test", **values})
+        command = ["node", "-e", REQUEST_SCRIPT, f"ws://127.0.0.1:{self.port}/ws", message]
+        return json.loads(subprocess.run(command, capture_output=True, text=True, timeout=15, check=True).stdout)
 
     def state(self, message=None):
         command = ["node", "-e", WS_SCRIPT, f"ws://127.0.0.1:{self.port}/ws"]
