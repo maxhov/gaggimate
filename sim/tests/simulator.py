@@ -56,6 +56,7 @@ ws.onmessage = event => {
   if ('process' in m) state.active = !!(m.process && m.process.a);
   if ('m' in m) state.mode = m.m;
   if ('tt' in m) state.target = m.tt;
+  if (m.process) state.process = m.process;
   if ('phase' in m) state.phases.push(m.phase);
   if (!message && 'active' in state && 'mode' in state) done();
 };
@@ -137,6 +138,12 @@ class Simulator:
                 self.process.kill()
                 self.process.wait()
         self.log.close()
+
+    def cut_power(self):
+        self.process.kill()
+        self.process.wait()
+        self.log.close()
+        self.start()
 
     def close(self):
         if self.process:

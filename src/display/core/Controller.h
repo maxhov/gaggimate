@@ -223,6 +223,7 @@ class Controller {
     // so plugin handlers never run under the lock (avoids lock-order inversions).
     bool isActiveLocked() const { return currentProcess != nullptr && currentProcess->isActive(); }
     void startProcessLocked(std::unique_ptr<Process> process, std::vector<const char *> &events);
+    void stopByTimeIfScaleLostLocked();
     void deactivateLocked(std::vector<const char *> &events);
     void afterDeactivate();
     // Relax the BLE interval only once the stop command has been acknowledged (see afterDeactivate()).
@@ -385,6 +386,7 @@ class Controller {
     std::atomic<bool> hardwareScaleCell2Valid{false};
     static const unsigned long BLUETOOTH_GRACE_PERIOD_MS = 1500; // 1.5 second grace period
     static const unsigned long HARDWARE_GRACE_PERIOD_MS = 1500;
+    static const unsigned long SCALE_LOST_MS = 3000; // a running process rides out shorter gaps
     static const unsigned long CONTROLLER_WAITING_TIMEOUT_MS = 10000;
 
     xTaskHandle logicTaskHandle;

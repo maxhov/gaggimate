@@ -23,7 +23,7 @@ class BrewProcess : public Process {
     bool holdPhase = false;                                 // phase 0 runs until release() (hold-to-flush, GM-201)
     bool releaseRequested = false;
     double phaseStartVolume = 0;
-    double currentVolume = 0; // most recent volume pushed
+    double currentVolume = 0; // most recent volume pushed, without what stood on the scale at the start
     float currentFlow = 0.0f;
     float currentPressure = 0.0f;
     float waterPumped = 0.0f;
@@ -41,6 +41,11 @@ class BrewProcess : public Process {
     }
 
     void updateVolume(double volume) override { // called even after the Process is no longer active
+        // A scale carries out the tare up to half a second after the start, or misses it. No coffee has come out yet, so
+        // whatever it reports until then is the cup.
+        if (processPhase != ProcessPhase::FINISHED && millis() - processStarted < SCALE_SETTLE_MS)
+            volumeAtStart = volume;
+        volume -= volumeAtStart;
         currentVolume = volume;
         if (processPhase != ProcessPhase::FINISHED) { // only store measurements while active
             volumetricRateCalculator.addMeasurement(volume);
@@ -178,6 +183,9 @@ class BrewProcess : public Process {
     int getType() override { return MODE_BREW; }
 
   private:
+    static constexpr unsigned long SCALE_SETTLE_MS = 2000;
+
+    double volumeAtStart = 0;
     float phaseStartPressure = 0.0f;
     float phaseStartFlow = 0.0f;
 

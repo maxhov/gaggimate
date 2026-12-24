@@ -725,6 +725,7 @@ void Controller::loopLogic() {
         // Handle current process
         if (currentProcess != nullptr) {
             updateLastAction();
+            stopByTimeIfScaleLostLocked();
             if (currentProcess->getType() == MODE_BREW) {
                 auto brewProcess = static_cast<BrewProcess *>(currentProcess.get());
                 brewProcess->updatePressure(pressure);
@@ -890,6 +891,30 @@ void Controller::startProcessLocked(std::unique_ptr<Process> process, std::vecto
     applyConnectionPriority(); // shot started -> tight BLE interval
     events.push_back("controller:process:start");
     updateLastAction();
+}
+
+// Without a weight the target is never reached: a shot would run on until its safety limit and a grinder would not stop.
+void Controller::stopByTimeIfScaleLostLocked() {
+    unsigned long lastMeasurement;
+    if (currentVolumetricSource == VolumetricMeasurementSource::BLUETOOTH)
+        lastMeasurement = lastBluetoothMeasurement.load();
+    else if (currentVolumetricSource == VolumetricMeasurementSource::HARDWARE)
+        lastMeasurement = lastHardwareMeasurement.load();
+    else
+        return;
+    // Signed: a measurement can arrive on another task after millis() was read here.
+    if (static_cast<long>(millis() - lastMeasurement) < static_cast<long>(SCALE_LOST_MS))
+        return;
+
+    ProcessTarget *target = nullptr;
+    if (currentProcess->getType() == MODE_BREW)
+        target = &static_cast<BrewProcess *>(currentProcess.get())->target;
+    else if (currentProcess->getType() == MODE_GRIND)
+        target = &static_cast<GrindProcess *>(currentProcess.get())->target; // has no time set, so it stops right away
+    if (target != nullptr && *target == ProcessTarget::VOLUMETRIC) {
+        ESP_LOGW(LOG_TAG, "Scale lost, continuing by time");
+        *target = ProcessTarget::TIME;
+    }
 }
 
 void Controller::dispatchEvents(const std::vector<const char *> &events) {

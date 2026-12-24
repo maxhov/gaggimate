@@ -99,6 +99,22 @@ void test_a_jump_on_the_scale_stops_at_most_8_grams_early() {
     TEST_ASSERT_FALSE(shot.isActive());
 }
 
+void test_the_cup_is_not_counted_before_the_scale_is_reset() {
+    const char *phase = R"(,"pump":100,"targets":[{"type":"volumetric","operator":"gte","value":36}])";
+    const Profile weightOnly = profile(onePhase("standard", phase).c_str());
+    // The reset reaches the scale up to half a second after the shot started. Coffee comes after 6 s, at 2 g/s.
+    const auto coffee = [](float t) { return std::max(0.0f, 2 * (t - 6)); };
+    BrewProcess late(weightOnly, ProcessTarget::VOLUMETRIC);
+    TEST_ASSERT_FLOAT_WITHIN(0.3f, 24, run(late, 100, [&](float t) { late.updateVolume(t < 0.5f ? 60 : coffee(t)); }));
+    TEST_ASSERT_FLOAT_WITHIN(0.5f, 36, late.currentVolume);
+
+    BrewProcess lost(weightOnly, ProcessTarget::VOLUMETRIC); // the reset never arrives
+    TEST_ASSERT_FLOAT_WITHIN(0.3f, 24, run(lost, 100, [&](float t) { lost.updateVolume(60 + coffee(t)); }));
+
+    BrewProcess lighter(weightOnly, ProcessTarget::VOLUMETRIC); // lighter cup than at the reset before
+    TEST_ASSERT_FLOAT_WITHIN(0.3f, 24, run(lighter, 100, [&](float t) { lighter.updateVolume(t < 0.5f ? -190 : coffee(t)); }));
+}
+
 void test_shot_without_a_working_scale_stops_after_5_minutes() {
     BrewProcess shot(profile(WEIGHT_PROFILE), ProcessTarget::VOLUMETRIC);
     run(shot, 8.5f);
@@ -118,6 +134,7 @@ void test_weight_as_a_ratio_of_the_dose() {
     const char *phase = R"(,"pump":100,"targets":[{"type":"ratio","operator":"gte","value":2}])";
     BrewProcess shot(profile(onePhase("standard", phase, R"(,"dose":18)").c_str()), ProcessTarget::VOLUMETRIC);
     TEST_ASSERT_EQUAL_FLOAT(36, shot.getBrewVolume());
+    run(shot, 2); // the first drops come later
     TEST_ASSERT_FLOAT_WITHIN(0.3f, 36, run(shot, 100, [&](float t) { shot.updateVolume(t); }));
     assertReason(PhaseExitReason::TARGET_RATIO, shot);
 
@@ -207,6 +224,7 @@ void test_pressure_can_follow_the_weight_or_the_water() {
                            .c_str());
     };
     BrewProcess weight(shot("volumetric"), ProcessTarget::VOLUMETRIC);
+    delay(2000); // the first drops come later
     weight.updateVolume(10);
     TEST_ASSERT_EQUAL_FLOAT(2, weight.getPumpPressure());
     BrewProcess water(shot("pumped"), ProcessTarget::TIME);
@@ -332,6 +350,7 @@ void test_lowering_the_weight_too_far_can_be_undone() {
         TEST_ASSERT_FLOAT_WITHIN_MESSAGE(0.001f, 10, p.getTotalVolume(), target);
 
         BrewProcess shot(p, ProcessTarget::VOLUMETRIC);
+        run(shot, 2); // the first drops come later
         TEST_ASSERT_FLOAT_WITHIN_MESSAGE(0.3f, 10, run(shot, 400, [&](float t) { shot.updateVolume(t); }), target);
     }
 }
@@ -345,6 +364,7 @@ int main() {
     RUN_TEST(test_shot_by_weight_stops_at_the_weight_and_not_by_time);
     RUN_TEST(test_shot_by_weight_stops_early_for_the_drops_that_still_follow);
     RUN_TEST(test_a_jump_on_the_scale_stops_at_most_8_grams_early);
+    RUN_TEST(test_the_cup_is_not_counted_before_the_scale_is_reset);
     RUN_TEST(test_shot_without_a_working_scale_stops_after_5_minutes);
     RUN_TEST(test_pro_profile_also_stops_by_time);
     RUN_TEST(test_weight_as_a_ratio_of_the_dose);

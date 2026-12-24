@@ -39,6 +39,53 @@ class MachineTest(unittest.TestCase):
         time.sleep(2)
         self.assertEqual((STANDBY, False), (sim.mode(), sim.active()))
 
+    def test_a_shot_ends_on_time_when_the_scale_drops_out(self):
+        sim = self.simulator()
+        phase = {"name": "Brew", "phase": "brew", "valve": 1, "duration": 9, "pump": 100}
+        phase["targets"] = [{"type": "volumetric", "operator": "gte", "value": 36}]
+        profile = {"id": "weight", "label": "By weight", "type": "standard", "temperature": 93, "phases": [phase]}
+        sim.request("profiles:save", profile=profile)
+        sim.request("profiles:select", id="weight")
+        sim.key("3")
+        sim.tap()
+        self.assertTrue(wait_for(lambda: sim.mode() == BREW))
+        time.sleep(1)
+        sim.tap(START_BUTTON)
+        self.assertTrue(wait_for(sim.active))
+        time.sleep(11)
+        self.assertTrue(sim.active())  # an empty cup on a working scale: the weight decides, not the time
+        sim.key("0")
+        self.assertTrue(wait_for(lambda: not sim.active(), 8))
+
+    def test_saving_settings_during_a_shot_keeps_the_profile_temperature(self):
+        sim = self.simulator()
+        phase = {"name": "Cool", "phase": "brew", "valve": 1, "duration": 30, "pump": 100, "temperature": 80}
+        profile = {"id": "cool", "label": "Cool", "type": "pro", "temperature": 93, "phases": [phase]}
+        sim.request("profiles:save", profile=profile)
+        sim.request("profiles:select", id="cool")
+        sim.state({"tp": "req:change-mode", "mode": BREW})
+        self.assertEqual(93, sim.state()["target"])
+        sim.state({"tp": "req:process:activate"})
+        self.assertTrue(wait_for(lambda: sim.state()["target"] == 80))
+        sim.post(mainBrightness=9)
+        self.assertEqual(80, sim.state()["target"])
+        sim.state({"tp": "req:process:deactivate"})
+        self.assertEqual(93, sim.state()["target"])
+
+    def test_a_ratio_target_is_shown_in_grams(self):
+        sim = self.simulator()
+        phase = {"name": "Brew", "phase": "brew", "valve": 1, "duration": 30, "pump": 100}
+        phase["targets"] = [{"type": "ratio", "operator": "gte", "value": 2}]
+        profile = {"id": "ratio", "label": "Ratio", "type": "pro", "temperature": 93, "dose": 18, "phases": [phase]}
+        sim.request("profiles:save", profile=profile)
+        sim.request("profiles:select", id="ratio")
+        sim.key("3")
+        sim.state({"tp": "req:change-mode", "mode": BREW})
+        sim.state({"tp": "req:process:activate"})
+        self.assertTrue(wait_for(sim.active))
+        progress = sim.state()["process"]
+        self.assertEqual(("volumetric", 36), (progress["tt"], progress["pt"]))
+
     def test_every_mode_has_its_own_temperature_and_standby_has_none(self):
         sim = self.simulator({"targetSteamTemp": 141, "targetWaterTemp": 82})
         self.assertEqual((STANDBY, 0), (sim.mode(), sim.state()["target"]))

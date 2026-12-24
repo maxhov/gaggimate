@@ -542,7 +542,7 @@ void WebSocketHandler::publishTelemetry() {
             pObj["tt"] = isVolumetric ? "volumetric" : "time";
             if (isVolumetric) {
                 Target t = brew->currentPhase.getVolumetricTarget();
-                pObj["pt"] = t.value;
+                pObj["pt"] = t.type == TargetType::TARGET_TYPE_RATIO ? t.value * brew->profile.dose : t.value;
                 pObj["pp"] = brew->currentVolume;
             } else {
                 pObj["pt"] = brew->getPhaseDuration();

@@ -798,7 +798,9 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
             return;
         }
         pluginManager->trigger("settings:changed");
-        controller->setTargetTemp(controller->getTargetTemp());
+        // Only announced: during a shot this is the temperature of the phase, which must not end up in the profile
+        pluginManager->trigger("boiler:targetTemperature:change", "value", controller->getTargetTemp());
+        controller->updateLastAction();
         controller->setPressureScale();
         controller->setMachineHardware();
         controller->setScaleFactors();
