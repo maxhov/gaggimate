@@ -58,7 +58,7 @@ class BrewProcess : public Process {
 
     void updateWaterPumped(float waterPumped) { this->waterPumped = waterPumped; }
 
-    unsigned long getTotalDuration() const { return profile.getTotalDuration() * 1000L; }
+    unsigned long getTotalDuration() const { return lroundf(profile.getTotalDuration() * 1000.0f); }
 
     unsigned long getPhaseDuration() const { return static_cast<long>(currentPhase.duration) * 1000L; }
 
@@ -66,6 +66,15 @@ class BrewProcess : public Process {
     void release() {
         if (holdPhase && phaseIndex == 0)
             releaseRequested = true;
+    }
+
+    // Ends a shot that is still running, so that nothing counts for it anymore.
+    void stop() {
+        if (processPhase != ProcessPhase::RUNNING)
+            return;
+        processPhase = ProcessPhase::FINISHED;
+        finished = millis();
+        lastExitReason = PhaseExitReason::ABORTED;
     }
 
     // Reason the current phase is done, or PhaseExitReason::NONE if it should keep running.
@@ -94,7 +103,10 @@ class BrewProcess : public Process {
 
     double getBrewVolume() const { return profile.getTotalVolume(); }
 
+    // Only a shot that was stopped by its weight tells how much still drips.
     double getNewDelayTime() {
+        if (lastExitReason != PhaseExitReason::TARGET_VOLUMETRIC && lastExitReason != PhaseExitReason::TARGET_RATIO)
+            return -1;
         double newDelay = brewDelay + volumetricRateCalculator.getOvershootAdjustMillis(getBrewVolume(), currentVolume);
         if (newDelay <= 0.0 || newDelay >= PREDICTIVE_TIME) {
             return -1;

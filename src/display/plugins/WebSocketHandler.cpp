@@ -403,6 +403,7 @@ void WebSocketHandler::handleProfileRequest(uint32_t clientId, JsonDocument &req
                 }
             }
             controller->getSettings().setProfileOrder(order);
+            pluginManager->trigger("profiles:order:change");
         }
     }
 

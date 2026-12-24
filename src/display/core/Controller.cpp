@@ -1377,11 +1377,16 @@ void Controller::deactivateLocked(std::vector<const char *> &events) {
     lastProcess = std::move(currentProcess);
     bool utility = false;
     if (lastProcess->getType() == MODE_BREW) {
-        utility = static_cast<BrewProcess *>(lastProcess.get())->isUtility();
+        auto *brew = static_cast<BrewProcess *>(lastProcess.get());
+        brew->stop();
+        utility = brew->isUtility();
         if (!utility)
             flushPending = true; // a shot leaves grounds behind, a flush does not
         events.push_back("controller:brew:end");
     } else if (lastProcess->getType() == MODE_GRIND) {
+        auto *grind = static_cast<GrindProcess *>(lastProcess.get());
+        if (grind->finished == 0) // stopped by hand or by time; status reads the elapsed time from it
+            grind->finished = millis();
         events.push_back("controller:grind:end");
     }
     events.push_back("controller:process:end");
@@ -1441,8 +1446,9 @@ void Controller::deactivateGrind() {
 }
 
 void Controller::activateStandby() {
-    setMode(MODE_STANDBY);
     deactivate();
+    clear(); // before the mode change, because the screen returns to brew when a finished shot is cleared
+    setMode(MODE_STANDBY);
 }
 
 void Controller::deactivateStandby() {
@@ -1862,6 +1868,8 @@ void Controller::handleSteamButton(bool pressed) {
     }
     if (pressed) {
         if (getMode() != MODE_STEAM) {
+            deactivate(); // a running shot would go on, and the brew switch only stops it in brew mode
+            clear();
             setMode(MODE_STEAM);
         } else if (settings.isMomentaryButtons()) { // second press leaves steam mode
             deactivate();
@@ -1903,6 +1911,8 @@ void Controller::handleWaterButton(bool pressed) {
 
     if (pressed) {
         if (getMode() != MODE_WATER) {
+            deactivate(); // see handleSteamButton()
+            clear();
             setMode(MODE_WATER);
         } else if (!isActive()) {
             activate();

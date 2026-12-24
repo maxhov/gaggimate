@@ -26,7 +26,8 @@
 
 static EffectManager effect_mgr;
 
-static constexpr uint32_t STARTUP_FADE_MS = 1000; // start screen fade-in duration on power-up
+static constexpr uint32_t STARTUP_FADE_MS = 1000;   // start screen fade-in duration on power-up
+static constexpr uint32_t TOUCH_IS_ACTION_MS = 500; // a touch this recent restarts the standby timer
 
 static constexpr int32_t GAUGE_TICK_LONG = 25;      // meter tick length on most screens
 static constexpr int32_t GAUGE_TICK_SHORT = 10;     // shortened tick length on profile / new-menu screens
@@ -305,7 +306,9 @@ void DefaultUI::init() {
     pluginManager->on("controller:autotune:start", [this](Event const &) { changeScreen(SCREEN_ID_STANDBY_SCREEN); });
     pluginManager->on("controller:autotune:result", [this](Event const &) { changeScreen(SCREEN_ID_STANDBY_SCREEN); });
 
+    pluginManager->on("profiles:order:change", [this](Event const &) { reloadProfiles(); });
     pluginManager->on("profiles:profile:select", [this](Event const &event) {
+        profileDirty = false;
         reloadProfiles();
         rerender = true;
     });
@@ -422,7 +425,7 @@ void DefaultUI::loop() {
 }
 
 void DefaultUI::loopProfiles() {
-    if (!profileLoaded) {
+    if (!profileLoaded.exchange(1)) { // first, so that a change while loading asks for another round
         // Build into locals and swap under the lock — the UI task reads these concurrently (GM-147).
         const auto favoritedIds = profileManager->getFavoritedProfiles();
         std::vector<String> ids;
@@ -458,7 +461,6 @@ void DefaultUI::loopProfiles() {
             currentProfileIdx = count == 0 ? 0 : std::min(currentProfileIdx, count - 1);
             profilesGeneration++;
         }
-        profileLoaded = 1;
     }
     loadRequestedImage();
 }
@@ -792,6 +794,8 @@ void DefaultUI::updateBrightness() {
     state.sinceStandbyMs = now - standbySince;
     state.sinceTouchMs = lv_disp_get_inactive_time(nullptr);
     state.sinceActionMs = now - lastAction;
+    if (state.sinceTouchMs < TOUCH_IS_ACTION_MS && !state.standbyScreen)
+        controller->updateLastAction(); // no standby while someone uses the screen
 
     idleDimmed = isIdle(state, config);
     nextTapOnlyWakes = tapOnlyWakes(state, config);
@@ -981,7 +985,7 @@ void DefaultUI::updateWarnings() {
 
 static void populateProfileInfo(ProfileInfoValue &info, const Profile &profile, bool isCurrent, bool hasImage, bool imageLoaded) {
     char timeBuf[12];
-    formatDuration(static_cast<unsigned long>(profile.getTotalDuration() * 1000.0f), timeBuf, sizeof(timeBuf));
+    formatDuration(lroundf(profile.getTotalDuration() * 1000.0f), timeBuf, sizeof(timeBuf));
     if (stringChanged(info.name(), profile.label.c_str()))
         info.name(profile.label.c_str());
     info.temperature(profile.temperature);
@@ -1045,7 +1049,7 @@ void DefaultUI::updateBrewProcess() {
     char buf[12];
 
     // Profile-derived defaults so the struct is valid even before a process runs.
-    formatDuration(static_cast<unsigned long>(selected.getTotalDuration() * 1000.0f), buf, sizeof(buf));
+    formatDuration(lroundf(selected.getTotalDuration() * 1000.0f), buf, sizeof(buf));
     brewProcess.profile_temperature(selected.temperature);
     if (stringChanged(brewProcess.profile_time(), buf))
         brewProcess.profile_time(buf);

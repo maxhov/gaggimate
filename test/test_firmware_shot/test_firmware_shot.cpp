@@ -254,7 +254,33 @@ void test_learns_how_much_still_drips_after_the_pump_stops() {
     shot.updateVolume(60);                                      // cup lifted or scale touched
     TEST_ASSERT_EQUAL_FLOAT(-1, shot.getNewDelayTime());        // not learned
     BrewProcess noScale(profile(WEIGHT_PROFILE), ProcessTarget::VOLUMETRIC, 1000);
-    TEST_ASSERT_EQUAL_FLOAT(1000, noScale.getNewDelayTime());
+    TEST_ASSERT_EQUAL_FLOAT(-1, noScale.getNewDelayTime());
+}
+
+void test_learns_nothing_from_a_shot_stopped_by_hand() {
+    BrewProcess shot(profile(WEIGHT_PROFILE), ProcessTarget::VOLUMETRIC, 1000);
+    run(shot, 8.5f);
+    run(shot, 10, [&](float t) { shot.updateVolume(2 * t); });
+    shot.stop();
+    assertStopped(shot);
+    assertReason(PhaseExitReason::ABORTED, shot);
+    const unsigned long stopped = shot.finished;
+    delay(8000);
+    shot.updateVolume(37); // something else is put on the scale
+    shot.progress();
+    TEST_ASSERT_TRUE(shot.isComplete());
+    TEST_ASSERT_EQUAL_UINT32(stopped, shot.finished);
+    TEST_ASSERT_EQUAL_FLOAT(-1, shot.getNewDelayTime());
+}
+
+void test_a_finished_shot_stays_finished() {
+    BrewProcess shot(profile(WEIGHT_PROFILE), ProcessTarget::TIME);
+    run(shot, 100);
+    const unsigned long finished = shot.finished;
+    delay(1000);
+    shot.stop();
+    TEST_ASSERT_EQUAL_UINT32(finished, shot.finished);
+    assertReason(PhaseExitReason::DURATION, shot);
 }
 
 void test_steam_and_hot_water_stop_by_themselves() {
@@ -375,6 +401,8 @@ int main() {
     RUN_TEST(test_pressure_can_follow_the_weight_or_the_water);
     RUN_TEST(test_phase_can_keep_the_flow_it_finds);
     RUN_TEST(test_learns_how_much_still_drips_after_the_pump_stops);
+    RUN_TEST(test_learns_nothing_from_a_shot_stopped_by_hand);
+    RUN_TEST(test_a_finished_shot_stays_finished);
     RUN_TEST(test_steam_and_hot_water_stop_by_themselves);
     RUN_TEST(test_grinder_stops_by_time_or_by_weight);
     RUN_TEST(test_profile_is_the_same_after_saving_and_loading);

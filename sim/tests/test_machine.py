@@ -72,6 +72,86 @@ class MachineTest(unittest.TestCase):
         sim.state({"tp": "req:process:deactivate"})
         self.assertEqual(93, sim.state()["target"])
 
+    def selected_profile(self, sim):
+        return [p["id"] for p in sim.request("profiles:list")["profiles"] if p["selected"]]
+
+    def test_cleaning_gives_the_coffee_profile_back(self):
+        sim = self.simulator({"warnFlush": 2})
+        sim.state({"tp": "req:change-mode", "mode": BREW})
+        coffee = self.selected_profile(sim)
+        for name in ("backflush", "descaling"):
+            with self.subTest(name + " refused in the warning"):
+                sim.request(f"cleaning:{name}:start")
+                self.assertFalse(sim.active())
+                sim.state({"tp": "req:brew:confirm:cancel"})
+                self.assertTrue(wait_for(lambda: self.selected_profile(sim) == coffee, 3))
+            with self.subTest(name + " done"):
+                sim.request(f"cleaning:{name}:start")
+                sim.state({"tp": "req:process:activate", "ignoreWarnings": True})
+                self.assertTrue(wait_for(sim.active))
+                self.assertNotEqual(coffee, self.selected_profile(sim))
+                sim.state({"tp": "req:process:deactivate"})
+                self.assertTrue(wait_for(lambda: self.selected_profile(sim) == coffee, 3))
+
+    def test_a_cleaning_profile_chosen_by_hand_stays_selected(self):
+        sim = self.simulator({"warnFlush": 0})
+        sim.request("profiles:select", id="flush")
+        sim.state({"tp": "req:change-mode", "mode": BREW})
+        sim.state({"tp": "req:process:activate"})
+        self.assertTrue(wait_for(sim.active))
+        sim.state({"tp": "req:process:deactivate"})
+        time.sleep(1)
+        self.assertEqual(["flush"], self.selected_profile(sim))
+
+    def test_saving_another_profile_keeps_the_temperature_set_on_the_machine(self):
+        sim = self.simulator()
+        sim.state({"tp": "req:change-mode", "mode": BREW})
+        before = sim.state()["target"]
+        sim.state({"tp": "req:raise-temp"})
+        self.assertEqual(before + 1, sim.state()["target"])
+        other = sim.request("profiles:load", id="descale")["profile"]
+        sim.request("profiles:save", profile=other)
+        self.assertEqual(before + 1, sim.state()["target"])
+
+    def test_a_finished_shot_is_gone_after_standby(self):
+        sim = self.simulator({"standbyTimeout": 10})
+        phase = {"name": "Brew", "phase": "brew", "valve": 1, "duration": 2, "pump": 100}
+        sim.request("profiles:save", profile={"id": "short", "label": "Short", "type": "pro", "temperature": 93, "phases": [phase]})
+        sim.request("profiles:select", id="short")
+        sim.state({"tp": "req:change-mode", "mode": BREW})
+        sim.state({"tp": "req:process:activate"})
+        self.assertTrue(wait_for(sim.active))
+        self.assertTrue(wait_for(lambda: not sim.active()))
+        self.assertEqual("Finished", sim.state()["process"]["l"])
+        self.assertTrue(wait_for(lambda: sim.mode() == STANDBY, 20))
+        self.assertNotIn("process", sim.state())
+        sim.tap()  # only the standby screen wakes the machine
+        self.assertTrue(wait_for(lambda: sim.mode() == BREW))
+
+    def test_the_steam_switch_ends_what_the_brew_switch_started(self):
+        for mode in (BREW, WATER):
+            with self.subTest(mode=mode):
+                sim = self.simulator()
+                sim.state({"tp": "req:change-mode", "mode": mode})
+                sim.key("1", 1)
+                self.assertTrue(wait_for(sim.active))
+                sim.key("2", 1)
+                self.assertTrue(wait_for(lambda: sim.mode() == STEAM))
+                sim.key("1", 0)
+                self.assertFalse(sim.active())
+                sim.key("2", 0)
+                self.assertTrue(wait_for(lambda: sim.mode() == BREW))
+                self.assertFalse(sim.active())
+
+    def test_no_standby_while_the_screen_is_touched(self):
+        sim = self.simulator({"standbyTimeout": 6})
+        sim.tap()
+        self.assertTrue(wait_for(lambda: sim.mode() == BREW))
+        for _ in range(15):
+            sim.tap((0.67, 0.53))  # nothing to press there
+            self.assertEqual(BREW, sim.mode())
+        self.assertTrue(wait_for(lambda: sim.mode() == STANDBY, 9))
+
     def test_a_ratio_target_is_shown_in_grams(self):
         sim = self.simulator()
         phase = {"name": "Brew", "phase": "brew", "valve": 1, "duration": 30, "pump": 100}
