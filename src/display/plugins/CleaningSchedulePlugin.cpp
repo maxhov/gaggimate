@@ -32,6 +32,10 @@ void CleaningSchedulePlugin::setup(Controller *controller, PluginManager *plugin
     pluginManager->on("controller:brew:start", [this](Event const &) { onBrewStart(); });
     pluginManager->on("controller:brew:end", [this](Event const &) { onBrewEnd(); });
     pluginManager->on("controller:brew:confirm:cancel", [this](Event const &) { cleaningEnded = true; });
+    pluginManager->on("controller:mode:change", [this](Event const &event) {
+        if (event.getInt("value") != MODE_BREW)
+            cleaningEnded = true;
+    });
 }
 
 void CleaningSchedulePlugin::registerWsHandlers(WebSocketHandler *ws) {
@@ -147,7 +151,9 @@ void CleaningSchedulePlugin::onBrewStart() {
 
 // Every non-utility brew counts as a shot.
 void CleaningSchedulePlugin::onBrewEnd() {
-    cleaningEnded = true;
+    // Stopped halfway there is still descaler in the boiler: keep its cold profile until the machine leaves brew mode.
+    if (controller->getSettings().getSelectedProfile() != DESCALING_PROFILE_ID || !controller->wasBrewAborted())
+        cleaningEnded = true;
     bool shot;
     {
         std::lock_guard<std::recursive_mutex> guard(controller->getProcessLock());

@@ -222,10 +222,16 @@ bool ProfileManager::saveProfile(Profile &profile) {
     JsonObject obj = doc.to<JsonObject>();
     writeProfile(obj, profile);
 
-    bool ok = serializeJson(doc, file) > 0;
+    const bool written = serializeJson(doc, file) == measureJson(doc);
     file.close();
     // FAT (SD card) cannot rename onto an existing file, LittleFS can; remove first only if the plain rename fails.
-    ok = ok && (_fs->rename(tmpPath, path) || (_fs->remove(path) && _fs->rename(tmpPath, path)));
+    // LittleFS refuses both while the file is open, and the screen may just be reading it.
+    bool ok = false;
+    for (int attempt = 0; written && !ok && attempt < 10; attempt++) {
+        if (attempt > 0)
+            delay(20);
+        ok = _fs->rename(tmpPath, path) || (_fs->remove(path) && _fs->rename(tmpPath, path));
+    }
     if (!ok && _fs->exists(path)) // keep the temp file if the old profile is already gone
         _fs->remove(tmpPath);
     // Reload only the selected profile itself: a reload drops what was adjusted on the machine and not saved.

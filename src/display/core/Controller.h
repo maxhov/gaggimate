@@ -97,6 +97,7 @@ class Controller {
     // logic task and control entry points delete them at any time (GM-147).
     Process *getProcess() const { return currentProcess.get(); }
     Process *getLastProcess() const { return lastProcess.get(); }
+    bool wasBrewAborted() const { return brewAborted; } // the last brew, also after it was cleared
     std::recursive_mutex &getProcessLock() const { return processMutex; }
     Settings &getSettings() { return settings; }
     ProfileManager *getProfileManager() { return profileManager; }
@@ -335,6 +336,7 @@ class Controller {
     static const unsigned long CONFIG_RESEND_WINDOW_MS = 8000;
     static const unsigned long CONFIG_RESEND_INTERVAL_MS = 1000;
     bool processCompleted = false;
+    std::atomic<bool> brewAborted{false};
     std::atomic<uint32_t> appliedHardwareHash{0};
     std::atomic<bool> hardwareSessionReady{false};
     std::atomic<bool> hardwareConfigurationError{false};

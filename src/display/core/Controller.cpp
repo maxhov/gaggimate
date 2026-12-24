@@ -1379,6 +1379,7 @@ void Controller::deactivateLocked(std::vector<const char *> &events) {
     if (lastProcess->getType() == MODE_BREW) {
         auto *brew = static_cast<BrewProcess *>(lastProcess.get());
         brew->stop();
+        brewAborted = brew->lastExitReason == PhaseExitReason::ABORTED;
         utility = brew->isUtility();
         if (!utility)
             flushPending = true; // a shot leaves grounds behind, a flush does not
@@ -1868,8 +1869,10 @@ void Controller::handleSteamButton(bool pressed) {
     }
     if (pressed) {
         if (getMode() != MODE_STEAM) {
-            deactivate(); // a running shot would go on, and the brew switch only stops it in brew mode
-            clear();
+            if (isActive()) { // a running shot would go on, and the brew switch only stops it in brew mode
+                deactivate();
+                clear();
+            }
             setMode(MODE_STEAM);
         } else if (settings.isMomentaryButtons()) { // second press leaves steam mode
             deactivate();
@@ -1911,8 +1914,10 @@ void Controller::handleWaterButton(bool pressed) {
 
     if (pressed) {
         if (getMode() != MODE_WATER) {
-            deactivate(); // see handleSteamButton()
-            clear();
+            if (isActive()) { // see handleSteamButton()
+                deactivate();
+                clear();
+            }
             setMode(MODE_WATER);
         } else if (!isActive()) {
             activate();
