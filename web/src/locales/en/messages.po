@@ -11,6 +11,10 @@ msgstr ""
 msgid "-- Incompatible --"
 msgstr ""
 
+#: src/pages/Settings/index.jsx
+msgid "\"{label}\" is empty or not a number. Nothing was saved."
+msgstr "\"{label}\" is empty or not a number. Nothing was saved."
+
 #: src/pages/Statistics/components/StatisticsSearchHelp.jsx
 msgid "(exact)"
 msgstr "(exact)"
@@ -1136,6 +1140,10 @@ msgstr "Could not load the notes."
 msgid "Could not load the saved profile."
 msgstr "Could not load the saved profile."
 
+#: src/pages/ShotHistory/index.jsx
+msgid "Could not load the shot history."
+msgstr "Could not load the shot history."
+
 #: src/pages/ProfileEdit/ProfileImageUpload.jsx
 msgid "Could not read this image."
 msgstr "Could not read this image."
@@ -1147,6 +1155,10 @@ msgstr "Could not remove image"
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Could not restore previous profile: {message}"
 msgstr "Could not restore previous profile: {message}"
+
+#: src/pages/ShotHistory/ShotNotesCard.jsx
+msgid "Could not save the notes. Please try again."
+msgstr "Could not save the notes. Please try again."
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Couldn't connect to {errorAddress}"
@@ -2491,6 +2503,7 @@ msgstr "Import a shot file or select one from your library to start analyzing."
 msgid "Import configuration"
 msgstr "Import configuration"
 
+#: src/pages/ProfileList/index.jsx
 #: src/pages/ShotAnalyzer/components/library/libraryImport.js
 msgid "Import failed. Please check the file format."
 msgstr "Import failed. Please check the file format."
@@ -3322,6 +3335,10 @@ msgstr "Not recorded"
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Notes"
 msgstr "Notes"
+
+#: src/pages/ShotAnalyzer/components/useShotNotesState.js
+msgid "Notes for shot #{shotId} are not saved yet. Keep this shot open: they are saved when the connection is back, or with your next change."
+msgstr "Notes for shot #{shotId} are not saved yet. Keep this shot open: they are saved when the connection is back, or with your next change."
 
 #: src/pages/ShotAnalyzer/components/useShotNotesState.js
 msgid "Notes for shot #{shotId} changed elsewhere. Autosave was stopped to protect those changes. Reopen that shot before editing again."
@@ -4409,6 +4426,7 @@ msgstr "Resume replay"
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 #: src/pages/SetupWizard/PluginsStep.jsx
+#: src/pages/ShotHistory/index.jsx
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Retry"
 msgstr "Retry"

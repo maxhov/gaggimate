@@ -1066,15 +1066,18 @@ export function ProfileList() {
           setLoading(true);
           try {
             const profiles = parseProfile(result);
+            if (!profiles.length) throw new Error('No profile in this file');
             for (const { image, ...p } of profiles) {
               const response = await apiService.request({ tp: 'req:profiles:save', profile: p });
+              if (response?.error) throw new Error(response.error);
               const id = response?.profile?.id;
               if (image && id && machine.value.capabilities.sdCard) {
                 await importProfileImage(id, image).catch(() => {});
               }
             }
-          } catch {
-            // Individual save errors are surfaced by WS timeout; continue to reload list.
+          } catch (error) {
+            console.error('Failed to import profiles:', error);
+            alert(t`Import failed. Please check the file format.`);
           }
           await invalidateProfiles();
         }

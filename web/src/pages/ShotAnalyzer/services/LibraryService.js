@@ -394,7 +394,8 @@ class LibraryService {
         const fullShot = await this.loadShot(loadId, 'gaggimate');
         delete fullShot.source;
 
-        const notes = await notesService.loadNotes(loadId, 'gaggimate');
+        // Fails when the notes cannot be read, so the file never silently lacks them.
+        const notes = await notesService.loadAnalyzerMachineNotes(loadId);
         exportData = buildHistoryLikeShotExport(fullShot, item, notes);
       } else {
         // PROFILE EXPORT (GM):

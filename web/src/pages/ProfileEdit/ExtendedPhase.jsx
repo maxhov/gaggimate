@@ -1,3 +1,4 @@
+import { NumberInput } from '../../components/NumberInput.jsx';
 import { ExtendedPhaseTarget, TargetTypes } from './ExtendedPhaseTarget.jsx';
 import { isNumber } from 'chart.js/helpers';
 import { Fragment } from 'preact';
@@ -114,7 +115,9 @@ export function ExtendedPhase({ phase, index, onChange, pressureAvailable }) {
                 id={`phase-${index}-duration`}
                 className='grow'
                 type='number'
-                min='1'
+                min='0.5'
+                step='any'
+                required
                 value={phase.duration}
                 onChange={e => onFieldChange('duration', e.target.value)}
                 aria-label={t`Duration in seconds`}
@@ -129,15 +132,14 @@ export function ExtendedPhase({ phase, index, onChange, pressureAvailable }) {
           </label>
           <div className='input-group'>
             <label htmlFor={`phase-${index}-temperature`} className='input w-full'>
-              <input
+              <NumberInput
                 id={`phase-${index}-target`}
                 className='grow'
-                type='number'
-                value={`${phase.temperature || 0}`}
-                onChange={e => onFieldChange('temperature', parseFloat(e.target.value))}
+                value={phase.temperature ?? 0}
+                onChange={value => onFieldChange('temperature', value)}
+                required
                 aria-label={t`Target temperature`}
                 min='0'
-                step='0.1'
               />
               <span aria-label={t`celsius`}>°C</span>
             </label>
@@ -316,16 +318,13 @@ export function ExtendedPhase({ phase, index, onChange, pressureAvailable }) {
               </label>
               <div className='input-group'>
                 <label htmlFor={`phase-${index}-pressure`} className='input w-full'>
-                  <input
+                  <NumberInput
                     id={`phase-${index}-pressure`}
                     className='grow'
-                    type='number'
-                    step='0.01'
                     min={mode === 'pressure' ? '0.1' : '0'}
-                    value={pressure.toString()}
-                    onChange={e =>
-                      onFieldChange('pump', { ...phase.pump, pressure: parseFloat(e.target.value) })
-                    }
+                    value={pressure}
+                    onChange={value => onFieldChange('pump', { ...phase.pump, pressure: value })}
+                    required
                     aria-label={t`Pressure in bar`}
                   />
                   <span aria-label='bar'>bar</span>
@@ -344,15 +343,12 @@ export function ExtendedPhase({ phase, index, onChange, pressureAvailable }) {
               </label>
               <div className='input-group'>
                 <label htmlFor={`phase-${index}-flow`} className='input w-full'>
-                  <input
+                  <NumberInput
                     id={`phase-${index}-flow`}
                     className='grow'
-                    type='number'
-                    step='0.01'
-                    value={flow.toString()}
-                    onChange={e =>
-                      onFieldChange('pump', { ...phase.pump, flow: parseFloat(e.target.value) })
-                    }
+                    value={flow}
+                    onChange={value => onFieldChange('pump', { ...phase.pump, flow: value })}
+                    required
                     aria-label={t`Flow rate in grams per second`}
                     min={mode === 'flow' ? '0.1' : '0'}
                   />
@@ -492,20 +488,16 @@ export function ExtendedPhase({ phase, index, onChange, pressureAvailable }) {
               </label>
               <div className='input-group'>
                 <label htmlFor={`phase-${index}-transition-duration`} className='input w-full'>
-                  <input
+                  <NumberInput
                     id={`phase-${index}-transition-duration`}
                     className='grow'
-                    type='number'
-                    value={phase.transition?.duration || 0}
-                    onChange={e =>
-                      onFieldChange('transition', {
-                        ...phase.transition,
-                        duration: parseFloat(e.target.value),
-                      })
+                    value={phase.transition?.duration ?? 0}
+                    onChange={value =>
+                      onFieldChange('transition', { ...phase.transition, duration: value })
                     }
+                    required
                     aria-label={t`Transition duration in ${rampUnit}`}
                     min='0'
-                    step='0.1'
                   />
                   <span aria-label={rampUnit}>{rampUnit}</span>
                 </label>

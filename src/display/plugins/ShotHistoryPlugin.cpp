@@ -648,16 +648,11 @@ void ShotHistoryPlugin::handleRequest(JsonDocument &request, JsonDocument &respo
         // Update rating and volume in index
         uint8_t rating = notes["rating"].as<uint8_t>();
 
-        // Check if user provided a doseOut value to override volume
-        uint16_t volume = 0;
-        if (notes["doseOut"].is<String>() && !notes["doseOut"].as<String>().isEmpty()) {
-            float doseOut = notes["doseOut"].as<String>().toFloat();
-            if (doseOut > 0.0f) {
-                volume = encodeUnsigned(doseOut, WEIGHT_SCALE, WEIGHT_MAX_VALUE);
-            }
-        }
+        // A weight in the notes replaces the recorded one; taking it out brings the recorded one back
+        const float doseOut = notes["doseOut"].as<String>().toFloat();
+        const uint16_t volume =
+            doseOut > 0.0f ? encodeUnsigned(doseOut, WEIGHT_SCALE, WEIGHT_MAX_VALUE) : recordedWeight(id.toInt());
 
-        // Always use updateIndexMetadata - it handles both rating and optional volume
         updateIndexMetadata(id.toInt(), rating, volume);
 
         response["msg"] = "Ok";
@@ -819,6 +814,21 @@ bool ShotHistoryPlugin::appendToIndex(const ShotIndexEntry &entry) {
     return true;
 }
 
+// The weight the scale recorded for a shot; 0 without a scale or without its log.
+uint16_t ShotHistoryPlugin::recordedWeight(uint32_t shotId) {
+    char path[20];
+    snprintf(path, sizeof(path), "/h/%06u.slog", static_cast<unsigned>(shotId));
+    File file = fs->open(path, "r");
+    if (!file) {
+        return 0;
+    }
+    ShotLogHeader header{};
+    const bool valid =
+        file.read(reinterpret_cast<uint8_t *>(&header), sizeof(header)) == sizeof(header) && header.magic == SHOT_LOG_MAGIC;
+    file.close();
+    return valid ? header.finalWeight : 0;
+}
+
 void ShotHistoryPlugin::updateIndexMetadata(uint32_t shotId, uint8_t rating, uint16_t volume) {
     File indexFile = fs->open("/h/index.bin", "r+");
     if (!indexFile) {
@@ -837,9 +847,7 @@ void ShotHistoryPlugin::updateIndexMetadata(uint32_t shotId, uint8_t rating, uin
         ShotIndexEntry entry{};
         if (readEntryAtPosition(indexFile, entryPos, entry)) {
             entry.rating = rating;
-            if (volume > 0) {
-                entry.volume = volume;
-            }
+            entry.volume = volume;
             if (rating > 0) {
                 entry.flags |= SHOT_FLAG_HAS_NOTES;
             }

@@ -15,6 +15,10 @@ msgstr ""
 msgid "-- Incompatible --"
 msgstr "-- Incompatibile --"
 
+#: src/pages/Settings/index.jsx
+msgid "\"{label}\" is empty or not a number. Nothing was saved."
+msgstr "\"{label}\" è vuoto o non è un numero. Non è stato salvato nulla."
+
 #: src/pages/Statistics/components/StatisticsSearchHelp.jsx
 msgid "(exact)"
 msgstr "(esatto)"
@@ -1140,6 +1144,10 @@ msgstr "Impossibile caricare le note."
 msgid "Could not load the saved profile."
 msgstr "Impossibile caricare il profilo salvato."
 
+#: src/pages/ShotHistory/index.jsx
+msgid "Could not load the shot history."
+msgstr "Impossibile caricare la cronologia delle estrazioni."
+
 #: src/pages/ProfileEdit/ProfileImageUpload.jsx
 msgid "Could not read this image."
 msgstr "Impossibile leggere questa immagine."
@@ -1151,6 +1159,10 @@ msgstr "Impossibile rimuovere l'immagine"
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Could not restore previous profile: {message}"
 msgstr "Impossibile ripristinare il profilo precedente: {message}"
+
+#: src/pages/ShotHistory/ShotNotesCard.jsx
+msgid "Could not save the notes. Please try again."
+msgstr "Impossibile salvare le note. Riprova."
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Couldn't connect to {errorAddress}"
@@ -1500,7 +1512,7 @@ msgstr "Differenza"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Dims the screen when nobody has used it for a while, to prevent burn-in"
-msgstr ""
+msgstr "Attenua lo schermo quando nessuno lo usa da un po', per evitare il burn-in"
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Disable compare mode"
@@ -2446,11 +2458,11 @@ msgstr "ID: {shotId}"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Idle Brightness (1-16)"
-msgstr ""
+msgstr "Luminosità in inattività (1-16)"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Idle Brightness Timeout"
-msgstr ""
+msgstr "Tempo prima dell'attenuazione per inattività"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Idle Color"
@@ -2495,6 +2507,7 @@ msgstr "Importa il file di un’estrazione o selezionane uno dalla libreria per 
 msgid "Import configuration"
 msgstr "Importa configurazione"
 
+#: src/pages/ProfileList/index.jsx
 #: src/pages/ShotAnalyzer/components/library/libraryImport.js
 msgid "Import failed. Please check the file format."
 msgstr "Importazione non riuscita. Controlla il formato del file."
@@ -2537,7 +2550,7 @@ msgstr "Infusione"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Installing an official version removes the changes from your fork, including this choice. Going back to your fork then needs a USB cable."
-msgstr ""
+msgstr "Installando una versione ufficiale si perdono le modifiche del tuo fork, compresa questa scelta. Per tornare al tuo fork servirà un cavo USB."
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgctxt "ramp style"
@@ -3328,6 +3341,10 @@ msgid "Notes"
 msgstr "Note"
 
 #: src/pages/ShotAnalyzer/components/useShotNotesState.js
+msgid "Notes for shot #{shotId} are not saved yet. Keep this shot open: they are saved when the connection is back, or with your next change."
+msgstr "Le note dell'estrazione #{shotId} non sono ancora salvate. Tieni aperta questa estrazione: verranno salvate al ritorno della connessione o alla prossima modifica."
+
+#: src/pages/ShotAnalyzer/components/useShotNotesState.js
 msgid "Notes for shot #{shotId} changed elsewhere. Autosave was stopped to protect those changes. Reopen that shot before editing again."
 msgstr "Le note dello shot #{shotId} sono state modificate altrove. Il salvataggio automatico è stato interrotto per proteggere queste modifiche. Riapri lo shot prima di modificarlo di nuovo."
 
@@ -3359,7 +3376,7 @@ msgstr "Spenta"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Official"
-msgstr ""
+msgstr "Ufficiale"
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
 #: src/utils/metricDefinitions.js
@@ -4413,6 +4430,7 @@ msgstr "Riprendi replay"
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 #: src/pages/SetupWizard/PluginsStep.jsx
+#: src/pages/ShotHistory/index.jsx
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Retry"
 msgstr "Riprova"
@@ -4495,7 +4513,7 @@ msgstr "SALVA"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Save & Refresh"
-msgstr ""
+msgstr "Salva e aggiorna"
 
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "Save & Restart"
@@ -4508,10 +4526,6 @@ msgstr "Salva come nuovo preset"
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Save as Standard"
 msgstr "Salva come standard"
-
-#: src/pages/Settings/tabs/SystemTab.jsx
-#~ msgid "Save Channel & Refresh"
-#~ msgstr "Salva canale e aggiorna"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Save current selection as your new 'Standard'?"
@@ -4793,7 +4807,7 @@ msgstr "Imposta a 0 per disattivare il controllo feedforward."
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Set to 0 to never dim"
-msgstr ""
+msgstr "0 per non attenuare mai"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Set to current measurement: {distance}mm"
@@ -6180,7 +6194,7 @@ msgstr "Aggiorna Headless"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Update Source"
-msgstr ""
+msgstr "Origine degli aggiornamenti"
 
 #: src/app/AppSettings.jsx
 msgid "Updates"
@@ -6336,7 +6350,7 @@ msgstr "Selezione stato valvola"
 #. placeholder {0}: formData.latestVersion
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Version {0} can't be installed: it may not work with the firmware on your controller. Update the controller over USB first."
-msgstr ""
+msgstr "La versione {0} non può essere installata: potrebbe non funzionare con il firmware del tuo controller. Aggiorna prima il controller via USB."
 
 #: src/app/AppSettings.jsx
 msgid "Version {bundleVersion}"
@@ -6666,7 +6680,7 @@ msgstr "Le tue credenziali vengono usate solo per questo upload e verranno salva
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Your fork"
-msgstr ""
+msgstr "Il tuo fork"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Your grinder last ground recipe {lastRecipe}."

@@ -179,8 +179,10 @@ export function calculateShotMetrics(shotData, rawProfileData, settings) {
 
   // --- 3. GLOBAL TOTALS ---
   // The first extended sample marks the start of post-stop recording.
-  const brewEndSample =
-    gSamples.find(sample => sample.systemInfo?.extendedRecording) || gSamples.at(-1);
+  const tailIndex = gSamples.findIndex(sample => sample.systemInfo?.extendedRecording);
+  const brewEndSample = tailIndex >= 0 ? gSamples[tailIndex] : gSamples.at(-1);
+  // The pump is off in the tail, so it only counts for the weight.
+  const brewSamples = tailIndex > 0 ? gSamples.slice(0, tailIndex) : gSamples;
   const gDuration = (brewEndSample.t - gSamples[0].t) / 1000;
   const gWater = calculatePumpedWater(gSamples, gSamples.length - 1, null, pumpedWaterSource);
   const gWeightSamples = getFinalWeightSamples(gSamples);
@@ -257,17 +259,17 @@ export function calculateShotMetrics(shotData, rawProfileData, settings) {
     duration: gDuration,
     water: gWater,
     weight: gWeight,
-    p: getMetricStats(gSamples, 'cp'),
-    tp: getMetricStats(gSamples, 'tp'),
-    f: getMetricStats(gSamples, 'fl'),
-    pf: getMetricStats(gSamples, 'pf'),
-    tf: getMetricStats(gSamples, 'tf'),
-    t: getMetricStats(gSamples, 'ct'),
-    tt: getMetricStats(gSamples, 'tt'),
+    p: getMetricStats(brewSamples, 'cp'),
+    tp: getMetricStats(brewSamples, 'tp'),
+    f: getMetricStats(brewSamples, 'fl'),
+    pf: getMetricStats(brewSamples, 'pf'),
+    tf: getMetricStats(brewSamples, 'tf'),
+    t: getMetricStats(brewSamples, 'ct'),
+    tt: getMetricStats(brewSamples, 'tt'),
     w: getMetricStats(gWeightSamples, 'v'),
-    wf: getMetricStats(gSamples, 'vf'),
-    pr: getNativePuckResistanceStats(gSamples),
-    lr: getLiquidResistanceStats(gSamples),
+    wf: getMetricStats(brewSamples, 'vf'),
+    pr: getNativePuckResistanceStats(brewSamples),
+    lr: getLiquidResistanceStats(brewSamples),
     sys_raw: finalSysInfo.raw,
     sys_shot_vol: finalSysInfo.shotStartedVolumetric,
     sys_curr_vol: finalSysInfo.currentlyVolumetric,

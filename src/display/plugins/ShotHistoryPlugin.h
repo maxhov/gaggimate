@@ -30,6 +30,7 @@ class ShotHistoryPlugin : public Plugin {
     // Index management methods
     bool appendToIndex(const ShotIndexEntry &entry);
     void updateIndexMetadata(uint32_t shotId, uint8_t rating, uint16_t volume);
+    uint16_t recordedWeight(uint32_t shotId);
     void markIndexDeleted(uint32_t shotId);
     // Removes every shot log and notes file under /h and resets the index; false when anything could not be removed
     bool deleteAllHistory(size_t &deleted);

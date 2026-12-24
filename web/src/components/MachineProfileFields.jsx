@@ -1,3 +1,4 @@
+import { NumberInput } from './NumberInput.jsx';
 import { useState } from 'preact/hooks';
 import { Trans } from '@lingui/react/macro';
 import {
@@ -56,21 +57,13 @@ function ResistanceControl({ value, field, presets, disabled, onChange }) {
           <span className='label'>
             <Trans>Custom resistance (kΩ)</Trans>
           </span>
-          <input
-            type='number'
+          <NumberInput
             className='input input-bordered w-full'
-            value={value === undefined ? '' : value / 1000}
+            value={value === undefined ? undefined : value / 1000}
             min={field.min / 1000}
             max={field.max / 1000}
-            step='any'
             disabled={disabled}
-            onChange={event =>
-              onChange(
-                event.currentTarget.value === ''
-                  ? undefined
-                  : Number(event.currentTarget.value) * 1000,
-              )
-            }
+            onChange={kiloohm => onChange(Number.isNaN(kiloohm) ? undefined : kiloohm * 1000)}
           />
         </label>
       )}
@@ -254,18 +247,16 @@ export function MachineProfileFields({ formData, setFields, hardwareOnly = false
                         <span className='label'>
                           <Trans>Cycle time (seconds)</Trans>
                         </span>
-                        <input
-                          type='number'
+                        <NumberInput
                           className='input input-bordered w-full'
+                          required
                           min={0.5}
                           max={10}
                           step={0.1}
                           value={(formData[cycleKey] ?? 3000) / 1000}
                           disabled={isProfileFieldLocked(formData, cycleKey)}
-                          onChange={event =>
-                            setFields({
-                              [cycleKey]: Math.round(Number(event.currentTarget.value) * 1000),
-                            })
+                          onChange={seconds =>
+                            setFields({ [cycleKey]: Math.round(seconds * 1000) })
                           }
                         />
                       </label>

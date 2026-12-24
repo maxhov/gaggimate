@@ -1,8 +1,12 @@
 import { t } from '@lingui/core/macro';
+import { computed } from '@preact/signals';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { machine } from '../../../services/ApiService.js';
 import { mergeAnalyzerNotes, rebaseAnalyzerNotes } from '../services/analyzerNotesMerge';
 import { notesService } from '../services/NotesService';
 import { cleanName, detectDoseFromProfileName, getShotStorageKey } from '../utils/analyzerUtils';
+
+const connected = computed(() => machine.value.connected);
 
 let notesStateOriginCounter = 0;
 
@@ -16,6 +20,8 @@ function reportSaveError(error, session) {
     message = t`Notes for shot #${shotId} changed elsewhere. Autosave was stopped to protect those changes. Reopen that shot before editing again.`;
   } else if (!session.baseline) {
     message = t`Notes for shot #${shotId} could not be loaded. Nothing was overwritten. Check the connection and reopen that shot.`;
+  } else if (session.active) {
+    message = t`Notes for shot #${shotId} are not saved yet. Keep this shot open: they are saved when the connection is back, or with your next change.`;
   } else {
     message = t`Notes for shot #${shotId} could not be saved. Check the connection and reopen that shot before editing again.`;
   }
@@ -114,6 +120,7 @@ export function useShotNotesState({ currentShot, isSelectionPending = false } = 
   const [notes, setNotes] = useState(notesService.getDefaults(null));
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const notesKey = currentShot ? getShotNotesKey(currentShot) : '';
   const source = currentShot?.source;
   const shotRef = useRef(currentShot);
@@ -125,7 +132,10 @@ export function useShotNotesState({ currentShot, isSelectionPending = false } = 
       shot: shotRef.current,
       notes: notesService.getDefaults(notesKey),
       baseline: null,
-      blocked: false,
+      initial: null,
+      loadFailed: false,
+      saveFailed: false,
+      blocked: false, // changed elsewhere: saving stops until the shot is opened again
       dirtyFields: new Set(),
       autoFillFields: new Set(),
       errorReported: false,
@@ -167,6 +177,8 @@ export function useShotNotesState({ currentShot, isSelectionPending = false } = 
           const submitted = { ...notesToSave };
           const saved = await notesService.saveAnalyzerMachineNotes(notesKey, submitted, session);
           if (!saved) return;
+          session.saveFailed = false;
+          session.errorReported = false;
           clearSavedNotesEdits(session, submitted);
           const updated = rebaseAnalyzerNotes(submitted, session.notes, saved);
           session.notes = updated;
@@ -176,6 +188,7 @@ export function useShotNotesState({ currentShot, isSelectionPending = false } = 
           await notesService.saveNotes(notesKey, source, notesToSave);
         }
       } catch (error) {
+        session.saveFailed = true;
         reportSaveError(error, session);
       } finally {
         if (session.active) setSaving(false);
@@ -218,32 +231,31 @@ export function useShotNotesState({ currentShot, isSelectionPending = false } = 
 
     setLoading(true);
     setSaving(false);
-    if (inlineNotes) {
+    if (inlineNotes && !session.loadFailed) {
       session.notes = inlineNotes;
       setNotes(inlineNotes);
     }
 
-    const initialNotes = session.notes;
+    session.initial ??= session.notes;
     const loadedNotes =
       source === 'gaggimate'
         ? notesService.loadAnalyzerMachineNotes(notesKey)
-        : notesService.loadNotes(notesKey, source);
+        : notesService.loadNotes(notesKey, source, inlineNotes);
     session.ready = loadedNotes
       .then(loaded => {
         if (cancelled) return;
         if (source !== 'gaggimate' && localUpdateVersionRef.current !== loadStartedAtVersion)
           return;
+        session.loadFailed = false;
         session.baseline = loaded;
         let persistedNotes = loaded;
         if (source === 'gaggimate') {
           persistedNotes = mergeAnalyzerNotes(
-            initialNotes,
+            session.initial,
             session.notes,
             loaded,
             session.dirtyFields,
           );
-        } else if (inlineNotes) {
-          persistedNotes = { ...loaded, ...inlineNotes, id: notesKey };
         }
         const { nextNotes, autoSave } = hydrateLoadedShotNotes({
           loaded: persistedNotes,
@@ -267,7 +279,8 @@ export function useShotNotesState({ currentShot, isSelectionPending = false } = 
       })
       .catch(error => {
         if (cancelled) return;
-        session.blocked = true;
+        if (error.notesConflict) session.blocked = true;
+        else session.loadFailed = true;
         reportSaveError(error, session);
       })
       .finally(() => {
@@ -279,7 +292,15 @@ export function useShotNotesState({ currentShot, isSelectionPending = false } = 
       session.active = false;
       unsubscribeNotes();
     };
-  }, [session, saveNotes]);
+  }, [session, saveNotes, loadAttempt]);
+
+  // Whatever failed while the machine was away is done again when it is back.
+  const isConnected = connected.value;
+  useEffect(() => {
+    if (!isConnected || session.source !== 'gaggimate') return;
+    if (session.loadFailed) setLoadAttempt(attempt => attempt + 1);
+    else if (session.saveFailed) void saveNotes();
+  }, [isConnected, session, saveNotes]);
 
   const handleInputChange = useCallback(
     (field, value) => {

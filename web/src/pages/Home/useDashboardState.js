@@ -11,6 +11,8 @@ const status = computed(() => machine.value.status);
 const capabilities = computed(() => machine.value.capabilities);
 const connected = computed(() => machine.value.connected);
 
+const FLUSH_START_TIMEOUT_MS = 5000;
+
 export function useDashboardState() {
   const apiService = useContext(ApiServiceContext);
   const [flushPending, setFlushPending] = useState(false); // flush requested, status not caught up yet
@@ -114,6 +116,12 @@ export function useDashboardState() {
   useEffect(() => {
     if (flushRunning) setFlushPending(false);
   }, [flushRunning]);
+  // The machine can answer and still not flush, or the connection drops: do not leave the button blocked.
+  useEffect(() => {
+    if (!flushPending) return undefined;
+    const timer = setTimeout(() => setFlushPending(false), FLUSH_START_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [flushPending]);
   // A finished flush clears itself; nobody wants to confirm a flush like a shot.
   useEffect(() => {
     if (flushFinished) apiService.send({ tp: 'req:process:clear' });
@@ -184,6 +192,7 @@ export function useDashboardState() {
     altRelayFunction,
     // action state
     isFlushing,
+    holdToFlush: !(s.flushDuration > 0), // older firmware does not report it and stops a fixed flush by itself
     // handlers
     changeMode,
     toggleSteam,

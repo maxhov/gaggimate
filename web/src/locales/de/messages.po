@@ -11,6 +11,10 @@ msgstr ""
 msgid "-- Incompatible --"
 msgstr "-- Inkompatibel --"
 
+#: src/pages/Settings/index.jsx
+msgid "\"{label}\" is empty or not a number. Nothing was saved."
+msgstr "\"{label}\" ist leer oder keine Zahl. Es wurde nichts gespeichert."
+
 #: src/pages/Statistics/components/StatisticsSearchHelp.jsx
 msgid "(exact)"
 msgstr "(exakt)"
@@ -1136,6 +1140,10 @@ msgstr "Die Notizen konnten nicht geladen werden."
 msgid "Could not load the saved profile."
 msgstr "Das gespeicherte Profil konnte nicht geladen werden."
 
+#: src/pages/ShotHistory/index.jsx
+msgid "Could not load the shot history."
+msgstr "Der Bezugsverlauf konnte nicht geladen werden."
+
 #: src/pages/ProfileEdit/ProfileImageUpload.jsx
 msgid "Could not read this image."
 msgstr "Dieses Bild konnte nicht gelesen werden."
@@ -1147,6 +1155,10 @@ msgstr "Bild konnte nicht entfernt werden"
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Could not restore previous profile: {message}"
 msgstr "Vorheriges Profil konnte nicht wiederhergestellt werden: {message}"
+
+#: src/pages/ShotHistory/ShotNotesCard.jsx
+msgid "Could not save the notes. Please try again."
+msgstr "Die Notizen konnten nicht gespeichert werden. Bitte versuche es erneut."
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Couldn't connect to {errorAddress}"
@@ -1496,7 +1508,7 @@ msgstr "Differenz"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Dims the screen when nobody has used it for a while, to prevent burn-in"
-msgstr ""
+msgstr "Dimmt den Bildschirm, wenn ihn eine Weile niemand benutzt hat, um Einbrennen zu verhindern"
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Disable compare mode"
@@ -2442,11 +2454,11 @@ msgstr "ID: {shotId}"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Idle Brightness (1-16)"
-msgstr ""
+msgstr "Helligkeit bei Inaktivität (1-16)"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Idle Brightness Timeout"
-msgstr ""
+msgstr "Zeit bis zum Dimmen bei Inaktivität"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Idle Color"
@@ -2491,6 +2503,7 @@ msgstr "Importiere eine Shot-Datei oder wähle eine aus deiner Bibliothek, um mi
 msgid "Import configuration"
 msgstr "Konfiguration importieren"
 
+#: src/pages/ProfileList/index.jsx
 #: src/pages/ShotAnalyzer/components/library/libraryImport.js
 msgid "Import failed. Please check the file format."
 msgstr "Import fehlgeschlagen. Bitte prüfe das Dateiformat."
@@ -2533,7 +2546,7 @@ msgstr "Infusion"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Installing an official version removes the changes from your fork, including this choice. Going back to your fork then needs a USB cable."
-msgstr ""
+msgstr "Die Installation einer offiziellen Version entfernt die Änderungen aus deinem Fork, auch diese Auswahl. Für die Rückkehr zu deinem Fork brauchst du dann ein USB-Kabel."
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgctxt "ramp style"
@@ -3324,6 +3337,10 @@ msgid "Notes"
 msgstr "Notizen"
 
 #: src/pages/ShotAnalyzer/components/useShotNotesState.js
+msgid "Notes for shot #{shotId} are not saved yet. Keep this shot open: they are saved when the connection is back, or with your next change."
+msgstr "Die Notizen zu Bezug #{shotId} sind noch nicht gespeichert. Lass diesen Bezug geöffnet: Sie werden gespeichert, sobald die Verbindung wieder da ist, oder mit deiner nächsten Änderung."
+
+#: src/pages/ShotAnalyzer/components/useShotNotesState.js
 msgid "Notes for shot #{shotId} changed elsewhere. Autosave was stopped to protect those changes. Reopen that shot before editing again."
 msgstr "Die Notizen für Shot #{shotId} wurden woanders geändert. Automatisches Speichern wurde gestoppt, um diese Änderungen zu schützen. Öffne diesen Shot erneut, bevor du weiterbearbeitest."
 
@@ -3355,7 +3372,7 @@ msgstr "Aus"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Official"
-msgstr ""
+msgstr "Offiziell"
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
 #: src/utils/metricDefinitions.js
@@ -4409,6 +4426,7 @@ msgstr "Replay fortsetzen"
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 #: src/pages/SetupWizard/PluginsStep.jsx
+#: src/pages/ShotHistory/index.jsx
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Retry"
 msgstr "Erneut versuchen"
@@ -4491,7 +4509,7 @@ msgstr "SAVE"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Save & Refresh"
-msgstr ""
+msgstr "Speichern & Aktualisieren"
 
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "Save & Restart"
@@ -4504,10 +4522,6 @@ msgstr "Als neue Voreinstellung speichern"
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Save as Standard"
 msgstr "Als Standard speichern"
-
-#: src/pages/Settings/tabs/SystemTab.jsx
-#~ msgid "Save Channel & Refresh"
-#~ msgstr "Kanal speichern & aktualisieren"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Save current selection as your new 'Standard'?"
@@ -4789,7 +4803,7 @@ msgstr "Auf 0 setzen, um die Vorsteuerung zu deaktivieren."
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Set to 0 to never dim"
-msgstr ""
+msgstr "0 = nie dimmen"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Set to current measurement: {distance}mm"
@@ -6176,7 +6190,7 @@ msgstr "Headless aktualisieren"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Update Source"
-msgstr ""
+msgstr "Update-Quelle"
 
 #: src/app/AppSettings.jsx
 msgid "Updates"
@@ -6332,7 +6346,7 @@ msgstr "Auswahl des Ventilzustands"
 #. placeholder {0}: formData.latestVersion
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Version {0} can't be installed: it may not work with the firmware on your controller. Update the controller over USB first."
-msgstr ""
+msgstr "Version {0} kann nicht installiert werden: Sie funktioniert möglicherweise nicht mit der Firmware auf deinem Controller. Aktualisiere zuerst den Controller per USB."
 
 #: src/app/AppSettings.jsx
 msgid "Version {bundleVersion}"
@@ -6662,7 +6676,7 @@ msgstr "Deine Zugangsdaten werden nur für diesen Upload verwendet und nur dann 
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Your fork"
-msgstr ""
+msgstr "Dein Fork"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Your grinder last ground recipe {lastRecipe}."

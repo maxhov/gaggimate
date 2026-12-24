@@ -15,6 +15,7 @@ export function ActionCard({
   isFinished,
   isBrewing,
   isGrinding,
+  holdToFlush,
   isFlushing,
   activate,
   deactivate,
@@ -117,6 +118,7 @@ export function ActionCard({
           {showFlush && (
             <FlushButton
               className='btn btn-ghost btn-sm text-base-content/60 hover:text-base-content rounded-full text-sm'
+              holdToFlush={holdToFlush}
               isFlushing={isFlushing}
               startFlush={startFlush}
               stopFlush={stopFlush}
@@ -135,6 +137,7 @@ ActionCard.propTypes = {
   isBrewing: PropTypes.bool.isRequired,
   isGrinding: PropTypes.bool.isRequired,
   isGrindAvailable: PropTypes.bool.isRequired,
+  holdToFlush: PropTypes.bool.isRequired,
   isFlushing: PropTypes.bool.isRequired,
   activate: PropTypes.func.isRequired,
   deactivate: PropTypes.func.isRequired,

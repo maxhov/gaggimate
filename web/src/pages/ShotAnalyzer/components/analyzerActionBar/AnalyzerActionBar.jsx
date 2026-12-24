@@ -192,7 +192,7 @@ export function AnalyzerActionBar({
             ref={fileInputRef}
             type='file'
             multiple
-            accept='.slog,.json'
+            accept='.json'
             onChange={handleFileSelect}
             className='hidden'
             disabled={isImporting}

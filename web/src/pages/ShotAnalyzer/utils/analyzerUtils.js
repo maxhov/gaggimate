@@ -25,6 +25,7 @@ export {
 
 export {
   formatMetricValue,
+  getKnownWeight,
   getDisplayStopReasonParts,
   cleanName,
   formatTimestamp,

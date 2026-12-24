@@ -119,9 +119,9 @@ function buildPhaseNumberResolver(results) {
   const rawToProfileIndex = new Map();
 
   resultPhases.forEach((phase, profileIndex) => {
-    [phase?.profilePhase?.name, phase?.displayName, phase?.name].forEach(name => {
-      const key = normalizePhaseNameKey(name);
-      if (key && !byName.has(key)) byName.set(key, profileIndex);
+    // null: several phases share this name, so only the number tells them apart.
+    new Set(getResultPhaseNameKeys(phase)).forEach(key => {
+      if (key) byName.set(key, byName.has(key) ? null : profileIndex);
     });
 
     const rawNumber = Number(phase?.number);
@@ -137,7 +137,7 @@ function buildPhaseNumberResolver(results) {
 
   return (rawPhaseNumber, fallbackIndex = 0, phaseName = null) => {
     const nameKey = normalizePhaseNameKey(phaseName);
-    if (nameKey && byName.has(nameKey)) return byName.get(nameKey);
+    if (nameKey && byName.get(nameKey) != null) return byName.get(nameKey);
 
     const numericPhaseNumber = Number(rawPhaseNumber);
     if (Number.isFinite(numericPhaseNumber) && rawToProfileIndex.has(numericPhaseNumber)) {
@@ -226,10 +226,10 @@ function findResultPhaseForTransition(results, transition) {
   const resultPhases = Array.isArray(results?.phases) ? results.phases : [];
 
   if (transitionNameKey) {
-    const phaseByName = resultPhases.find(phase =>
+    const phasesByName = resultPhases.filter(phase =>
       getResultPhaseNameKeys(phase).includes(transitionNameKey),
     );
-    if (phaseByName) return phaseByName;
+    if (phasesByName.length === 1) return phasesByName[0];
   }
 
   return resultPhases.find(phase => String(phase.number) === String(transition?.phaseNumber));

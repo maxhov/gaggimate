@@ -39,11 +39,15 @@ function convertJsonProfile(input) {
   return input;
 }
 
+// Long enough for any phase, and short enough to stop the pump when a target is never reached (no scale).
+const NO_TIME_LIMIT_SECONDS = 60;
+
 function parseJsonProfile(input) {
   if (input.waterTemperature) {
     let profile = {
       label: input.name,
       type: 'pro',
+      description: '',
       temperature: input.waterTemperature,
       phases: [],
     };
@@ -54,20 +58,22 @@ function parseJsonProfile(input) {
 
     for (let i = 0; i < input.phases.length; i++) {
       let p = input.phases[i];
+      const conditions = p.stopConditions || {};
+      const rampTime = p.target?.time || 0;
       let phase = {
         name: p && typeof p.name === 'string' && p.name.trim() ? p.name : `Phase ${i + 1}`,
         valve: 1,
         pump: 0,
-        duration: Math.max(p.target.time, p.stopConditions.time) / 1000,
+        duration: Math.max(rampTime, conditions.time || 0) / 1000,
         targets: [],
         temperature: isPositive(p.waterTemperature) ? p.waterTemperature : 0,
         transition: {
-          type: p.target.curve.toLowerCase().replace('_', '-'),
-          duration: p.target.time / 1000,
+          type: (p.target?.curve || 'INSTANT').toLowerCase().replaceAll('_', '-'),
+          duration: rampTime / 1000,
           adaptive: true,
         },
       };
-      if (p.target.end > 0) {
+      if (p.target?.end > 0) {
         if (p.type == 'PRESSURE') {
           phase.pump = {
             target: 'pressure',
@@ -83,7 +89,6 @@ function parseJsonProfile(input) {
         }
       }
 
-      const conditions = p.stopConditions || {};
       if (isPositive(conditions.pressureAbove)) {
         phase.targets.push({ type: 'pressure', value: conditions.pressureAbove });
       }
@@ -103,6 +108,11 @@ function parseJsonProfile(input) {
       }
       if (isPositive(conditions.waterPumpedInPhase)) {
         phase.targets.push({ type: 'pumped', value: conditions.waterPumpedInPhase });
+      }
+
+      // Ended by a weight or pressure, not by time: the firmware still wants a longest duration.
+      if (!isPositive(conditions.time) && phase.targets.length > 0) {
+        phase.duration = Math.max(phase.duration, NO_TIME_LIMIT_SECONDS);
       }
 
       profile.phases.push(phase);

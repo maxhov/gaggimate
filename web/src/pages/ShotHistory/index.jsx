@@ -50,6 +50,7 @@ export function ShotHistory() {
   const apiService = useContext(ApiServiceContext);
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState('date'); // date, rating, profile, duration, volume
   const [sortOrder, setSortOrder] = useState('desc'); // asc, desc
@@ -78,6 +79,7 @@ export function ShotHistory() {
     loadHistoryAbortRef.current?.abort();
     const controller = new AbortController();
     loadHistoryAbortRef.current = controller;
+    setLoadFailed(false);
 
     try {
       // Fetch binary index instead of websocket request
@@ -119,7 +121,7 @@ export function ShotHistory() {
     } catch (error) {
       if (error.name === 'AbortError') return; // Intentional abort, not an error.
       console.error('Failed to load shot history:', error);
-      setHistory([]);
+      setLoadFailed(true); // the list stays: an empty one would look like the shots are gone
       setLoading(false);
     }
   };
@@ -129,6 +131,10 @@ export function ShotHistory() {
     }
     return () => loadHistoryAbortRef.current?.abort();
   }, [connected.value]);
+  useEffect(() => {
+    const listenerId = apiService.on('evt:history-shot-saved', loadHistory);
+    return () => apiService.off('evt:history-shot-saved', listenerId);
+  }, [apiService]);
 
   // Filtered and sorted history with pagination; filteredHistory is the full match list the bulk actions use
   const { paginatedHistory, filteredHistory, currentPage, totalPages, totalFilteredItems } =
@@ -508,6 +514,17 @@ export function ShotHistory() {
         </div>
       </div>
 
+      {loadFailed && (
+        <div role='alert' className='alert alert-error mb-4 text-sm'>
+          <span>
+            <Trans>Could not load the shot history.</Trans>
+          </span>
+          <button className='btn btn-sm' onClick={loadHistory}>
+            <Trans>Retry</Trans>
+          </button>
+        </div>
+      )}
+
       {exporting && (
         <div className='border-base-content/10 bg-base-100 mb-4 rounded-lg border p-4 text-center'>
           <div className='mb-2 text-sm font-semibold opacity-70'>
@@ -573,7 +590,7 @@ export function ShotHistory() {
             }}
           />
         ))}
-        {totalFilteredItems === 0 && !loading && (
+        {totalFilteredItems === 0 && !loading && !loadFailed && (
           <div className='flex flex-row items-center justify-center py-20 lg:col-span-12'>
             {history.length === 0 ? (
               <span>

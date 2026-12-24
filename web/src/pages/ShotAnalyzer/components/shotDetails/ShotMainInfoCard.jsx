@@ -4,7 +4,7 @@ import { useLingui } from '@lingui/react/macro';
 import { i18n } from '../../../../i18n.js';
 import { faCircleNotch } from '@fortawesome/free-solid-svg-icons/faCircleNotch';
 import { faEye } from '@fortawesome/free-solid-svg-icons/faEye';
-import { cleanName } from '../../utils/analyzerUtils';
+import { cleanName, getKnownWeight } from '../../utils/analyzerUtils';
 import { SourceMarker } from '../SourceMarker';
 import { getAnalyzerShotDisplayName, getShotDateTimeLabel } from '../useShotNotesState';
 import { ShotSummaryMetricsRow } from './ShotMetricCards';
@@ -143,7 +143,12 @@ export function ShotMainInfoCard({
         </div>
       </div>
 
-      {showSummaryMetrics ? <ShotSummaryMetricsRow total={entry?.results?.total} /> : null}
+      {showSummaryMetrics ? (
+        <ShotSummaryMetricsRow
+          total={entry?.results?.total}
+          weight={getKnownWeight(entry?.results?.total, notes)}
+        />
+      ) : null}
 
       <div className='mt-3 flex justify-center'>
         <RatingControl rating={notes?.rating} onChange={onRatingChange} />

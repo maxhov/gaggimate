@@ -1,14 +1,6 @@
+import './support.js';
 import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
 import test from 'node:test';
-
-registerHooks({
-  resolve(specifier, context, next) {
-    if (specifier === '@lingui/core/macro')
-      return { url: 'data:text/javascript,export const t = String.raw;', shortCircuit: true };
-    return next(specifier, context);
-  },
-});
 
 const { computeStatistics } = await import('../src/pages/Statistics/services/StatisticsService.js');
 
@@ -54,4 +46,10 @@ test('no weights at all is not shown as 0 g', () => {
   assert.equal(result.profileGroups[0].avgWeight, null);
   assert.equal(result.phaseStats[0].metrics.w.avg, null);
   assert.equal(result.phaseStats[0].targetDeltas.w, undefined);
+});
+
+test('a weight corrected in the notes counts instead of what a dropped scale recorded', () => {
+  const result = computeStatistics([shot(10, 37)]);
+  assert.equal(result.summary.totalWeight, 37);
+  assert.equal(result.trends[0].weight, 37);
 });

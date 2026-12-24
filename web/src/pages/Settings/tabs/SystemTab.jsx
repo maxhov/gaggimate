@@ -162,6 +162,7 @@ function MaintenanceSection({
   rebuilding,
   rebuilt,
   rebuildProgress,
+  connected,
 }) {
   const { t } = useLingui();
   const current = rebuildProgress.current;
@@ -181,7 +182,7 @@ function MaintenanceSection({
           type='button'
           className='btn btn-outline btn-sm'
           onClick={onHistoryRebuild}
-          disabled={rebuilding}
+          disabled={rebuilding || !connected}
         >
           <Trans>Rebuild Shot History</Trans>
           {rebuilding && (
@@ -251,6 +252,7 @@ export function SystemTab() {
       const settingsResponse = await fetch(`/api/settings`);
       const data = await settingsResponse.json();
       delete data.wifiPassword;
+      delete data.apPassword;
       delete data.haPassword;
       const coredumpBlob = await fetch(`/api/core-dump`).then(r => r.blob());
       let coredump = await imageUrlToBase64(coredumpBlob);
@@ -296,21 +298,24 @@ export function SystemTab() {
         status: msg.status || '',
       });
 
-      if (msg.status === 'completed' || msg.status === 'error') {
-        setRebuilding(false);
-        setRebuilt(msg.status === 'completed');
-      }
+      setRebuilding(msg.status !== 'completed' && msg.status !== 'error');
+      setRebuilt(msg.status === 'completed');
     });
     return () => {
       apiService.off('evt:history-rebuild-progress', listenerId);
     };
   }, [apiService]);
 
+  // Asked again after every reconnect: a request sent just before the connection was lost is never answered.
+  const connected = machine.value.connected;
   useEffect(() => {
-    setTimeout(() => {
+    if (connected) {
       apiService.send({ tp: 'req:ota-settings' });
-    }, 500);
-  }, [apiService]);
+    } else {
+      setSubmitting(false);
+      setRebuilding(false);
+    }
+  }, [apiService, connected]);
 
   const formRef = useRef();
 
@@ -361,7 +366,7 @@ export function SystemTab() {
   const source = formData.source && (pickedSource ?? formData.source);
   // The buttons install from the saved source, so they wait until the choice on screen is saved.
   const machineBusy = Boolean(machine.value.status.process?.a);
-  const cannotUpdate = submitting || machineBusy || source !== formData.source;
+  const cannotUpdate = !connected || submitting || machineBusy || source !== formData.source;
 
   return (
     <div className='space-y-4 sm:space-y-6 lg:grid lg:grid-cols-2 lg:gap-4'>
@@ -410,7 +415,7 @@ export function SystemTab() {
               </select>
             </div>
           )}
-          <button type='submit' className='btn btn-secondary' disabled={submitting}>
+          <button type='submit' className='btn btn-secondary' disabled={submitting || !connected}>
             <Trans>Save & Refresh</Trans>
           </button>
         </form>
@@ -555,6 +560,7 @@ export function SystemTab() {
       <MaintenanceSection
         downloadSupportData={downloadSupportData}
         onHistoryRebuild={onHistoryRebuild}
+        connected={connected}
         rebuilding={rebuilding}
         rebuilt={rebuilt}
         rebuildProgress={rebuildProgress}

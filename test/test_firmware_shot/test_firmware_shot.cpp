@@ -326,6 +326,8 @@ void test_profile_is_the_same_after_saving_and_loading() {
     TEST_ASSERT_TRUE_MESSAGE(original == saved, text.c_str());
 }
 
+void test_missing_description_stays_empty() { TEST_ASSERT_EQUAL_STRING("", profile(WEIGHT_PROFILE).description.c_str()); }
+
 void test_broken_profile_is_refused() {
     for (const char *json :
          {"null", "{}", R"({"label":"a","phases":[{}]})", R"({"type":"pro","phases":[{}]})", R"({"label":"a","type":"pro"})",
@@ -406,6 +408,7 @@ int main() {
     RUN_TEST(test_steam_and_hot_water_stop_by_themselves);
     RUN_TEST(test_grinder_stops_by_time_or_by_weight);
     RUN_TEST(test_profile_is_the_same_after_saving_and_loading);
+    RUN_TEST(test_missing_description_stays_empty);
     RUN_TEST(test_broken_profile_is_refused);
     RUN_TEST(test_changing_the_target_on_the_brew_screen);
     RUN_TEST(test_lowering_the_weight_too_far_can_be_undone);

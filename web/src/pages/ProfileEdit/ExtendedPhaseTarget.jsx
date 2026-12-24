@@ -1,3 +1,4 @@
+import { NumberInput } from '../../components/NumberInput.jsx';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTrashCan } from '@fortawesome/free-solid-svg-icons/faTrashCan';
 import { msg } from '@lingui/core/macro';
@@ -68,20 +69,14 @@ export function ExtendedPhaseTarget({ onChange, target, index, onRemove }) {
                 {targetType.unitPosition === 'left' && (
                   <span aria-label={targetType.unit}>{targetType.unit}</span>
                 )}
-                <input
+                <NumberInput
                   id={`phase-${index}-target-value`}
                   className='grow'
-                  type='number'
-                  value={target.value || 0}
-                  onChange={e =>
-                    onChange({
-                      ...target,
-                      value: parseFloat(e.target.value),
-                    })
-                  }
+                  value={target.value ?? 0}
+                  onChange={value => onChange({ ...target, value })}
+                  required
                   aria-label={t`Target value in ${unit}`}
                   min='0'
-                  step='0.1'
                 />
                 {targetType.unitPosition !== 'left' && (
                   <span aria-label={targetType.unit}>{targetType.unit}</span>

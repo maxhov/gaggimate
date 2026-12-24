@@ -84,12 +84,12 @@ function SummaryMetric({ label, unit, value }) {
   );
 }
 
-export function ShotSummaryMetricsRow({ total, className = '' }) {
+export function ShotSummaryMetricsRow({ total, weight, className = '' }) {
   const { t } = useLingui();
   return (
     <div className={className || 'mt-4 flex gap-2 lg:mt-3.5 lg:gap-1.5 xl:mt-4 xl:gap-2'}>
       <SummaryMetric label={t`Duration`} unit='s' value={total?.duration} />
-      <SummaryMetric label={t`Weight`} unit='g' value={total?.weight} />
+      <SummaryMetric label={t`Weight`} unit='g' value={weight} />
       <SummaryMetric label={t`Temperature`} unit='°C' value={total?.tt?.avg} />
     </div>
   );

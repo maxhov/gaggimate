@@ -11,7 +11,13 @@ import { t } from '@lingui/core/macro';
 // Without a scale every sample weighs 0: use the weight from the shot's notes, or leave it out of the weight figures.
 function withKnownWeight(entry) {
   const { total, phases } = entry.analysis;
-  if (!total || total.w?.max > 0) return entry;
+  if (!total) return entry;
+  // The listed weight is the scale's, unless it was corrected in the notes.
+  if (total.w?.max > 0) {
+    if (!(entry.meta.weight > 0)) return entry;
+    const corrected = { ...total, weight: entry.meta.weight };
+    return { ...entry, analysis: { ...entry.analysis, total: corrected } };
+  }
   const { w: _, ...rest } = total;
   return {
     ...entry,

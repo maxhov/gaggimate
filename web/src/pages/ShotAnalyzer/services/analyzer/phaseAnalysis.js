@@ -589,7 +589,11 @@ export function analyzeExecutedPhase({
   const closingSample = isLastPhase ? null : nextPhaseSamples[0] || null;
   // The first sample of the next phase closes this phase, but remains sample 0
   // of the next phase. The exact transition time inside this interval is unknown.
-  const phaseEndSample = closingSample || getPhaseEndSample(samples);
+  // The recording after the stop is not part of the last phase, except for its weight.
+  const tailIndex = samples.findIndex(sample => sample.systemInfo?.extendedRecording);
+  const brewSamples = tailIndex > 0 ? samples.slice(0, tailIndex) : samples;
+  const phaseEndSample =
+    closingSample || (tailIndex > 0 ? samples[tailIndex] : getPhaseEndSample(samples));
   const pEnd = (phaseEndSample.t - globalStartTime) / 1000;
   const duration = pEnd - pStart;
   const phaseWeightRate = getPhaseWeightRate(samples, isLastPhase);
@@ -662,7 +666,7 @@ export function analyzeExecutedPhase({
       duration,
       water: calculatePumpedWater(samples, samples.length - 1, closingSample, pumpedWaterSource),
       weight: weightEndSample.v,
-      stats: getPhaseStats(samples, weightSamples, sysInfo, sysAnomalies, {
+      stats: getPhaseStats(brewSamples, weightSamples, sysInfo, sysAnomalies, {
         brewModeLabel: getBrewModeLabel(isBrewByWeight),
         configuredScaleDelayMs: Math.max(0, Number(shotData.brewDelay) || 0),
         recordedStopReason: getPhaseExitReasonLabel(normalizedRecordedExitReasonCode),

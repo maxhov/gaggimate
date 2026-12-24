@@ -1,6 +1,9 @@
 /** Resolve recorded phase identities once, before target and skip analysis. */
+// The shot file keeps the first 24 bytes of a phase name, so longer names are compared by those.
+const RECORDED_NAME_BYTES = 24;
 const normalizeName = name =>
-  String(name || '')
+  new TextDecoder()
+    .decode(new TextEncoder().encode(String(name || '')).slice(0, RECORDED_NAME_BYTES))
     .trim()
     .toLowerCase();
 

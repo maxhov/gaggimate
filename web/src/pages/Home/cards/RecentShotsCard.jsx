@@ -1,9 +1,9 @@
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
-import { useSignalEffect } from '@preact/signals';
+import { computed, useSignalEffect } from '@preact/signals';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMagnifyingGlassChart } from '@fortawesome/free-solid-svg-icons/faMagnifyingGlassChart';
 import { parseBinaryIndex, indexToShotList } from '../../ShotHistory/parseBinaryIndex.js';
-import { ApiServiceContext } from '../../../services/ApiService.js';
+import { ApiServiceContext, machine } from '../../../services/ApiService.js';
 import { cleanName } from '../../ShotAnalyzer/utils/formatting.js';
 import {
   shotMetricSlotsSignal,
@@ -15,6 +15,8 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { msg, t } from '@lingui/core/macro';
 import { i18n } from '../../../i18n.js';
 import { SkeletonBlock } from '../../../components/SkeletonBlock.jsx';
+
+const connected = computed(() => machine.value.connected);
 
 // Compares calendar dates, not raw milliseconds, so 11:59 PM yesterday
 // correctly reads as "Yesterday" even if less than 24 h ago.
@@ -176,6 +178,7 @@ export function RecentShotsCard() {
   const [refreshKey, setRefreshKey] = useState(0);
   const countMountedRef = useRef(false);
   const slots = shotMetricSlotsSignal.value;
+  const isConnected = connected.value; // shots made while this page was away are fetched on return
 
   // Trigger a refresh once the firmware confirms a shot was actually
   // persisted to history. Brew-process state (isActive/isFinished) can go
@@ -204,6 +207,7 @@ export function RecentShotsCard() {
   });
 
   useEffect(() => {
+    if (!isConnected) return undefined;
     let cancelled = false;
     setLoading(true);
 
@@ -221,9 +225,9 @@ export function RecentShotsCard() {
     return () => {
       cancelled = true;
     };
-  }, [refreshKey]);
+  }, [refreshKey, isConnected]);
 
-  if (loading) {
+  if (loading && shots.length === 0) {
     return (
       <div className='card bg-base-100 flex flex-col gap-2 rounded-xl p-3'>
         <SkeletonBlock className='h-2 w-20' />

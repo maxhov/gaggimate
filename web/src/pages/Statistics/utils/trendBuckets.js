@@ -4,7 +4,8 @@ import { t } from '@lingui/core/macro';
 
 function normalizeTimestampMs(timestamp) {
   const value = Number(timestamp);
-  if (!Number.isFinite(value)) return null;
+  // Below 1e9 seconds (2001) the machine had no clock time yet, only the time since it started.
+  if (!Number.isFinite(value) || value < 1e9) return null;
   return value < 1e10 ? value * 1000 : value;
 }
 

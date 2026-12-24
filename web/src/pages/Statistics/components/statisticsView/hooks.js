@@ -1,5 +1,7 @@
 // Custom hooks for StatisticsView state management: metadata, filters, compare, detail section, and bulk selection
+import { computed } from '@preact/signals';
 import { useState, useEffect, useRef, useMemo } from 'preact/hooks';
+import { machine } from '../../../../services/ApiService.js';
 import { libraryService } from '../../../ShotAnalyzer/services/LibraryService';
 import {
   cleanName,
@@ -37,6 +39,8 @@ import {
   getBuiltDateRange,
 } from './analysis';
 import { t } from '@lingui/core/macro';
+
+const connected = computed(() => machine.value.connected);
 
 export function useStatisticsMetadataState({
   apiService,
@@ -98,6 +102,14 @@ export function useStatisticsMetadataState({
       cancelled = true;
     };
   }, [shotSource, profileSource, apiService, metadataReloadNonce]);
+
+  // Profiles are only readable over an open connection: load again when it opens after the page did.
+  const isConnected = connected.value;
+  const wasConnectedRef = useRef(isConnected);
+  useEffect(() => {
+    if (isConnected && !wasConnectedRef.current) setMetadataReloadNonce(value => value + 1);
+    wasConnectedRef.current = isConnected;
+  }, [isConnected]);
 
   useEffect(() => {
     gmPrefillRetryCountRef.current = 0;
@@ -225,6 +237,12 @@ export function useStatisticsMetadataState({
     shotKeyToCanonicalProfile,
     availableProfiles,
   };
+}
+
+function getProfileShotKeys(shotKeys, shotKeyToCanonicalProfile, profileNames) {
+  const normalize = name => cleanName(name || '').toLowerCase();
+  const names = new Set(profileNames.map(normalize).filter(Boolean));
+  return shotKeys.filter(key => names.has(normalize(shotKeyToCanonicalProfile.get(key))));
 }
 
 export function useStatisticsSelectionModel({
@@ -392,13 +410,9 @@ export function useStatisticsSelectionModel({
     });
   }, [selectedProfileNormalizedSet, selectionScopeShots, shotKeyToCanonicalProfile]);
 
-  const byProfileEligibleShotKeys = useMemo(
-    () => byProfileEligibleShots.map(getShotSelectionKey).filter(Boolean),
-    [byProfileEligibleShots],
-  );
-  const byProfileEligibleShotKeySet = useMemo(
-    () => new Set(byProfileEligibleShotKeys),
-    [byProfileEligibleShotKeys],
+  const selectedProfilesShotKeys = useMemo(
+    () => getProfileShotKeys(rawShotKeyOrder, shotKeyToCanonicalProfile, selectedProfileNames),
+    [rawShotKeyOrder, shotKeyToCanonicalProfile, selectedProfileNames],
   );
 
   const byProfileShotSelectionItems = useMemo(
@@ -451,7 +465,10 @@ export function useStatisticsSelectionModel({
   const shotSelectionItems =
     mode === 'profile' ? byProfileShotSelectionItems : baseShotSelectionItems;
   const displayedProfileSelection =
-    mode === 'shots' ? derivedProfilesFromSelectedShots : selectedProfileNames;
+    mode === 'shots'
+      ? derivedProfilesFromSelectedShots
+      : selectedProfileNames.filter(name => visibleProfileIdSet.has(name));
+  const displayedShotSelection = selectedShotKeys.filter(key => selectionScopeShotKeySet.has(key));
 
   const candidateFilterState = useMemo(
     () =>
@@ -491,34 +508,19 @@ export function useStatisticsSelectionModel({
 
   const orderShotSelection = nextSet => rawShotKeyOrder.filter(key => nextSet.has(key));
 
+  // What a filter hides stays chosen, so it is back once the filter is cleared.
   const handleProfileSelectionChange = nextProfileNames => {
-    const nextProfiles = Array.isArray(nextProfileNames) ? nextProfileNames : [];
+    const hidden = selectedProfileNames.filter(name => !visibleProfileIdSet.has(name));
+    const nextProfiles = [...hidden, ...(nextProfileNames || [])];
     setSelectedProfileNames(nextProfiles);
-
-    const nextProfileSet = new Set(
-      nextProfiles.map(name => cleanName(name).toLowerCase()).filter(Boolean),
+    setSelectedShotKeys(
+      getProfileShotKeys(rawShotKeyOrder, shotKeyToCanonicalProfile, nextProfiles),
     );
-    const nextShotKeys =
-      nextProfileSet.size === 0
-        ? []
-        : (selectionScopeShots || [])
-            .map(shot => {
-              const key = getShotSelectionKey(shot);
-              if (!key) return null;
-              const canonical = shotKeyToCanonicalProfile.get(key);
-              if (!canonical) return null;
-              return nextProfileSet.has(cleanName(canonical).toLowerCase()) ? key : null;
-            })
-            .filter(Boolean);
-    setSelectedShotKeys(nextShotKeys);
-  };
-
-  const handleByProfileShotSelectionChange = nextShotKeys => {
-    setSelectedShotKeys(Array.isArray(nextShotKeys) ? nextShotKeys : []);
   };
 
   const handleShotSelectionChange = nextShotKeys => {
-    setSelectedShotKeys(Array.isArray(nextShotKeys) ? nextShotKeys : []);
+    const hidden = selectedShotKeys.filter(key => !selectionScopeShotKeySet.has(key));
+    setSelectedShotKeys(orderShotSelection(new Set([...hidden, ...(nextShotKeys || [])])));
   };
 
   const handleByShotsProfileSelectionChange = nextProfileNames => {
@@ -546,36 +548,28 @@ export function useStatisticsSelectionModel({
   return {
     dateBasisWarningState,
     candidateFilterState,
-    hasBaseParseErrors,
-    selectionScopeShotKeySet,
-    visibleProfileIdSet,
-    byProfileEligibleShotKeys,
-    byProfileEligibleShotKeySet,
+    selectedProfilesShotKeys,
     profileSelectionItems,
     shotSelectionItems,
     displayedProfileSelection,
+    displayedShotSelection,
     derivedProfilesFromSelectedShots,
     baseCanonicalProfileToShotKeys,
     dateInputPreviewRange,
     handleProfileSelectionChange,
-    handleByProfileShotSelectionChange,
     handleShotSelectionChange,
     handleByShotsProfileSelectionChange,
   };
 }
 
+// Choosing profiles selects all their shots. Filters only limit what is shown and counted, never the choice itself.
 export function useStatisticsSelectionSync({
   mode,
   metadataLoaded,
-  hasBaseParseErrors,
-  visibleProfileIdSet,
   shotSource,
   profileSource,
   selectedProfileNames,
-  byProfileEligibleShotKeys,
-  byProfileEligibleShotKeySet,
-  selectionScopeShotKeySet,
-  setSelectedProfileNames,
+  selectedProfilesShotKeys,
   setSelectedShotKeys,
 }) {
   const profileModeShotSeedSignatureRef = useRef('');
@@ -583,61 +577,27 @@ export function useStatisticsSelectionSync({
   useEffect(() => {
     if (mode !== 'profile') {
       profileModeShotSeedSignatureRef.current = '';
+      return;
     }
-  }, [mode]);
-
-  useEffect(() => {
-    if (mode !== 'profile' || !metadataLoaded || hasBaseParseErrors) return;
-
-    setSelectedProfileNames(prev => {
-      const next = (prev || []).filter(name => visibleProfileIdSet.has(name));
-      return next.length === prev.length && next.every((value, index) => value === prev[index])
-        ? prev
-        : next;
-    });
-  }, [mode, metadataLoaded, hasBaseParseErrors, visibleProfileIdSet, setSelectedProfileNames]);
-
-  useEffect(() => {
-    if (mode !== 'profile' || !metadataLoaded || hasBaseParseErrors) return;
+    if (!metadataLoaded) return;
 
     const signature = JSON.stringify({
-      mode,
       shotSource,
       profileSource,
       profiles: [...selectedProfileNames].sort((a, b) => a.localeCompare(b)),
     });
-    const shouldSeedAll = profileModeShotSeedSignatureRef.current !== signature;
+    if (profileModeShotSeedSignatureRef.current === signature) return;
     profileModeShotSeedSignatureRef.current = signature;
-
-    setSelectedShotKeys(prev => {
-      if (shouldSeedAll) return [...byProfileEligibleShotKeys];
-      const next = (prev || []).filter(id => byProfileEligibleShotKeySet.has(id));
-      return next.length === prev.length && next.every((value, index) => value === prev[index])
-        ? prev
-        : next;
-    });
+    setSelectedShotKeys(selectedProfilesShotKeys);
   }, [
     mode,
     metadataLoaded,
-    hasBaseParseErrors,
     shotSource,
     profileSource,
     selectedProfileNames,
-    byProfileEligibleShotKeys,
-    byProfileEligibleShotKeySet,
+    selectedProfilesShotKeys,
     setSelectedShotKeys,
   ]);
-
-  useEffect(() => {
-    if (mode !== 'shots' || !metadataLoaded || hasBaseParseErrors) return;
-
-    setSelectedShotKeys(prev => {
-      const next = (prev || []).filter(id => selectionScopeShotKeySet.has(id));
-      return next.length === prev.length && next.every((value, index) => value === prev[index])
-        ? prev
-        : next;
-    });
-  }, [mode, metadataLoaded, hasBaseParseErrors, selectionScopeShotKeySet, setSelectedShotKeys]);
 }
 
 export function useStatisticsRunExecution({

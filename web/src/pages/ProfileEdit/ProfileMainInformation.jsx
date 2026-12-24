@@ -52,7 +52,8 @@ export function ProfileMainInformation(props) {
               aria-label={t`Temperature in degrees Celsius`}
               min='0'
               max='150'
-              step='0.1'
+              step='any'
+              required
             />
             <span aria-label={t`degrees Celsius`}>°C</span>
           </label>
@@ -74,7 +75,7 @@ export function ProfileMainInformation(props) {
               aria-label={t`Dose in g`}
               min='0'
               max='100'
-              step='0.1'
+              step='any'
             />
             <span aria-label={t`grams`}>g</span>
           </label>

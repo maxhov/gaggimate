@@ -194,10 +194,18 @@ export function usePumpFlowCalibration({ currentCoeffs, onApplied }) {
       const [c1, c9] = parseCoeffs(currentCoeffs);
 
       pushLog(t`Saving calibration profile...`);
-      await apiService.request({ tp: 'req:profiles:save', profile: CALIBRATION_PROFILE });
+      const saved = await apiService.request({
+        tp: 'req:profiles:save',
+        profile: CALIBRATION_PROFILE,
+      });
+      if (saved?.error) throw new Error(saved.error); // or the shot below runs with another profile
 
       pushLog(t`Selecting calibration profile...`);
-      await apiService.request({ tp: 'req:profiles:select', id: CALIBRATION_PROFILE_ID });
+      const selected = await apiService.request({
+        tp: 'req:profiles:select',
+        id: CALIBRATION_PROFILE_ID,
+      });
+      if (selected?.error) throw new Error(selected.error);
 
       pushLog(t`Switching to BREW mode...`);
       apiService.send({ tp: 'req:change-mode', mode: MODE_BREW });

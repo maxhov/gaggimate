@@ -330,7 +330,7 @@ inline bool parseProfile(const JsonObject &obj, Profile &profile) {
         profile.id = obj["id"].as<String>();
     profile.label = obj["label"].as<String>();
     profile.type = obj["type"].as<String>();
-    profile.description = obj["description"].as<String>();
+    profile.description = obj["description"] | "";
     profile.temperature = obj["temperature"].as<float>();
     profile.dose = obj["dose"].as<float>();
     profile.favorite = obj["favorite"] | false;

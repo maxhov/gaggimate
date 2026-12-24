@@ -210,6 +210,15 @@ class StorageTest(unittest.TestCase):
         self.assertEqual(notes, sim.request("history:notes:get", id=str(shot["id"]))["notes"])
         self.assertEqual(graph, recording(sim, shot["id"]))
 
+    def test_a_wrong_weight_in_the_notes_can_be_taken_out_again(self):
+        sim = self.simulator()
+        sim.request("profiles:select", id=self.save(sim, profile()))
+        self.brew(sim)
+        shot = shots(sim)[-1]
+        for dose_out, volume in (("365", 365), ("", shot["volume"])):
+            sim.request("history:notes:save", id=str(shot["id"]), notes={"rating": 0, "doseOut": dose_out})
+            self.assertEqual(volume, shots(sim)[-1]["volume"])
+
     def test_stopped_shot_is_recorded_and_can_be_deleted(self):
         sim = self.simulator()
         sim.request("profiles:select", id=self.save(sim, profile(phases=[phase("Lang", 60)])))

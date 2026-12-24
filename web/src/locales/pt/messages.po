@@ -19,6 +19,10 @@ msgstr ""
 msgid "-- Incompatible --"
 msgstr "-- Incompatível --"
 
+#: src/pages/Settings/index.jsx
+msgid "\"{label}\" is empty or not a number. Nothing was saved."
+msgstr "\"{label}\" está vazio ou não é um número. Nada foi salvo."
+
 #: src/pages/Statistics/components/StatisticsSearchHelp.jsx
 msgid "(exact)"
 msgstr "(exato)"
@@ -1144,6 +1148,10 @@ msgstr "Não foi possível carregar as notas."
 msgid "Could not load the saved profile."
 msgstr "Não foi possível carregar o perfil salvo."
 
+#: src/pages/ShotHistory/index.jsx
+msgid "Could not load the shot history."
+msgstr "Não foi possível carregar o histórico de extrações."
+
 #: src/pages/ProfileEdit/ProfileImageUpload.jsx
 msgid "Could not read this image."
 msgstr "Não foi possível ler esta imagem."
@@ -1155,6 +1163,10 @@ msgstr "Não foi possível remover a imagem"
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Could not restore previous profile: {message}"
 msgstr "Não foi possível restaurar o perfil anterior: {message}"
+
+#: src/pages/ShotHistory/ShotNotesCard.jsx
+msgid "Could not save the notes. Please try again."
+msgstr "Não foi possível salvar as notas. Tente novamente."
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Couldn't connect to {errorAddress}"
@@ -1504,7 +1516,7 @@ msgstr "Diferença"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Dims the screen when nobody has used it for a while, to prevent burn-in"
-msgstr ""
+msgstr "Escurece a tela quando ninguém a usa por um tempo, para evitar burn-in"
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Disable compare mode"
@@ -2450,11 +2462,11 @@ msgstr "ID: {shotId}"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Idle Brightness (1-16)"
-msgstr ""
+msgstr "Brilho em inatividade (1-16)"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Idle Brightness Timeout"
-msgstr ""
+msgstr "Tempo até escurecer por inatividade"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Idle Color"
@@ -2499,6 +2511,7 @@ msgstr "Importe um arquivo de extração ou selecione um da sua biblioteca para 
 msgid "Import configuration"
 msgstr "Importar configuração"
 
+#: src/pages/ProfileList/index.jsx
 #: src/pages/ShotAnalyzer/components/library/libraryImport.js
 msgid "Import failed. Please check the file format."
 msgstr "Falha na importação. Verifique o formato do arquivo."
@@ -2541,7 +2554,7 @@ msgstr "Infusão"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Installing an official version removes the changes from your fork, including this choice. Going back to your fork then needs a USB cable."
-msgstr ""
+msgstr "Instalar uma versão oficial remove as alterações do seu fork, incluindo esta opção. Para voltar ao seu fork será preciso um cabo USB."
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgctxt "ramp style"
@@ -3332,6 +3345,10 @@ msgid "Notes"
 msgstr "Notas"
 
 #: src/pages/ShotAnalyzer/components/useShotNotesState.js
+msgid "Notes for shot #{shotId} are not saved yet. Keep this shot open: they are saved when the connection is back, or with your next change."
+msgstr "As notas da extração #{shotId} ainda não foram salvas. Mantenha esta extração aberta: elas serão salvas quando a conexão voltar ou na sua próxima alteração."
+
+#: src/pages/ShotAnalyzer/components/useShotNotesState.js
 msgid "Notes for shot #{shotId} changed elsewhere. Autosave was stopped to protect those changes. Reopen that shot before editing again."
 msgstr "As notas da extração #{shotId} foram alteradas em outro lugar. O salvamento automático foi interrompido para proteger essas alterações. Reabra essa extração antes de editar novamente."
 
@@ -3363,7 +3380,7 @@ msgstr "Desligada"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Official"
-msgstr ""
+msgstr "Oficial"
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
 #: src/utils/metricDefinitions.js
@@ -4417,6 +4434,7 @@ msgstr "Retomar replay"
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 #: src/pages/SetupWizard/PluginsStep.jsx
+#: src/pages/ShotHistory/index.jsx
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Retry"
 msgstr "Tentar novamente"
@@ -4499,7 +4517,7 @@ msgstr "SALVAR"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Save & Refresh"
-msgstr ""
+msgstr "Salvar e atualizar"
 
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "Save & Restart"
@@ -4512,10 +4530,6 @@ msgstr "Salvar como nova predefinição"
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Save as Standard"
 msgstr "Salvar como Padrão"
-
-#: src/pages/Settings/tabs/SystemTab.jsx
-#~ msgid "Save Channel & Refresh"
-#~ msgstr "Salvar canal e atualizar"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Save current selection as your new 'Standard'?"
@@ -4797,7 +4811,7 @@ msgstr "Defina como 0 para desativar o controle feedforward."
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Set to 0 to never dim"
-msgstr ""
+msgstr "0 para nunca escurecer"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Set to current measurement: {distance}mm"
@@ -6184,7 +6198,7 @@ msgstr "Atualizar Headless"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Update Source"
-msgstr ""
+msgstr "Origem das atualizações"
 
 #: src/app/AppSettings.jsx
 msgid "Updates"
@@ -6340,7 +6354,7 @@ msgstr "Seleção do estado da válvula"
 #. placeholder {0}: formData.latestVersion
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Version {0} can't be installed: it may not work with the firmware on your controller. Update the controller over USB first."
-msgstr ""
+msgstr "A versão {0} não pode ser instalada: ela pode não funcionar com o firmware do seu controlador. Atualize primeiro o controlador via USB."
 
 #: src/app/AppSettings.jsx
 msgid "Version {bundleVersion}"
@@ -6670,7 +6684,7 @@ msgstr "Suas credenciais são usadas apenas para este envio e só serão armazen
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Your fork"
-msgstr ""
+msgstr "Seu fork"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Your grinder last ground recipe {lastRecipe}."

@@ -50,7 +50,7 @@ function batteryColorClass(pct) {
 export function BluetoothTab() {
   const { t, i18n } = useLingui();
   const [key, setKey] = useState(0);
-  const [scaleData, setScaleData] = useState([]);
+  const [scaleData, setScaleData] = useState(null); // null until the first answer; stays up during a refresh
   const [connectingUuid, setConnectingUuid] = useState(null);
   const [forgettingUuid, setForgettingUuid] = useState(null);
   const mode = machine.value.status.mode;
@@ -67,7 +67,7 @@ export function BluetoothTab() {
   const {
     isLoading,
     isError,
-    data: fetchedScales = [],
+    data: fetchedScales,
   } = useQuery(`scales-${key}`, () => fetchJson('/api/scales/list'));
 
   const {
@@ -82,6 +82,9 @@ export function BluetoothTab() {
     }
     if (connectedScale.connected) {
       setScaleData([{ ...connectedScale, saved: true }]);
+      return;
+    }
+    if (!fetchedScales) {
       return;
     }
     const saved = connectedScale.saved;
@@ -194,7 +197,7 @@ export function BluetoothTab() {
     }
   }, []);
 
-  const loading = isLoading || isInfoLoading;
+  const loading = !scaleData && (isLoading || isInfoLoading);
   const errorAddress = connectError?.address;
   const errorMessage = CONNECT_ERROR_MESSAGES[connectError?.reason];
   const scaleName =
@@ -259,7 +262,7 @@ export function BluetoothTab() {
                   isLoading={loading}
                   isError={isError}
                   isInfoError={isInfoError}
-                  scaleData={scaleData}
+                  scaleData={scaleData ?? []}
                   connectingUuid={connectingUuid}
                   forgettingUuid={forgettingUuid}
                   onConnect={onConnect}

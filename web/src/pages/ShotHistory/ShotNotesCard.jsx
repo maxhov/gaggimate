@@ -139,6 +139,7 @@ export default function ShotNotesCard({ shot, onNotesUpdate, onNotesLoaded }) {
       }
     } catch (error) {
       console.error('Failed to save notes:', error);
+      alert(t`Could not save the notes. Please try again.`);
     } finally {
       setLoading(false);
     }
@@ -167,7 +168,7 @@ export default function ShotNotesCard({ shot, onNotesUpdate, onNotesLoaded }) {
           key={i}
           type='button'
           disabled={!editable}
-          onClick={() => editable && handleInputChange('rating', i)}
+          onClick={() => editable && handleInputChange('rating', i === rating ? 0 : i)}
           className={`text-lg ${i <= rating ? 'text-yellow-400' : 'text-gray-300'} ${
             editable ? 'cursor-pointer hover:text-yellow-300' : 'cursor-default'
           }`}

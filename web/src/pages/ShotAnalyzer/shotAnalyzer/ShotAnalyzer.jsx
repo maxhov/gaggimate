@@ -884,6 +884,7 @@ export function ShotAnalyzer() {
 
     clearPendingPrimarySelection();
     clearPendingCompareSelection();
+    cancelPrimaryProfileSearch();
     compareLoadIdRef.current += 1;
     compareProfileMatchIdRef.current += 1;
 

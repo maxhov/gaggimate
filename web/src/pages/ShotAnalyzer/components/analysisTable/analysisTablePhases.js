@@ -79,7 +79,17 @@ export function getAnalysisTableResults(results) {
       weight: brewSamples.at(-1).v,
     },
     // Keep the accepted final weight; removing the cup must not lower it.
-    extendedTotal: { ...results.total, duration: end },
+    extendedTotal: {
+      ...results.total,
+      ...getPhaseStats(
+        samples,
+        getFinalWeightSamples(samples),
+        samples.at(-1).systemInfo || {},
+        {},
+        analyzerSystemInfo,
+      ),
+      duration: end,
+    },
     phases: [
       ...tablePhases,
       {

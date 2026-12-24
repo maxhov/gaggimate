@@ -1,3 +1,4 @@
+import { NumberInput } from '../../components/NumberInput.jsx';
 import Card from '../../components/Card.jsx';
 import { Spinner } from '../../components/Spinner.jsx';
 import { isNumber } from 'chart.js/helpers';
@@ -237,7 +238,9 @@ function Phase({ phase, index, onChange, onRemove, pressureAvailable }) {
                 id={`phase-${index}-duration`}
                 className='grow'
                 type='number'
-                min='1'
+                min='0.5'
+                step='any'
+                required
                 value={phase.duration}
                 onChange={e => onFieldChange('duration', e.target.value)}
                 aria-label={t`Duration in seconds`}
@@ -252,15 +255,14 @@ function Phase({ phase, index, onChange, onRemove, pressureAvailable }) {
           </label>
           <div className='input-group'>
             <label htmlFor={`phase-${index}-target`} className='input w-full'>
-              <input
+              <NumberInput
                 id={`phase-${index}-target`}
                 className='grow'
-                type='number'
                 value={targetWeight}
-                onChange={e => onVolumetricTargetChange(parseFloat(e.target.value))}
+                onChange={onVolumetricTargetChange}
+                placeholder='0'
                 aria-label={t`Target weight in grams`}
                 min='0'
-                step='0.1'
               />
               <span aria-label={t`grams`}>g</span>
             </label>
@@ -395,15 +397,12 @@ function Phase({ phase, index, onChange, onRemove, pressureAvailable }) {
             </label>
             <div className='input-group'>
               <label htmlFor={`phase-${index}-pressure`} className='input w-full'>
-                <input
+                <NumberInput
                   id={`phase-${index}-pressure`}
                   className='grow'
-                  type='number'
-                  step='0.01'
                   value={pressure}
-                  onChange={e =>
-                    onFieldChange('pump', { ...phase.pump, pressure: parseFloat(e.target.value) })
-                  }
+                  onChange={value => onFieldChange('pump', { ...phase.pump, pressure: value })}
+                  required
                   aria-label={t`Pressure in bar`}
                   min='0'
                 />
@@ -417,15 +416,12 @@ function Phase({ phase, index, onChange, onRemove, pressureAvailable }) {
             </label>
             <div className='input-group'>
               <label htmlFor={`phase-${index}-flow`} className='input w-full'>
-                <input
+                <NumberInput
                   id={`phase-${index}-flow`}
                   className='grow'
-                  type='number'
-                  step='0.01'
                   value={flow}
-                  onChange={e =>
-                    onFieldChange('pump', { ...phase.pump, flow: parseFloat(e.target.value) })
-                  }
+                  onChange={value => onFieldChange('pump', { ...phase.pump, flow: value })}
+                  required
                   aria-label={t`Flow rate in grams per second`}
                   min='0'
                 />

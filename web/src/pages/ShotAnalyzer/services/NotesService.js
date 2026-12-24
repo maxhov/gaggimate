@@ -35,6 +35,8 @@ function parseNotesPayload(notesPayload) {
   }
 }
 
+const failedDrafts = new WeakSet();
+
 class NotesService {
   apiService = null;
   _tempCache = new Map();
@@ -102,7 +104,7 @@ class NotesService {
   saveAnalyzerMachineNotes(shotId, draft, session) {
     const key = this.getChannelKey(shotId, 'gaggimate');
     const previous = this._analyzerSaveQueues.get(key) || Promise.resolve();
-    const baseline = session.pendingDraft || session.baseline;
+    const { pendingDraft, baseline } = session;
     session.pendingDraft = draft;
     const fields = session.dirtyFields ? new Set(session.dirtyFields) : null;
     const autoFillFields = new Set(session.autoFillFields);
@@ -111,29 +113,30 @@ class NotesService {
       .then(async () => {
         await session.ready;
         if (session.blocked) return null;
-        if (!session.baseline) throw new Error('Notes have not been loaded');
         const latest = await this.loadAnalyzerMachineNotes(shotId);
+        // What the draft started from: the save before it, or, when that one failed, the notes as loaded.
+        // Notes that never loaded count as empty, so an edit cannot replace something the user has not seen.
+        let base = baseline || session.baseline || session.initial;
+        if (pendingDraft && !failedDrafts.has(pendingDraft)) base = pendingDraft;
+        // The answer to an earlier save got lost, but the machine did store it.
+        if (session.unconfirmed === JSON.stringify(latest)) base = latest;
         let merged;
         try {
-          merged = mergeAnalyzerNotes(
-            baseline || session.baseline,
-            draft,
-            latest,
-            fields,
-            autoFillFields,
-          );
+          merged = mergeAnalyzerNotes(base, draft, latest, fields, autoFillFields);
         } catch (error) {
           session.blocked = true;
           throw error;
         }
         if (JSON.stringify(merged) !== JSON.stringify(latest)) {
+          session.unconfirmed = JSON.stringify(merged);
           await this.saveNotes(shotId, 'gaggimate', merged);
         }
+        session.unconfirmed = null;
         session.baseline = merged;
         return merged;
       })
       .catch(error => {
-        session.blocked = true;
+        failedDrafts.add(draft); // the edits stay in the session for the next save
         throw error;
       });
     this._analyzerSaveQueues.set(key, task);
@@ -175,8 +178,9 @@ class NotesService {
     return cachedNotes ? { ...defaults, ...cachedNotes } : defaults;
   }
 
-  async loadNotes(shotId, source) {
-    const defaults = this.getDefaults(shotId);
+  // `imported` holds the notes from the shot's own file; stored notes are newer and win.
+  async loadNotes(shotId, source, imported = null) {
+    const defaults = { ...this.getDefaults(shotId), ...imported, id: shotId };
 
     if (source === 'gaggimate') return this.loadGaggiMateNotes(shotId, defaults);
     if (source === 'browser') return this.loadBrowserNotes(shotId, defaults);

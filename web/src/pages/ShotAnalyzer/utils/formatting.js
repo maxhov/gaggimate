@@ -25,6 +25,13 @@ export function formatMetricValue(value, digits = 1) {
   return Number.isFinite(numericValue) ? numericValue.toFixed(digits) : '-';
 }
 
+/** The weight in the cup: from the notes, or else from the scale. Without a scale every sample weighs 0. */
+export function getKnownWeight(total, notes) {
+  const noted = Number.parseFloat(notes?.doseOut);
+  if (noted > 0) return noted;
+  return total?.w?.max > 0 ? total.weight : undefined;
+}
+
 function getDisplayStopReason(reason) {
   if (reason === 'Water Drawn Stop') return 'Pumped Water Stop';
   if (reason === 'Flow Stop') return 'Pump Flow Stop';

@@ -125,17 +125,13 @@ export function StatisticsView({ initialContext }) {
   const {
     dateBasisWarningState,
     candidateFilterState,
-    hasBaseParseErrors,
-    selectionScopeShotKeySet,
-    visibleProfileIdSet,
-    byProfileEligibleShotKeys,
-    byProfileEligibleShotKeySet,
+    selectedProfilesShotKeys,
     profileSelectionItems,
     shotSelectionItems,
     displayedProfileSelection,
+    displayedShotSelection,
     dateInputPreviewRange,
     handleProfileSelectionChange,
-    handleByProfileShotSelectionChange,
     handleShotSelectionChange,
     handleByShotsProfileSelectionChange,
   } = useStatisticsSelectionModel({
@@ -159,15 +155,10 @@ export function StatisticsView({ initialContext }) {
   useStatisticsSelectionSync({
     mode,
     metadataLoaded,
-    hasBaseParseErrors,
-    visibleProfileIdSet,
     shotSource,
     profileSource,
     selectedProfileNames,
-    byProfileEligibleShotKeys,
-    byProfileEligibleShotKeySet,
-    selectionScopeShotKeySet,
-    setSelectedProfileNames,
+    selectedProfilesShotKeys,
     setSelectedShotKeys,
   });
 
@@ -195,7 +186,8 @@ export function StatisticsView({ initialContext }) {
     !metadataLoading &&
     !metadataError &&
     candidateFilterState.parseErrors.length === 0 &&
-    !isSelectionMissing;
+    !isSelectionMissing &&
+    candidateFilterState.count > 0;
 
   const handleGo = useCallback(
     ({ preferredDetailSection = null } = {}) => {
@@ -358,10 +350,8 @@ export function StatisticsView({ initialContext }) {
             }
             onProfilePinToggle={handleProfilePinToggle}
             shotSelectionItems={shotSelectionItems}
-            selectedShotKeys={selectedShotKeys}
-            onSelectedShotKeysChange={
-              mode === 'profile' ? handleByProfileShotSelectionChange : handleShotSelectionChange
-            }
+            selectedShotKeys={displayedShotSelection}
+            onSelectedShotKeysChange={handleShotSelectionChange}
             onShotPinToggle={handleShotPinToggle}
             query={query}
             onQueryChange={setQuery}
