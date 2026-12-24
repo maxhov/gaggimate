@@ -748,7 +748,7 @@ void DefaultUI::updateFaultLook() {
     }
 }
 
-// The tap that wakes a dimmed screen must not also press the button under it, such as brew start.
+// The tap that wakes a black screen must not also press what is under it.
 void DefaultUI::updateWakeCover() {
     if (wakeCover == nullptr) {
         if (!nextTapOnlyWakes)

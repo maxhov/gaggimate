@@ -50,9 +50,9 @@ inline int screenBrightness(const BrightnessState &state, const BrightnessSettin
 }
 
 // True when the next tap should only light the screen, not press what is under the finger.
-// Not when the screen is as bright as ever: then nothing tells the user that a first tap is needed.
+// Only when it is black: a dimmed screen still shows what the finger presses.
 inline bool tapOnlyWakes(const BrightnessState &state, const BrightnessSettings &settings) {
-    return screenBrightness(state, settings) < std::max(settings.main, 1);
+    return screenBrightness(state, settings) <= 0;
 }
 
 #endif // SCREEN_BRIGHTNESS_H

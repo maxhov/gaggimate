@@ -36,25 +36,14 @@ class ScreenTest(unittest.TestCase):
         sim.tap()
         self.assertTrue(wait_for(lambda: sim.mode() == BREW))
 
-    def test_touch_on_a_dimmed_brew_screen_does_not_start_a_shot(self):
+    def test_touch_on_a_dimmed_brew_screen_works_at_once(self):
         sim = self.simulator(idleBrightnessTimeout=5)
         self.to_brew(sim)
         time.sleep(6)
         self.assertEqual(IDLE, sim.brightness())
         sim.tap(START_BUTTON)
+        self.assertTrue(wait_for(sim.active))
         self.assertEqual(FULL, sim.wait_for_brightness(FULL))
-        time.sleep(0.5)
-        if AMOLED:
-            self.assertFalse(sim.active())
-            sim.tap(START_BUTTON)
-        self.assertTrue(wait_for(sim.active))
-
-    def test_touch_acts_at_once_when_idle_is_not_darker(self):
-        sim = self.simulator(mainBrightness=4, idleBrightnessTimeout=4)
-        self.to_brew(sim)
-        time.sleep(5)
-        sim.tap(START_BUTTON)
-        self.assertTrue(wait_for(sim.active))
 
     def test_screen_stays_lit_during_a_shot(self):
         sim = self.simulator(idleBrightnessTimeout=4)

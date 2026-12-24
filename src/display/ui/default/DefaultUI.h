@@ -256,7 +256,7 @@ class DefaultUI {
     bool idleDimmed = false;           // dimmed because nobody used the machine
     bool standbyEnteredDimmed = false; // it was dimmed like that when standby appeared
     bool nextTapOnlyWakes = false;     // the cover below is wanted
-    lv_obj_t *wakeCover = nullptr;     // invisible; catches the tap that wakes a dimmed screen
+    lv_obj_t *wakeCover = nullptr;     // invisible; catches the tap that wakes a black screen
     lv_obj_t *faultSign = nullptr;     // red warning triangle that replaces the logo
 
     xTaskHandle taskHandle;

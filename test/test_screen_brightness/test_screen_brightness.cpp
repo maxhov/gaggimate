@@ -176,22 +176,17 @@ void test_idle_is_never_brighter_than_main() {
     TEST_ASSERT_EQUAL(2, screenBrightness(brewScreen(LONG, LONG), cfg));
 }
 
-// --- the tap that wakes a dimmed screen ----------------------------------------
+// --- the tap that wakes a black screen -----------------------------------------
 
-void test_first_tap_on_a_dimmed_screen_only_wakes_it() {
-    TEST_ASSERT_TRUE(tapOnlyWakes(brewScreen(LONG, LONG), settings()));
-    TEST_ASSERT_FALSE(tapOnlyWakes(brewScreen(0, LONG), settings()));
-}
-
-void test_tap_works_at_once_when_the_screen_did_not_get_darker() {
+void test_tap_on_a_dimmed_screen_works_at_once() {
+    TEST_ASSERT_FALSE(tapOnlyWakes(brewScreen(LONG, LONG), settings()));
+    BrightnessState standby = standbyScreen(1000, LONG);
+    standby.enteredDimmed = true;
+    TEST_ASSERT_EQUAL(4, screenBrightness(standby, settings()));
+    TEST_ASSERT_FALSE(tapOnlyWakes(standby, settings()));
     BrightnessSettings cfg = settings();
-    cfg.main = 4; // same as idle
-    TEST_ASSERT_FALSE(tapOnlyWakes(brewScreen(LONG, LONG), cfg));
-    cfg.main = 2; // darker than idle
-    TEST_ASSERT_FALSE(tapOnlyWakes(brewScreen(LONG, LONG), cfg));
-    cfg.main = 0; // shown as 1
-    cfg.idle = 1;
-    TEST_ASSERT_FALSE(tapOnlyWakes(brewScreen(LONG, LONG), cfg));
+    cfg.standby = 1;
+    TEST_ASSERT_FALSE(tapOnlyWakes(standbyScreen(LONG, LONG), cfg));
 }
 
 void test_first_tap_on_a_black_standby_screen_only_lights_it() {
@@ -243,8 +238,7 @@ int main(int, char **) {
     RUN_TEST(test_idle_timeout_zero_disables_dimming);
     RUN_TEST(test_lcd_does_not_dim_when_idle);
     RUN_TEST(test_idle_is_never_brighter_than_main);
-    RUN_TEST(test_first_tap_on_a_dimmed_screen_only_wakes_it);
-    RUN_TEST(test_tap_works_at_once_when_the_screen_did_not_get_darker);
+    RUN_TEST(test_tap_on_a_dimmed_screen_works_at_once);
     RUN_TEST(test_first_tap_on_a_black_standby_screen_only_lights_it);
     RUN_TEST(test_tap_lights_standby_long_enough_for_a_second_tap);
     RUN_TEST(test_tap_on_a_lit_standby_screen_wakes_the_machine);

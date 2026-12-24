@@ -28,8 +28,8 @@ One pure function takes the current state and returns the brightness. First matc
 
 - Main brightness is at least 1, so it can never black out the screen.
 - When the machine enters standby by itself while dimmed, the screen stays dimmed until a touch.
-- On a dimmed or black screen the first tap only lights it; the button under it is not pressed. This includes standby:
-  the next tap wakes the machine. Taps work at once when the screen is as bright as the main brightness.
+- On a black screen the first tap only lights it and the next one wakes the machine. On a dimmed screen taps work at
+  once.
 - Idle means no touch and no controller action for the timeout.
 - The standby timer also runs while waiting for the controller.
 - Tapping a lit standby screen with a connected controller wakes into Brew mode, as before.
