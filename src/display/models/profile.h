@@ -279,7 +279,11 @@ struct Profile {
 
     void adjustVolumetricTarget(float amount) {
         float max = getTotalVolume();
-        float adjustedMax = max + amount;
+        if (max <= 0.0f) {
+            return;
+        }
+        // At least 1 g: from 0 there is no way back, and the shot would stop by time instead.
+        float adjustedMax = std::max(1.0f, max + amount);
         float adjustment = adjustedMax / max;
         if (dose > 0.0f && hasRatio()) {
             dose = dose * adjustment;
