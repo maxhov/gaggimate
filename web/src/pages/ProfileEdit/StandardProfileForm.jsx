@@ -66,6 +66,7 @@ export function StandardProfileForm(props) {
           onChangeLabel={e => onFieldChange('label', e.target.value)}
           onChangeDescription={e => onFieldChange('description', e.target.value)}
           onChangeTemperature={e => onFieldChange('temperature', e.target.value)}
+          onChangeDose={e => onFieldChange('dose', e.target.value)}
           onChangeUtility={e => onFieldChange('utility', !!e.target.checked)}
         />
 
@@ -374,7 +375,10 @@ function Phase({ phase, index, onChange, onRemove, pressureAvailable }) {
                 min={0}
                 max={100}
                 value={pumpPower}
-                onChange={e => onFieldChange('pump', parseFloat(e.target.value))}
+                required
+                onChange={e =>
+                  e.target.value !== '' && onFieldChange('pump', parseFloat(e.target.value))
+                }
                 aria-label={t`Pump power as percentage`}
               />
               <span aria-label={t`percent`}>%</span>

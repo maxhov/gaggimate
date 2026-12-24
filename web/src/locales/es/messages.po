@@ -1128,6 +1128,10 @@ msgstr "No se pudo importar {importName}: {importMessage}"
 msgid "Could not load release notes"
 msgstr "No se pudieron cargar las notas de la versión"
 
+#: src/pages/ShotHistory/ShotNotesCard.jsx
+msgid "Could not load the notes."
+msgstr "No se pudieron cargar las notas."
+
 #: src/pages/ProfileEdit/ProfileImageUpload.jsx
 msgid "Could not load the saved profile."
 msgstr "No se pudo cargar el perfil guardado."
@@ -1489,6 +1493,10 @@ msgstr "Ajustes del dispositivo"
 #: src/pages/ShotAnalyzer/components/shotChart/tooltip/tooltipModel.js
 msgid "Difference"
 msgstr "Diferencia"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Dims the screen when nobody has used it for a while, to prevent burn-in"
+msgstr ""
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Disable compare mode"
@@ -2432,6 +2440,14 @@ msgstr "Lo he leído y la máquina está lista"
 msgid "ID: {shotId}"
 msgstr "ID: {shotId}"
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Idle Brightness (1-16)"
+msgstr ""
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Idle Brightness Timeout"
+msgstr ""
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Idle Color"
 msgstr "Color en reposo"
@@ -2514,6 +2530,10 @@ msgstr "INCOMPLETA"
 #: src/pages/Home/utils.js
 msgid "Infusion"
 msgstr "Infusión"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Installing an official version removes the changes from your fork, including this choice. Going back to your fork then needs a USB cable."
+msgstr ""
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgctxt "ramp style"
@@ -3332,6 +3352,10 @@ msgstr "Extrayendo ahora"
 msgctxt "pump mode"
 msgid "Off"
 msgstr "Apagada"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Official"
+msgstr ""
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
 #: src/utils/metricDefinitions.js
@@ -4385,6 +4409,7 @@ msgstr "Reanudar reproducción"
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 #: src/pages/SetupWizard/PluginsStep.jsx
+#: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Retry"
 msgstr "Reintentar"
 
@@ -4464,6 +4489,10 @@ msgctxt "import mode badge"
 msgid "SAVE"
 msgstr "GUARDAR"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Save & Refresh"
+msgstr ""
+
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "Save & Restart"
 msgstr "Guardar y reiniciar"
@@ -4477,8 +4506,8 @@ msgid "Save as Standard"
 msgstr "Guardar como Estándar"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
-msgid "Save Channel & Refresh"
-msgstr "Guardar canal y actualizar"
+#~ msgid "Save Channel & Refresh"
+#~ msgstr "Guardar canal y actualizar"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Save current selection as your new 'Standard'?"
@@ -4758,6 +4787,10 @@ msgstr "Define las distancias del depósito en Ajustes → Máquina para ver el 
 msgid "Set to 0 to disable feedforward control."
 msgstr "Pon 0 para desactivar el control feedforward."
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Set to 0 to never dim"
+msgstr ""
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Set to current measurement: {distance}mm"
 msgstr "Usar la medición actual: {distance}mm"
@@ -5009,6 +5042,7 @@ msgstr "Muestra los paneles de la columna de control como tarjetas separadas o a
 #: src/pages/Settings/PatchNotes.jsx
 msgid "showing the newest {0}"
 msgstr "se muestran los {0} más recientes"
+
 #: src/pages/Statistics/components/StatisticsShotCompareSection.jsx
 msgid "Showing up to 100 latest shots. Refine with filters."
 msgstr "Se muestran hasta las 100 extracciones más recientes. Afina con los filtros."
@@ -5762,6 +5796,7 @@ msgstr "La máquina lleva 5 minutos en modo vapor."
 msgid "The machine is busy, try again in a moment."
 msgstr "La máquina está ocupada, inténtalo de nuevo en un momento."
 
+#: src/pages/Settings/tabs/SystemTab.jsx
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The machine is busy. Stop the running process and try again."
 msgstr "La máquina está ocupada. Detén el proceso en curso e inténtalo de nuevo."
@@ -5777,6 +5812,10 @@ msgstr "El sensor físico del depósito tiene prioridad."
 #: src/pages/SetupWizard/index.jsx
 msgid "The plugins you enabled start the next time the machine is switched on."
 msgstr "Los plugins que hayas activado se inician la próxima vez que se encienda la máquina."
+
+#: src/pages/ProfileEdit/index.jsx
+msgid "The profile was not saved. Your changes are still here, please try again."
+msgstr "El perfil no se guardó. Tus cambios siguen aquí, inténtalo de nuevo."
 
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "The profile was probably updated since this shot was recorded. You can select the matching profile manually in the profile picker. Tip: For larger profile changes, duplicate the profile and add a version number to its name."
@@ -6135,6 +6174,10 @@ msgstr "Error en la actualización"
 msgid "Update Headless"
 msgstr "Actualizar Headless"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Update Source"
+msgstr ""
+
 #: src/app/AppSettings.jsx
 msgid "Updates"
 msgstr "Actualizaciones"
@@ -6285,6 +6328,11 @@ msgstr "Válvula abierta, liberando presión…"
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "Valve state selection"
 msgstr "Selección del estado de la válvula"
+
+#. placeholder {0}: formData.latestVersion
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Version {0} can't be installed: it may not work with the firmware on your controller. Update the controller over USB first."
+msgstr ""
 
 #: src/app/AppSettings.jsx
 msgid "Version {bundleVersion}"
@@ -6611,6 +6659,10 @@ msgstr "Tu placa {currentBoard} no es compatible con la máquina de caldera úni
 #: src/components/VisualizerUploadModal.jsx
 msgid "Your credentials are only used for this upload and will be stored locally only if you choose to remember your username."
 msgstr "Tus credenciales solo se usan para esta subida y se guardarán localmente solo si eliges recordar tu usuario."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Your fork"
+msgstr ""
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Your grinder last ground recipe {lastRecipe}."

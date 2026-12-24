@@ -54,7 +54,7 @@ export function ShotHistory() {
   const [sortBy, setSortBy] = useState('date'); // date, rating, profile, duration, volume
   const [sortOrder, setSortOrder] = useState('desc'); // asc, desc
   const [filterBy, setFilterBy] = useState('all'); // all, rated, unrated
-  const [currentPage, setCurrentPage] = useState(1);
+  const [requestedPage, setCurrentPage] = useState(1);
   const [deletingAll, setDeletingAll] = useState(false);
   const [showDeleteAllModal, setShowDeleteAllModal] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -131,76 +131,79 @@ export function ShotHistory() {
   }, [connected.value]);
 
   // Filtered and sorted history with pagination; filteredHistory is the full match list the bulk actions use
-  const { paginatedHistory, filteredHistory, totalPages, totalFilteredItems } = useMemo(() => {
-    let filtered = history;
+  const { paginatedHistory, filteredHistory, currentPage, totalPages, totalFilteredItems } =
+    useMemo(() => {
+      let filtered = history;
 
-    // Apply search filter
-    if (searchTerm.trim()) {
-      const search = searchTerm.toLowerCase().trim();
-      filtered = filtered.filter(
-        shot => shot.profile?.toLowerCase().includes(search) || shot.id.toString().includes(search),
-      );
-    }
-
-    // Apply status filter
-    switch (filterBy) {
-      case 'rated':
-        filtered = filtered.filter(shot => shot.rating && shot.rating > 0);
-        break;
-      case 'unrated':
-        filtered = filtered.filter(shot => !shot.rating || shot.rating === 0);
-        break;
-      default: // 'all'
-        break;
-    }
-
-    // Apply sorting
-    filtered.sort((a, b) => {
-      let comparison = 0;
-
-      switch (sortBy) {
-        case 'rating':
-          comparison = (a.rating || 0) - (b.rating || 0);
-          break;
-        case 'profile':
-          comparison = (a.profile || '').localeCompare(b.profile || '');
-          break;
-        case 'duration':
-          comparison = a.duration - b.duration;
-          break;
-        case 'volume':
-          comparison = (a.volume || 0) - (b.volume || 0);
-          break;
-        case 'id':
-          comparison = parseInt(a.id, 10) - parseInt(b.id, 10);
-          break;
-        case 'date':
-        default:
-          if (a.timestamp >= 10000 && b.timestamp >= 10000) {
-            comparison = a.timestamp - b.timestamp;
-          } else if (a.timestamp >= 10000) {
-            comparison = 1;
-          } else if (b.timestamp >= 10000) {
-            comparison = -1;
-          } else {
-            comparison = parseInt(a.id, 10) - parseInt(b.id, 10);
-          }
+      // Apply search filter
+      if (searchTerm.trim()) {
+        const search = searchTerm.toLowerCase().trim();
+        filtered = filtered.filter(
+          shot =>
+            shot.profile?.toLowerCase().includes(search) || shot.id.toString().includes(search),
+        );
       }
 
-      return sortOrder === 'desc' ? -comparison : comparison;
-    });
+      // Apply status filter
+      switch (filterBy) {
+        case 'rated':
+          filtered = filtered.filter(shot => shot.rating && shot.rating > 0);
+          break;
+        case 'unrated':
+          filtered = filtered.filter(shot => !shot.rating || shot.rating === 0);
+          break;
+        default: // 'all'
+          break;
+      }
 
-    const filteredHistory = filtered;
-    const totalFilteredItems = filtered.length;
-    const totalPages = Math.ceil(totalFilteredItems / itemsPerPage);
+      // Apply sorting
+      filtered.sort((a, b) => {
+        let comparison = 0;
 
-    // Apply pagination
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    const paginatedHistory = filtered.slice(startIndex, endIndex);
+        switch (sortBy) {
+          case 'rating':
+            comparison = (a.rating || 0) - (b.rating || 0);
+            break;
+          case 'profile':
+            comparison = (a.profile || '').localeCompare(b.profile || '');
+            break;
+          case 'duration':
+            comparison = a.duration - b.duration;
+            break;
+          case 'volume':
+            comparison = (a.volume || 0) - (b.volume || 0);
+            break;
+          case 'id':
+            comparison = parseInt(a.id, 10) - parseInt(b.id, 10);
+            break;
+          case 'date':
+          default:
+            if (a.timestamp >= 10000 && b.timestamp >= 10000) {
+              comparison = a.timestamp - b.timestamp;
+            } else if (a.timestamp >= 10000) {
+              comparison = 1;
+            } else if (b.timestamp >= 10000) {
+              comparison = -1;
+            } else {
+              comparison = parseInt(a.id, 10) - parseInt(b.id, 10);
+            }
+        }
 
-    return { paginatedHistory, filteredHistory, totalPages, totalFilteredItems };
-  }, [history, searchTerm, filterBy, sortBy, sortOrder, currentPage]);
+        return sortOrder === 'desc' ? -comparison : comparison;
+      });
+
+      const filteredHistory = filtered;
+      const totalFilteredItems = filtered.length;
+      const totalPages = Math.ceil(totalFilteredItems / itemsPerPage);
+
+      // Apply pagination; the last page disappears when its only shot is deleted
+      const currentPage = Math.min(requestedPage, Math.max(1, totalPages));
+      const startIndex = (currentPage - 1) * itemsPerPage;
+      const endIndex = startIndex + itemsPerPage;
+      const paginatedHistory = filtered.slice(startIndex, endIndex);
+
+      return { paginatedHistory, filteredHistory, currentPage, totalPages, totalFilteredItems };
+    }, [history, searchTerm, filterBy, sortBy, sortOrder, requestedPage]);
 
   const historyCount = history.length;
 

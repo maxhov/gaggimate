@@ -1128,6 +1128,10 @@ msgstr "Impossible d'importer {importName} : {importMessage}"
 msgid "Could not load release notes"
 msgstr "Impossible de charger les notes de version"
 
+#: src/pages/ShotHistory/ShotNotesCard.jsx
+msgid "Could not load the notes."
+msgstr "Impossible de charger les notes."
+
 #: src/pages/ProfileEdit/ProfileImageUpload.jsx
 msgid "Could not load the saved profile."
 msgstr "Impossible de charger le profil enregistré."
@@ -1489,6 +1493,10 @@ msgstr "Réglages de l'appareil"
 #: src/pages/ShotAnalyzer/components/shotChart/tooltip/tooltipModel.js
 msgid "Difference"
 msgstr "Différence"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Dims the screen when nobody has used it for a while, to prevent burn-in"
+msgstr ""
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Disable compare mode"
@@ -2432,6 +2440,14 @@ msgstr "J'ai lu ces consignes et la machine est prête"
 msgid "ID: {shotId}"
 msgstr "ID : {shotId}"
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Idle Brightness (1-16)"
+msgstr ""
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Idle Brightness Timeout"
+msgstr ""
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Idle Color"
 msgstr "Couleur au repos"
@@ -2514,6 +2530,10 @@ msgstr "INCOMPLET"
 #: src/pages/Home/utils.js
 msgid "Infusion"
 msgstr "Infusion"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Installing an official version removes the changes from your fork, including this choice. Going back to your fork then needs a USB cable."
+msgstr ""
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgctxt "ramp style"
@@ -3332,6 +3352,10 @@ msgstr "Extraction en cours"
 msgctxt "pump mode"
 msgid "Off"
 msgstr "Arrêt"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Official"
+msgstr ""
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
 #: src/utils/metricDefinitions.js
@@ -4385,6 +4409,7 @@ msgstr "Reprendre la relecture"
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 #: src/pages/SetupWizard/PluginsStep.jsx
+#: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Retry"
 msgstr "Réessayer"
 
@@ -4464,6 +4489,10 @@ msgctxt "import mode badge"
 msgid "SAVE"
 msgstr "ENREG."
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Save & Refresh"
+msgstr ""
+
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "Save & Restart"
 msgstr "Enregistrer et redémarrer"
@@ -4477,8 +4506,8 @@ msgid "Save as Standard"
 msgstr "Enregistrer comme Standard"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
-msgid "Save Channel & Refresh"
-msgstr "Enregistrer le canal et actualiser"
+#~ msgid "Save Channel & Refresh"
+#~ msgstr "Enregistrer le canal et actualiser"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Save current selection as your new 'Standard'?"
@@ -4758,6 +4787,10 @@ msgstr "Définissez les distances du réservoir dans Réglages → Machine pour 
 msgid "Set to 0 to disable feedforward control."
 msgstr "Mettez 0 pour désactiver la commande anticipative (feedforward)."
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Set to 0 to never dim"
+msgstr ""
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Set to current measurement: {distance}mm"
 msgstr "Régler sur la mesure actuelle : {distance} mm"
@@ -5009,6 +5042,7 @@ msgstr "Afficher les panneaux de la colonne de contrôle sous forme de cartes s�
 #: src/pages/Settings/PatchNotes.jsx
 msgid "showing the newest {0}"
 msgstr "affichage des {0} plus récents"
+
 #: src/pages/Statistics/components/StatisticsShotCompareSection.jsx
 msgid "Showing up to 100 latest shots. Refine with filters."
 msgstr "Affichage des 100 shots les plus récents au maximum. Affinez avec les filtres."
@@ -5762,6 +5796,7 @@ msgstr "La machine est en mode vapeur depuis 5 minutes."
 msgid "The machine is busy, try again in a moment."
 msgstr "La machine est occupée, réessayez dans un instant."
 
+#: src/pages/Settings/tabs/SystemTab.jsx
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The machine is busy. Stop the running process and try again."
 msgstr "La machine est occupée. Arrêtez le processus en cours et réessayez."
@@ -5777,6 +5812,10 @@ msgstr "Le capteur physique du réservoir est prioritaire."
 #: src/pages/SetupWizard/index.jsx
 msgid "The plugins you enabled start the next time the machine is switched on."
 msgstr "Les plugins que vous avez activés démarreront à la prochaine mise sous tension de la machine."
+
+#: src/pages/ProfileEdit/index.jsx
+msgid "The profile was not saved. Your changes are still here, please try again."
+msgstr "Le profil n'a pas été enregistré. Vos modifications sont toujours là, veuillez réessayer."
 
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "The profile was probably updated since this shot was recorded. You can select the matching profile manually in the profile picker. Tip: For larger profile changes, duplicate the profile and add a version number to its name."
@@ -6135,6 +6174,10 @@ msgstr "Échec de la mise à jour"
 msgid "Update Headless"
 msgstr "Mettre à jour Headless"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Update Source"
+msgstr ""
+
 #: src/app/AppSettings.jsx
 msgid "Updates"
 msgstr "Mises à jour"
@@ -6285,6 +6328,11 @@ msgstr "Vanne ouverte, décompression…"
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "Valve state selection"
 msgstr "Sélection de l'état de la vanne"
+
+#. placeholder {0}: formData.latestVersion
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Version {0} can't be installed: it may not work with the firmware on your controller. Update the controller over USB first."
+msgstr ""
 
 #: src/app/AppSettings.jsx
 msgid "Version {bundleVersion}"
@@ -6611,6 +6659,10 @@ msgstr "Votre carte {currentBoard} n'est pas compatible avec la machine à chaud
 #: src/components/VisualizerUploadModal.jsx
 msgid "Your credentials are only used for this upload and will be stored locally only if you choose to remember your username."
 msgstr "Vos identifiants ne servent qu'à cet envoi et ne sont stockés localement que si vous choisissez de mémoriser votre nom d'utilisateur."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Your fork"
+msgstr ""
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Your grinder last ground recipe {lastRecipe}."

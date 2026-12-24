@@ -1,10 +1,13 @@
 import { useState, useEffect, useContext, useCallback } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { ApiServiceContext } from '../../services/ApiService.js';
+import { computed } from '@preact/signals';
+import { ApiServiceContext, machine } from '../../services/ApiService.js';
 import { Spinner } from '../../components/Spinner.jsx';
 import { faEdit } from '@fortawesome/free-solid-svg-icons/faEdit';
 import { faSave } from '@fortawesome/free-solid-svg-icons/faSave';
 import { Trans, useLingui } from '@lingui/react/macro';
+
+const connected = computed(() => machine.value.connected);
 
 export default function ShotNotesCard({ shot, onNotesUpdate, onNotesLoaded }) {
   const { t } = useLingui();
@@ -25,6 +28,9 @@ export default function ShotNotesCard({ shot, onNotesUpdate, onNotesLoaded }) {
   const [loading, setLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [initialLoaded, setInitialLoaded] = useState(false);
+  const [savedNotes, setSavedNotes] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   // Calculate ratio function
   const calculateRatio = useCallback((doseIn, doseOut) => {
@@ -34,16 +40,21 @@ export default function ShotNotesCard({ shot, onNotesUpdate, onNotesLoaded }) {
     return '';
   }, []);
 
-  // Load notes ONLY on component mount
+  // Load notes once per shot; after a lost connection, as soon as it is back
+  const isConnected = connected.value;
   useEffect(() => {
-    if (initialLoaded) return; // Prevent reloading
+    if (initialLoaded || !isConnected) return;
+    let cancelled = false;
 
     const loadNotes = async () => {
+      setLoadFailed(false);
       try {
         const response = await apiService.request({
           tp: 'req:history:notes:get',
           id: shot.id,
         });
+        if (cancelled) return;
+        if (response.error) throw new Error(response.error);
 
         let loadedNotes = {
           id: shot.id,
@@ -70,7 +81,7 @@ export default function ShotNotesCard({ shot, onNotesUpdate, onNotesLoaded }) {
           }
 
           // Merge loaded notes with defaults
-          loadedNotes = { ...loadedNotes, ...parsedNotes };
+          loadedNotes = { ...loadedNotes, ...parsedNotes, id: shot.id };
         }
 
         // Pre-populate doseOut with shot.volume if it's empty and shot.volume exists
@@ -84,37 +95,25 @@ export default function ShotNotesCard({ shot, onNotesUpdate, onNotesLoaded }) {
         }
 
         setNotes(loadedNotes);
+        setSavedNotes(loadedNotes);
         setInitialLoaded(true);
         // Pass loaded notes to parent
         if (onNotesLoaded) {
           onNotesLoaded(loadedNotes);
         }
       } catch (error) {
+        if (cancelled) return;
+        // Never show empty notes here: saving those would erase the real ones
         console.error('Failed to load notes:', error);
-
-        // Even if loading fails, set up defaults
-        const defaultNotes = {
-          id: shot.id,
-          rating: 0,
-          beanType: '',
-          doseIn: '',
-          doseOut: shot.volume ? shot.volume.toFixed(1) : '',
-          ratio: '',
-          grindSetting: '',
-          balanceTaste: 'balanced',
-          notes: '',
-        };
-
-        setNotes(defaultNotes);
-        setInitialLoaded(true);
-        if (onNotesLoaded) {
-          onNotesLoaded(defaultNotes);
-        }
+        setLoadFailed(true);
       }
     };
 
     loadNotes();
-  }, []); // No dependencies - only run once
+    return () => {
+      cancelled = true;
+    };
+  }, [shot.id, initialLoaded, isConnected, loadAttempt]);
 
   // Reset if shot changes
   useEffect(() => {
@@ -127,11 +126,13 @@ export default function ShotNotesCard({ shot, onNotesUpdate, onNotesLoaded }) {
   const saveNotes = async () => {
     setLoading(true);
     try {
-      await apiService.request({
+      const response = await apiService.request({
         tp: 'req:history:notes:save',
         id: shot.id,
         notes,
       });
+      if (response?.error) throw new Error(response.error);
+      setSavedNotes(notes);
       setIsEditing(false);
       if (onNotesUpdate) {
         onNotesUpdate(notes);
@@ -198,8 +199,17 @@ export default function ShotNotesCard({ shot, onNotesUpdate, onNotesLoaded }) {
   if (!initialLoaded) {
     return (
       <div className='mt-6 border-t pt-6'>
-        <div className='flex items-center justify-center py-8'>
-          <span className='loading loading-spinner loading-md' />
+        <div className='flex items-center justify-center gap-2 py-8'>
+          {loadFailed ? (
+            <div role='alert' className='text-error flex items-center gap-2 text-sm'>
+              <Trans>Could not load the notes.</Trans>
+              <button className='btn btn-sm' onClick={() => setLoadAttempt(n => n + 1)}>
+                <Trans>Retry</Trans>
+              </button>
+            </div>
+          ) : (
+            <span className='loading loading-spinner loading-md' />
+          )}
         </div>
       </div>
     );
@@ -219,7 +229,10 @@ export default function ShotNotesCard({ shot, onNotesUpdate, onNotesLoaded }) {
         ) : (
           <div className='flex gap-2'>
             <button
-              onClick={() => setIsEditing(false)}
+              onClick={() => {
+                setNotes(savedNotes);
+                setIsEditing(false);
+              }}
               className='btn btn-sm btn-ghost'
               disabled={loading}
             >

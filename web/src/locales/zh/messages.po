@@ -1128,6 +1128,10 @@ msgstr "无法导入 {importName}：{importMessage}"
 msgid "Could not load release notes"
 msgstr "无法加载发行说明"
 
+#: src/pages/ShotHistory/ShotNotesCard.jsx
+msgid "Could not load the notes."
+msgstr "无法加载备注。"
+
 #: src/pages/ProfileEdit/ProfileImageUpload.jsx
 msgid "Could not load the saved profile."
 msgstr "无法加载已保存的曲线。"
@@ -1489,6 +1493,10 @@ msgstr "设备设置"
 #: src/pages/ShotAnalyzer/components/shotChart/tooltip/tooltipModel.js
 msgid "Difference"
 msgstr "差值"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Dims the screen when nobody has used it for a while, to prevent burn-in"
+msgstr ""
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Disable compare mode"
@@ -2432,6 +2440,14 @@ msgstr "我已阅读以上内容，咖啡机已准备就绪"
 msgid "ID: {shotId}"
 msgstr "ID：{shotId}"
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Idle Brightness (1-16)"
+msgstr ""
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Idle Brightness Timeout"
+msgstr ""
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Idle Color"
 msgstr "空闲颜色"
@@ -2514,6 +2530,10 @@ msgstr "未完成"
 #: src/pages/Home/utils.js
 msgid "Infusion"
 msgstr "浸润"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Installing an official version removes the changes from your fork, including this choice. Going back to your fork then needs a USB cable."
+msgstr ""
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgctxt "ramp style"
@@ -3332,6 +3352,10 @@ msgstr "正在冲煮"
 msgctxt "pump mode"
 msgid "Off"
 msgstr "关闭"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Official"
+msgstr ""
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
 #: src/utils/metricDefinitions.js
@@ -4385,6 +4409,7 @@ msgstr "继续回放"
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 #: src/pages/SetupWizard/PluginsStep.jsx
+#: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Retry"
 msgstr "重试"
 
@@ -4464,6 +4489,10 @@ msgctxt "import mode badge"
 msgid "SAVE"
 msgstr "保存"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Save & Refresh"
+msgstr ""
+
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "Save & Restart"
 msgstr "保存并重启"
@@ -4477,8 +4506,8 @@ msgid "Save as Standard"
 msgstr "保存为标准"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
-msgid "Save Channel & Refresh"
-msgstr "保存渠道并刷新"
+#~ msgid "Save Channel & Refresh"
+#~ msgstr "保存渠道并刷新"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Save current selection as your new 'Standard'?"
@@ -4758,6 +4787,10 @@ msgstr "请在 设置 → 咖啡机 中设置水箱距离，以显示水位。"
 msgid "Set to 0 to disable feedforward control."
 msgstr "设为 0 以禁用前馈控制。"
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Set to 0 to never dim"
+msgstr ""
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Set to current measurement: {distance}mm"
 msgstr "设为当前测量值：{distance}mm"
@@ -5009,6 +5042,7 @@ msgstr "将控制列面板显示为独立卡片，或合并为一张统一卡片
 #: src/pages/Settings/PatchNotes.jsx
 msgid "showing the newest {0}"
 msgstr "显示最新的 {0} 个"
+
 #: src/pages/Statistics/components/StatisticsShotCompareSection.jsx
 msgid "Showing up to 100 latest shots. Refine with filters."
 msgstr "最多显示最近 100 条萃取记录。可使用筛选条件缩小范围。"
@@ -5762,6 +5796,7 @@ msgstr "咖啡机已处于蒸汽模式 5 分钟。"
 msgid "The machine is busy, try again in a moment."
 msgstr "咖啡机正忙，请稍后重试。"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The machine is busy. Stop the running process and try again."
 msgstr "咖啡机正忙。请停止正在运行的过程后重试。"
@@ -5777,6 +5812,10 @@ msgstr "实体储水箱传感器优先。"
 #: src/pages/SetupWizard/index.jsx
 msgid "The plugins you enabled start the next time the machine is switched on."
 msgstr "你启用的插件将在下次开启咖啡机时启动。"
+
+#: src/pages/ProfileEdit/index.jsx
+msgid "The profile was not saved. Your changes are still here, please try again."
+msgstr "配置文件未保存。您的更改仍然保留，请重试。"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "The profile was probably updated since this shot was recorded. You can select the matching profile manually in the profile picker. Tip: For larger profile changes, duplicate the profile and add a version number to its name."
@@ -6135,6 +6174,10 @@ msgstr "更新失败"
 msgid "Update Headless"
 msgstr "更新 Headless"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Update Source"
+msgstr ""
+
 #: src/app/AppSettings.jsx
 msgid "Updates"
 msgstr "更新"
@@ -6285,6 +6328,11 @@ msgstr "阀门打开，正在泄压…"
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "Valve state selection"
 msgstr "阀门状态选择"
+
+#. placeholder {0}: formData.latestVersion
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Version {0} can't be installed: it may not work with the firmware on your controller. Update the controller over USB first."
+msgstr ""
 
 #: src/app/AppSettings.jsx
 msgid "Version {bundleVersion}"
@@ -6611,6 +6659,10 @@ msgstr "你的 {currentBoard} 主板与 {profileName} 单锅炉咖啡机不兼�
 #: src/components/VisualizerUploadModal.jsx
 msgid "Your credentials are only used for this upload and will be stored locally only if you choose to remember your username."
 msgstr "你的凭据仅用于本次上传；只有在你选择记住用户名时才会保存在本地。"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Your fork"
+msgstr ""
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Your grinder last ground recipe {lastRecipe}."

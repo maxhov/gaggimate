@@ -288,7 +288,10 @@ export function ExtendedPhase({ phase, index, onChange, pressureAvailable }) {
                 min={0}
                 max={100}
                 value={pumpPower.toString()}
-                onChange={e => onFieldChange('pump', parseFloat(e.target.value))}
+                required
+                onChange={e =>
+                  e.target.value !== '' && onFieldChange('pump', parseFloat(e.target.value))
+                }
                 aria-label={t`Pump power as percentage`}
               />
               <span aria-label={t`percent`}>%</span>

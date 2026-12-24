@@ -1128,6 +1128,10 @@ msgstr "{importName} をインポートできませんでした: {importMessage}
 msgid "Could not load release notes"
 msgstr "リリースノートを読み込めませんでした"
 
+#: src/pages/ShotHistory/ShotNotesCard.jsx
+msgid "Could not load the notes."
+msgstr "メモを読み込めませんでした。"
+
 #: src/pages/ProfileEdit/ProfileImageUpload.jsx
 msgid "Could not load the saved profile."
 msgstr "保存済みのプロファイルを読み込めませんでした。"
@@ -1489,6 +1493,10 @@ msgstr "デバイス設定"
 #: src/pages/ShotAnalyzer/components/shotChart/tooltip/tooltipModel.js
 msgid "Difference"
 msgstr "差分"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Dims the screen when nobody has used it for a while, to prevent burn-in"
+msgstr ""
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Disable compare mode"
@@ -2432,6 +2440,14 @@ msgstr "内容を確認し、マシンの準備ができました"
 msgid "ID: {shotId}"
 msgstr "ID: {shotId}"
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Idle Brightness (1-16)"
+msgstr ""
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Idle Brightness Timeout"
+msgstr ""
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Idle Color"
 msgstr "待機時の色"
@@ -2514,6 +2530,10 @@ msgstr "未完了"
 #: src/pages/Home/utils.js
 msgid "Infusion"
 msgstr "インフュージョン"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Installing an official version removes the changes from your fork, including this choice. Going back to your fork then needs a USB cable."
+msgstr ""
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgctxt "ramp style"
@@ -3332,6 +3352,10 @@ msgstr "抽出中"
 msgctxt "pump mode"
 msgid "Off"
 msgstr "オフ"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Official"
+msgstr ""
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
 #: src/utils/metricDefinitions.js
@@ -4385,6 +4409,7 @@ msgstr "リプレイを再開"
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 #: src/pages/SetupWizard/PluginsStep.jsx
+#: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Retry"
 msgstr "再試行"
 
@@ -4464,6 +4489,10 @@ msgctxt "import mode badge"
 msgid "SAVE"
 msgstr "保存"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Save & Refresh"
+msgstr ""
+
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "Save & Restart"
 msgstr "保存して再起動"
@@ -4477,8 +4506,8 @@ msgid "Save as Standard"
 msgstr "標準として保存"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
-msgid "Save Channel & Refresh"
-msgstr "チャンネルを保存して更新"
+#~ msgid "Save Channel & Refresh"
+#~ msgstr "チャンネルを保存して更新"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Save current selection as your new 'Standard'?"
@@ -4757,6 +4786,10 @@ msgstr "水位を表示するには、設定 → マシン でタンクの距離
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Set to 0 to disable feedforward control."
 msgstr "0 に設定するとフィードフォワード制御が無効になります。"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Set to 0 to never dim"
+msgstr ""
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Set to current measurement: {distance}mm"
@@ -5763,6 +5796,7 @@ msgstr "マシンが 5 分間スチームモードのままです。"
 msgid "The machine is busy, try again in a moment."
 msgstr "マシンがビジー状態です。しばらくしてからもう一度お試しください。"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The machine is busy. Stop the running process and try again."
 msgstr "マシンがビジー状態です。実行中のプロセスを停止して、もう一度お試しください。"
@@ -5778,6 +5812,10 @@ msgstr "物理的な水タンクセンサーが優先されます。"
 #: src/pages/SetupWizard/index.jsx
 msgid "The plugins you enabled start the next time the machine is switched on."
 msgstr "有効にしたプラグインは、次回マシンの電源を入れたときに起動します。"
+
+#: src/pages/ProfileEdit/index.jsx
+msgid "The profile was not saved. Your changes are still here, please try again."
+msgstr "プロファイルは保存されませんでした。変更内容は残っています。もう一度お試しください。"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "The profile was probably updated since this shot was recorded. You can select the matching profile manually in the profile picker. Tip: For larger profile changes, duplicate the profile and add a version number to its name."
@@ -6136,6 +6174,10 @@ msgstr "アップデートに失敗しました"
 msgid "Update Headless"
 msgstr "Headless を更新"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Update Source"
+msgstr ""
+
 #: src/app/AppSettings.jsx
 msgid "Updates"
 msgstr "アップデート"
@@ -6286,6 +6328,11 @@ msgstr "バルブ開放、圧力を解放中…"
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "Valve state selection"
 msgstr "バルブ状態の選択"
+
+#. placeholder {0}: formData.latestVersion
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Version {0} can't be installed: it may not work with the firmware on your controller. Update the controller over USB first."
+msgstr ""
 
 #: src/app/AppSettings.jsx
 msgid "Version {bundleVersion}"
@@ -6612,6 +6659,10 @@ msgstr "お使いの {currentBoard} ボードは {profileName} シングルボ�
 #: src/components/VisualizerUploadModal.jsx
 msgid "Your credentials are only used for this upload and will be stored locally only if you choose to remember your username."
 msgstr "認証情報はこのアップロードにのみ使用され、ユーザー名を保存する場合のみローカルに保存されます。"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Your fork"
+msgstr ""
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Your grinder last ground recipe {lastRecipe}."

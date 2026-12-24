@@ -1128,6 +1128,10 @@ msgstr "Could not import {importName}: {importMessage}"
 msgid "Could not load release notes"
 msgstr "Could not load release notes"
 
+#: src/pages/ShotHistory/ShotNotesCard.jsx
+msgid "Could not load the notes."
+msgstr "Could not load the notes."
+
 #: src/pages/ProfileEdit/ProfileImageUpload.jsx
 msgid "Could not load the saved profile."
 msgstr "Could not load the saved profile."
@@ -4405,6 +4409,7 @@ msgstr "Resume replay"
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 #: src/pages/SetupWizard/PluginsStep.jsx
+#: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Retry"
 msgstr "Retry"
 
@@ -5803,6 +5808,10 @@ msgstr "The physical reservoir sensor takes priority."
 #: src/pages/SetupWizard/index.jsx
 msgid "The plugins you enabled start the next time the machine is switched on."
 msgstr "The plugins you enabled start the next time the machine is switched on."
+
+#: src/pages/ProfileEdit/index.jsx
+msgid "The profile was not saved. Your changes are still here, please try again."
+msgstr "The profile was not saved. Your changes are still here, please try again."
 
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "The profile was probably updated since this shot was recorded. You can select the matching profile manually in the profile picker. Tip: For larger profile changes, duplicate the profile and add a version number to its name."

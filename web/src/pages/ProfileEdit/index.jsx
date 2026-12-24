@@ -1,5 +1,5 @@
 import { useLocation, useRoute } from 'preact-iso';
-import { useCallback, useEffect, useState, useContext } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState, useContext } from 'preact/hooks';
 import {
   CategoryScale,
   Chart,
@@ -43,9 +43,14 @@ export function ProfileEdit() {
   const [saving, setSaving] = useState(false);
   const { params } = useRoute();
   const [data, setData] = useState(null);
+  const [saveError, setSaveError] = useState(null);
+  const loadedId = useRef(null);
   useEffect(() => {
+    // A reconnect must not replace what the user is editing
+    if (loadedId.current === params.id) return;
     async function fetchData() {
       if (params.id === 'new') {
+        loadedId.current = params.id;
         setData({
           label: 'New Profile',
           description: '',
@@ -100,6 +105,8 @@ export function ProfileEdit() {
         setLoading(false);
       } else if (connected.value) {
         const response = await apiService.request({ tp: 'req:profiles:load', id: params.id });
+        if (loadedId.current === params.id) return;
+        loadedId.current = params.id;
         setData({
           ...response.profile,
           phases: Array.isArray(response.profile?.phases) ? response.profile.phases : [],
@@ -107,24 +114,28 @@ export function ProfileEdit() {
         setLoading(false);
       }
     }
-    fetchData();
+    fetchData().catch(error => console.error('Failed to load profile:', error));
   }, [params.id, setData, connected.value, apiService]);
   const onSave = useCallback(
     async data => {
       setSaving(true);
-      console.log(data);
-      const response = await apiService.request({ tp: 'req:profiles:save', profile: data });
-      if (response?.error) {
-        // Rejected by the machine: keep the form as the user left it and stay on the page
-        setSaving(false);
+      setSaveError(null);
+      try {
+        const response = await apiService.request({ tp: 'req:profiles:save', profile: data });
+        if (response?.error) throw new Error(response.error);
+        setData(response.profile);
+      } catch (error) {
+        // Keep the form as the user left it and stay on the page
+        console.error('Failed to save profile:', error);
+        setSaveError(t`The profile was not saved. Your changes are still here, please try again.`);
         return;
+      } finally {
+        setSaving(false);
       }
-      setData(response.profile);
       await invalidateProfiles();
-      setSaving(false);
       location.route('/profiles');
     },
-    [apiService, params.id, location, invalidateProfiles],
+    [apiService, location, invalidateProfiles, t],
   );
   const onConvert = useCallback(() => {
     setData({
@@ -179,6 +190,11 @@ export function ProfileEdit() {
           saving={saving}
           pressureAvailable={pressureAvailable.value}
         />
+      )}
+      {saveError && (
+        <div role='alert' className='alert alert-error mt-4'>
+          {saveError}
+        </div>
       )}
     </>
   );

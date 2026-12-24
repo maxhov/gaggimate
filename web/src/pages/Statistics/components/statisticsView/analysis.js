@@ -125,6 +125,7 @@ export async function analyzeStatisticsShot({
         timestamp: shot.timestamp || shot.shotDate || shot.uploadedAt || 0,
         profileName: cleanName(profileField) || '(Unknown)',
         source: shot.source,
+        weight: shot.volume ?? fullShot.volume,
       },
     };
   } catch {

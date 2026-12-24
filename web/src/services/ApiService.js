@@ -19,6 +19,10 @@ export default class ApiService {
   maxReconnectDelay = 30000; // Maximum delay of 30 seconds
   baseReconnectDelay = 1000; // Start with 1 second delay
   reconnectTimeout = null;
+  // The machine reports twice a second; silence means it lost power or Wi-Fi without closing the socket.
+  maxSilence = 20000;
+  maxSilenceInUpdate = 60000; // while it updates it only reports progress, and that can stall
+  silenceTimeout = null;
 
   // socketUrl/state let extra instances watch other machines without touching the dashboard's state.
   constructor({ socketUrl = null, state = machine } = {}) {
@@ -69,6 +73,7 @@ export default class ApiService {
 
   // Detaches before closing so the old socket's close event counts as stale.
   _dropSocket() {
+    clearTimeout(this.silenceTimeout);
     const socket = this.socket;
     this.socket = null;
     socket?.close();
@@ -83,8 +88,16 @@ export default class ApiService {
     };
   }
 
+  _onSilence() {
+    console.log('No messages from the machine, reconnecting');
+    this._dropSocket();
+    this._markDisconnected();
+    this._scheduleReconnect();
+  }
+
   _onClose() {
     console.log('WebSocket connection closed');
+    clearTimeout(this.silenceTimeout);
     this._markDisconnected();
     this._scheduleReconnect();
   }
@@ -132,6 +145,11 @@ export default class ApiService {
     } catch {
       return; // Discard malformed messages to avoid crashing the WS handler.
     }
+    clearTimeout(this.silenceTimeout);
+    this.silenceTimeout = setTimeout(
+      () => this._onSilence(),
+      message.tp === 'evt:ota-progress' ? this.maxSilenceInUpdate : this.maxSilence,
+    );
     const listeners = Object.values(this.listeners[message.tp] || {});
     if (message.tp === 'evt:status') {
       this._onStatus(message);

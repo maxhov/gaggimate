@@ -8,6 +8,24 @@
  */
 import { t } from '@lingui/core/macro';
 
+// Without a scale every sample weighs 0: use the weight from the shot's notes, or leave it out of the weight figures.
+function withKnownWeight(entry) {
+  const { total, phases } = entry.analysis;
+  if (!total || total.w?.max > 0) return entry;
+  const { w: _, ...rest } = total;
+  return {
+    ...entry,
+    analysis: {
+      ...entry.analysis,
+      total: { ...rest, weight: entry.meta.weight > 0 ? entry.meta.weight : undefined },
+      phases: phases?.map(({ weight: _, prediction: __, ...phase }) => ({
+        ...phase,
+        stats: phase.stats && { ...phase.stats, w: undefined },
+      })),
+    },
+  };
+}
+
 function averageOf(values) {
   if (!values.length) return 0;
   let sum = 0;
@@ -27,6 +45,8 @@ function stdDevOf(values, mean) {
   return Math.sqrt(sumSq / values.length);
 }
 
+const NO_VALUES = { count: 0, avg: null, min: null, max: null, stdDev: 0 }; // shown as "-"
+
 function aggregateMetricStats(totals, key) {
   const avgs = [];
   const mins = [];
@@ -40,6 +60,7 @@ function aggregateMetricStats(totals, key) {
     if (Number.isFinite(stat.max)) maxs.push(stat.max);
   }
 
+  if (!avgs.length) return NO_VALUES;
   const avg = averageOf(avgs);
   return {
     count: avgs.length,
@@ -52,12 +73,13 @@ function aggregateMetricStats(totals, key) {
 
 function aggregateValueStats(values) {
   const finiteValues = values.filter(Number.isFinite);
+  if (!finiteValues.length) return NO_VALUES;
   const avg = averageOf(finiteValues);
   return {
     count: finiteValues.length,
     avg,
-    min: finiteValues.length ? Math.min(...finiteValues) : 0,
-    max: finiteValues.length ? Math.max(...finiteValues) : 0,
+    min: Math.min(...finiteValues),
+    max: Math.max(...finiteValues),
     stdDev: stdDevOf(finiteValues, avg),
   };
 }
@@ -74,6 +96,7 @@ function createSummaryAccumulator() {
     totalDuration: 0,
     totalWater: 0,
     totalWeight: 0,
+    weightCount: 0,
     earliest: Infinity,
     latest: -Infinity,
     gmCount: 0,
@@ -87,7 +110,10 @@ function addTotalSummaryValues(acc, total) {
   if (!total) return;
   if (Number.isFinite(total.duration)) acc.totalDuration += total.duration;
   if (Number.isFinite(total.water)) acc.totalWater += total.water;
-  if (Number.isFinite(total.weight)) acc.totalWeight += total.weight;
+  if (Number.isFinite(total.weight)) {
+    acc.totalWeight += total.weight;
+    acc.weightCount += 1;
+  }
   if (Number.isFinite(total.t?.avg)) acc.tempAvgs.push(total.t.avg);
   const tempTargetDeviation = getTotalTempTargetDeviation(total);
   if (Number.isFinite(tempTargetDeviation)) acc.tempTargetDeviations.push(tempTargetDeviation);
@@ -121,7 +147,7 @@ function computeSummary(entries) {
     totalWeight: acc.totalWeight,
     avgDuration: totalShots ? acc.totalDuration / totalShots : 0,
     avgWater: totalShots ? acc.totalWater / totalShots : 0,
-    avgWeight: totalShots ? acc.totalWeight / totalShots : 0,
+    avgWeight: acc.weightCount ? acc.totalWeight / acc.weightCount : 0,
     avgTemp,
     avgTempTargetDeviation,
     dateRange: {
@@ -180,7 +206,7 @@ function computeProfileGroups(entries) {
       profileName,
       shotCount: groupEntries.length,
       avgDuration: averageOf(durations),
-      avgWeight: averageOf(weights),
+      avgWeight: weights.length ? averageOf(weights) : null,
       avgWater: averageOf(waters),
       metrics,
     });
@@ -422,7 +448,7 @@ function computeTrends(entries) {
       shotId: meta.id,
       profileName: meta.profileName || '(Unknown)',
       duration: total.duration || 0,
-      weight: total.weight || 0,
+      weight: total.weight,
       water: total.water || 0,
       avgPressure: total.p?.avg || 0,
       avgFlow: total.f?.avg || 0,
@@ -455,11 +481,12 @@ export function computeStatistics(entries) {
     };
   }
 
+  const known = entries.map(withKnownWeight);
   return {
-    summary: computeSummary(entries),
-    metrics: computeMetricAverages(entries),
-    profileGroups: computeProfileGroups(entries),
-    phaseStats: computePhaseStats(entries),
-    trends: computeTrends(entries),
+    summary: computeSummary(known),
+    metrics: computeMetricAverages(known),
+    profileGroups: computeProfileGroups(known),
+    phaseStats: computePhaseStats(known),
+    trends: computeTrends(known),
   };
 }

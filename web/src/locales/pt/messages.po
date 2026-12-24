@@ -124,6 +124,10 @@ msgstr "{recentShotCount, plural, one {# extração} other {# extrações}}"
 msgid "{scaleName} disconnected"
 msgstr "{scaleName} desconectada"
 
+#: src/pages/Settings/PatchNotes.jsx
+msgid "{total, plural, one {# commit} other {# commits}}"
+msgstr ""
+
 #: src/pages/ShotHistory/index.jsx
 msgid "{totalFilteredItems, plural, one {Delete # shot} other {Delete # shots}}"
 msgstr "{totalFilteredItems, plural, one {Excluir # extração} other {Excluir # extrações}}"
@@ -330,6 +334,10 @@ msgstr "Todos os painéis disponíveis estão visíveis."
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "All Metrics"
 msgstr "Todas as métricas"
+
+#: src/pages/Settings/PatchNotes.jsx
+msgid "All nightly changes"
+msgstr ""
 
 #: src/pages/ShotHistory/index.jsx
 msgid "All Shots"
@@ -869,6 +877,7 @@ msgstr "Clique para abrir a biblioteca. Use Importar abaixo ou solte arquivos aq
 #: src/app/MachineSetup.jsx
 #: src/components/VisualizerUploadModal.jsx
 #: src/pages/Home/BrewConfirmModal.jsx
+#: src/pages/Settings/PatchNotes.jsx
 #: src/pages/ShotHistory/ConfirmDeleteModal.jsx
 msgid "Close"
 msgstr "Fechar"
@@ -1122,6 +1131,14 @@ msgstr "Não foi possível gerar uma imagem."
 #: src/pages/Settings/index.jsx
 msgid "Could not import {importName}: {importMessage}"
 msgstr "Não foi possível importar {importName}: {importMessage}"
+
+#: src/pages/Settings/PatchNotes.jsx
+msgid "Could not load release notes"
+msgstr ""
+
+#: src/pages/ShotHistory/ShotNotesCard.jsx
+msgid "Could not load the notes."
+msgstr "Não foi possível carregar as notas."
 
 #: src/pages/ProfileEdit/ProfileImageUpload.jsx
 msgid "Could not load the saved profile."
@@ -1467,6 +1484,10 @@ msgstr "Descrição"
 msgid "Deselect {itemName}"
 msgstr "Desmarcar {itemName}"
 
+#: src/pages/Settings/PatchNotes.jsx
+msgid "Details"
+msgstr ""
+
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Detected board"
 msgstr "Placa detectada"
@@ -1480,6 +1501,10 @@ msgstr "Configurações do dispositivo"
 #: src/pages/ShotAnalyzer/components/shotChart/tooltip/tooltipModel.js
 msgid "Difference"
 msgstr "Diferença"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Dims the screen when nobody has used it for a while, to prevent burn-in"
+msgstr ""
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Disable compare mode"
@@ -2423,6 +2448,14 @@ msgstr "Li este aviso e a máquina está pronta"
 msgid "ID: {shotId}"
 msgstr "ID: {shotId}"
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Idle Brightness (1-16)"
+msgstr ""
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Idle Brightness Timeout"
+msgstr ""
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Idle Color"
 msgstr "Cor em repouso"
@@ -2505,6 +2538,10 @@ msgstr "INCOMPLETA"
 #: src/pages/Home/utils.js
 msgid "Infusion"
 msgstr "Infusão"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Installing an official version removes the changes from your fork, including this choice. Going back to your fork then needs a USB cable."
+msgstr ""
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgctxt "ramp style"
@@ -3155,6 +3192,10 @@ msgstr "Nenhum item encontrado."
 msgid "No more types available"
 msgstr "Não há mais tipos disponíveis"
 
+#: src/pages/Settings/PatchNotes.jsx
+msgid "No new commits since the installed version"
+msgstr ""
+
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "No notes added"
 msgstr "Nenhuma nota adicionada"
@@ -3319,6 +3360,10 @@ msgstr "Extraindo agora"
 msgctxt "pump mode"
 msgid "Off"
 msgstr "Desligada"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Official"
+msgstr ""
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
 #: src/utils/metricDefinitions.js
@@ -4216,6 +4261,10 @@ msgstr "Extração de referência"
 msgid "Relative time: <0>h</0> (now), <1>h-7d</1> (7 days ago)"
 msgstr "Tempo relativo: <0>h</0> (agora), <1>h-7d</1> (há 7 dias)"
 
+#: src/pages/Settings/PatchNotes.jsx
+msgid "Release notes"
+msgstr ""
+
 #: src/components/MachineProfileControl.jsx
 msgid "Reload updated profile"
 msgstr "Recarregar perfil atualizado"
@@ -4368,6 +4417,7 @@ msgstr "Retomar replay"
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 #: src/pages/SetupWizard/PluginsStep.jsx
+#: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Retry"
 msgstr "Tentar novamente"
 
@@ -4447,6 +4497,10 @@ msgctxt "import mode badge"
 msgid "SAVE"
 msgstr "SALVAR"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Save & Refresh"
+msgstr ""
+
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "Save & Restart"
 msgstr "Salvar e reiniciar"
@@ -4460,8 +4514,8 @@ msgid "Save as Standard"
 msgstr "Salvar como Padrão"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
-msgid "Save Channel & Refresh"
-msgstr "Salvar canal e atualizar"
+#~ msgid "Save Channel & Refresh"
+#~ msgstr "Salvar canal e atualizar"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Save current selection as your new 'Standard'?"
@@ -4741,6 +4795,10 @@ msgstr "Defina as distâncias do reservatório em Configurações → Máquina p
 msgid "Set to 0 to disable feedforward control."
 msgstr "Defina como 0 para desativar o controle feedforward."
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Set to 0 to never dim"
+msgstr ""
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Set to current measurement: {distance}mm"
 msgstr "Definir como a medição atual: {distance}mm"
@@ -4988,6 +5046,11 @@ msgstr "Mostrar extrações recentes"
 msgid "Show the control column panels as separate cards, or group them into a single unified card."
 msgstr "Mostra os painéis da coluna de controle como cartões separados ou os agrupa em um único cartão."
 
+#. placeholder {0}: commits.length
+#: src/pages/Settings/PatchNotes.jsx
+msgid "showing the newest {0}"
+msgstr ""
+
 #: src/pages/Statistics/components/StatisticsShotCompareSection.jsx
 msgid "Showing up to 100 latest shots. Refine with filters."
 msgstr "Até 100 extrações mais recentes. Refine com os filtros."
@@ -5017,6 +5080,10 @@ msgstr "Perfil simples"
 #: src/pages/ProfileEdit/ProfileTypeSelection.jsx
 msgid "Simple Profile"
 msgstr "Perfil simples"
+
+#: src/pages/Settings/PatchNotes.jsx
+msgid "Since the last update"
+msgstr ""
 
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Single boiler"
@@ -5096,6 +5163,7 @@ msgid "Space evenly"
 msgstr "Espaçar uniformemente"
 
 #: src/app/AppSettings.jsx
+#: src/pages/Settings/PatchNotes.jsx
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgctxt "update channel"
 msgid "Stable"
@@ -5712,6 +5780,10 @@ msgstr "O arquivo não contém nenhuma configuração conhecida."
 msgid "The file does not contain a settings object."
 msgstr "O arquivo não contém um objeto de configurações."
 
+#: src/pages/Settings/PatchNotes.jsx
+msgid "The firmware version is not known yet"
+msgstr ""
+
 #: src/pages/Home/BrewConfirmModal.jsx
 msgid "The following warnings are currently active:"
 msgstr "Os seguintes avisos estão ativos no momento:"
@@ -5732,6 +5804,7 @@ msgstr "A máquina está em modo vapor há 5 minutos."
 msgid "The machine is busy, try again in a moment."
 msgstr "A máquina está ocupada, tente novamente em instantes."
 
+#: src/pages/Settings/tabs/SystemTab.jsx
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The machine is busy. Stop the running process and try again."
 msgstr "A máquina está ocupada. Pare o processo em andamento e tente novamente."
@@ -5747,6 +5820,10 @@ msgstr "O sensor físico do reservatório tem prioridade."
 #: src/pages/SetupWizard/index.jsx
 msgid "The plugins you enabled start the next time the machine is switched on."
 msgstr "Os plugins que você ativou iniciam na próxima vez que a máquina for ligada."
+
+#: src/pages/ProfileEdit/index.jsx
+msgid "The profile was not saved. Your changes are still here, please try again."
+msgstr "O perfil não foi salvo. Suas alterações ainda estão aqui, tente novamente."
 
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "The profile was probably updated since this shot was recorded. You can select the matching profile manually in the profile picker. Tip: For larger profile changes, duplicate the profile and add a version number to its name."
@@ -6105,6 +6182,10 @@ msgstr "Falha na atualização"
 msgid "Update Headless"
 msgstr "Atualizar Headless"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Update Source"
+msgstr ""
+
 #: src/app/AppSettings.jsx
 msgid "Updates"
 msgstr "Atualizações"
@@ -6256,6 +6337,11 @@ msgstr "Válvula aberta, liberando pressão…"
 msgid "Valve state selection"
 msgstr "Seleção do estado da válvula"
 
+#. placeholder {0}: formData.latestVersion
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Version {0} can't be installed: it may not work with the firmware on your controller. Update the controller over USB first."
+msgstr ""
+
 #: src/app/AppSettings.jsx
 msgid "Version {bundleVersion}"
 msgstr "Versão {bundleVersion}"
@@ -6281,6 +6367,10 @@ msgstr "Ver"
 msgctxt "import mode badge"
 msgid "VIEW"
 msgstr "VER"
+
+#: src/pages/Settings/PatchNotes.jsx
+msgid "View on GitHub"
+msgstr ""
 
 #: src/pages/ProfileList/index.jsx
 msgid "View statistics for {label} profile"
@@ -6577,6 +6667,10 @@ msgstr "Sua placa {currentBoard} não é compatível com a máquina de caldeira 
 #: src/components/VisualizerUploadModal.jsx
 msgid "Your credentials are only used for this upload and will be stored locally only if you choose to remember your username."
 msgstr "Suas credenciais são usadas apenas para este envio e só serão armazenadas localmente se você optar por lembrar seu nome de usuário."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Your fork"
+msgstr ""
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Your grinder last ground recipe {lastRecipe}."

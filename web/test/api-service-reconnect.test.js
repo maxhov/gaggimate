@@ -118,3 +118,31 @@ test('close() marks the machine disconnected and schedules nothing', () => {
   mock.timers.tick(60_000);
   assert.equal(sockets().length, 1);
 });
+
+test('a machine that went silent is reconnected', () => {
+  const status = { data: JSON.stringify({ tp: 'evt:status', ct: 93 }) };
+  api.connect();
+  sockets()[0].fire('open');
+  for (let second = 0; second < 30; second++) {
+    sockets()[0].fire('message', status);
+    mock.timers.tick(1_000);
+  }
+  assert.equal(sockets().length, 1, 'a machine that keeps talking stays connected');
+
+  sockets()[0].fire('message', { data: JSON.stringify({ tp: 'evt:ota-progress' }) });
+  mock.timers.tick(59_000);
+  assert.equal(sockets().length, 1, 'an update may stall for a while');
+
+  sockets()[0].fire('message', status);
+  mock.timers.tick(20_000);
+  assert.equal(connected(), false);
+  mock.timers.tick(1_000);
+  assert.equal(sockets().length, 2);
+  sockets()[1].fire('open');
+  assert.equal(connected(), true);
+
+  sockets()[1].fire('message', status);
+  api.close();
+  mock.timers.tick(60_000);
+  assert.equal(sockets().length, 2, 'nothing is watched after close()');
+});
