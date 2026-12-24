@@ -7,6 +7,7 @@ import unittest
 from simulator import BREW, Simulator, wait_for
 
 ABORTED, BY_TIME = 7, 5
+EXTENDED = 1 << 4  # sample recorded after the pump stopped, while the last drops fall
 SETTINGS = {
     "targetSteamTemp": 142,
     "targetWaterTemp": 81,
@@ -82,6 +83,7 @@ def recording(sim, number):
         "end": raw[459],
         "times": [s[0] / 1000 for s in samples],
         "temperatures": [s[2] / 10 for s in samples],
+        "after_end": sum(1 for s in samples if s[12] & EXTENDED),
     }
 
 
@@ -206,6 +208,35 @@ class StorageTest(unittest.TestCase):
 
         sim.request("history:delete-all")
         self.assertTrue(wait_for(lambda: recording(sim, first + 1) is None and not [s for s in shots(sim) if not s["deleted"]]))
+
+    def test_shot_is_not_overwritten_after_a_power_cut(self):
+        sim = self.simulator()
+        for name in ("Eerste", "Tweede"):
+            sim.request("profiles:select", id=self.save(sim, profile(name)))
+            self.brew(sim)
+            sim.cut_power()
+        self.assertEqual(["Eerste", "Tweede"], [s["profile"] for s in shots(sim)])
+
+    def test_last_drops_count_for_the_weight_but_not_for_the_duration(self):
+        sim = self.simulator()
+        sim.request("profiles:select", id=self.save(sim, profile()))
+        sim.key("5")
+        for stopped_by_hand in (False, True):
+            with self.subTest(stopped_by_hand=stopped_by_hand):
+                before = len(shots(sim))
+                sim.state({"tp": "req:change-mode", "mode": BREW})
+                sim.state({"tp": "req:process:activate"})
+                self.assertTrue(wait_for(sim.active))
+                sim.key("6")  # 2.5 g more in the cup
+                time.sleep(7.5 if stopped_by_hand else 0)
+                if stopped_by_hand:
+                    sim.state({"tp": "req:process:deactivate"})
+                self.assertTrue(wait_for(lambda: len(shots(sim)) > before, 15))
+                graph = recording(sim, shots(sim)[-1]["id"])
+                self.assertGreater(graph["after_end"], 2)
+                brewing = graph["times"][-graph["after_end"] - 1]
+                self.assertAlmostEqual(brewing, graph["duration"], delta=0.4)
+                self.assertEqual(graph["duration"], shots(sim)[-1]["duration"])
 
     def test_very_short_shot_is_not_kept(self):
         sim = self.simulator()

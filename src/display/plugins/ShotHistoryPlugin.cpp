@@ -96,7 +96,9 @@ void ShotHistoryPlugin::setup(Controller *c, PluginManager *pm) {
     }
     pm->on("controller:brew:start", [this](Event const &) { startRecording(); });
     pm->on("controller:brew:end", [this](Event const &) { endRecording(); });
-    pm->on("controller:brew:clear", [this](Event const &) { endExtendedRecording(); });
+    // The last drops keep counting after the finished screen is cleared, until the machine starts something new
+    pm->on("controller:brew:prestart", [this](Event const &) { extendedRecording = false; });
+    pm->on("controller:process:start", [this](Event const &) { extendedRecording = false; });
     pm->on("controller:volumetric-measurement:estimation:change",
            [this](Event const &event) { currentEstimatedWeight = event.getFloat("value"); });
     pm->on("controller:volumetric-measurement:active:change",
@@ -130,6 +132,9 @@ float ShotHistoryPlugin::selectWeightFlow() const {
 }
 
 void ShotHistoryPlugin::record() {
+    if (startPending && !isFileOpen) { // the previous shot is saved first
+        beginRecording();
+    }
     bool shouldRecord = recording || extendedRecording;
 
     if (shouldRecord && (controller->getMode() == MODE_BREW || extendedRecording)) {
@@ -278,7 +283,7 @@ void ShotHistoryPlugin::record() {
         flushBuffer();
         // Patch header with sampleCount and duration
         header.sampleCount = sampleCount;
-        header.durationMs = millis() - shotStart;
+        header.durationMs = shotEnd - shotStart;  // without the time spent waiting for the last drops
         header.finalExitReason = finalExitReason; // why the shot ended (last phase exit or manual abort)
         float finalWeight = maxRecordedWeight;
         header.finalWeight = finalWeight > 0.0f ? encodeUnsigned(finalWeight, WEIGHT_SCALE, WEIGHT_MAX_VALUE) : 0;
@@ -292,6 +297,7 @@ void ShotHistoryPlugin::record() {
             fs->remove("/h/" + currentId + ".slog");
         } else {
             controller->getSettings().setHistoryIndex(controller->getSettings().getHistoryIndex() + 1);
+            controller->getSettings().save(true); // a power cut must not give the next shot the same number
             cleanupHistory();
 
             // Merge so notes saved during extended recording keep a user-entered dose
@@ -357,8 +363,14 @@ void ShotHistoryPlugin::startRecording() {
             currentBrewDelay = brewProcess->brewDelay;
         }
     }
+    startRequestedAt = millis();
+    startPending = true;
+}
+
+void ShotHistoryPlugin::beginRecording() {
+    startPending = false;
     currentId = padId(String(controller->getSettings().getHistoryIndex()));
-    shotStart = millis();
+    shotStart = startRequestedAt;
     lastWeightChangeTime = 0;
     extendedRecordingStart = 0;
     currentActiveWeight = 0.0f;
@@ -391,6 +403,12 @@ unsigned long ShotHistoryPlugin::getTime() {
 }
 
 void ShotHistoryPlugin::endRecording() {
+    if (startPending.exchange(false)) {
+        return; // stopped before the first sample
+    }
+    if (recording) {
+        shotEnd = millis();
+    }
     // Capture how the shot ended: if the process ran to completion, reuse the last phase's exit reason;
     // if it was still running when stopped, the user aborted it. getLastProcess() is the just-ended brew
     // process here (deactivate() moves currentProcess -> lastProcess before firing controller:brew:end).
@@ -430,12 +448,6 @@ void ShotHistoryPlugin::endRecording() {
     }
 
     recording = false;
-}
-
-void ShotHistoryPlugin::endExtendedRecording() {
-    if (extendedRecording) {
-        extendedRecording = false;
-    }
 }
 
 void ShotHistoryPlugin::recordPhaseTransition(uint8_t phaseNumber, uint16_t sampleIndex, uint8_t reason) {

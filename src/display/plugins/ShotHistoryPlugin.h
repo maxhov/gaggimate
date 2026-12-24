@@ -56,13 +56,13 @@ class ShotHistoryPlugin : public Plugin {
     void loadNotes(const String &id, JsonDocument &notes);
     String resolveNotesPath(uint32_t id);
     void startRecording();
+    void beginRecording();
 
     uint16_t getSystemInfo(); // Helper to pack system state bits
 
     unsigned long getTime();
 
     void endRecording();
-    void endExtendedRecording();
     void cleanupHistory();
     size_t getFreeSpace();
 
@@ -81,12 +81,15 @@ class ShotHistoryPlugin : public Plugin {
     uint8_t ioBuffer[4096];
     size_t ioBufferPos = 0; // bytes used
 
+    std::atomic<bool> startPending{false}; // a shot started, record() still has to open it
+    unsigned long startRequestedAt = 0;
     bool recording = false;
     bool extendedRecording = false;
     bool shotStartedVolumetric = false; // Track initial volumetric mode
     double currentBrewDelay = 0.0;      // Brew delay (ms) the active shot was started with
     float shotDose = 0.0f;              // Dose (g) of the brew process's profile snapshot; captured at brew end
     unsigned long shotStart = 0;
+    unsigned long shotEnd = 0; // when the pump stopped
     unsigned long extendedRecordingStart = 0;
     unsigned long lastWeightChangeTime = 0;
     float currentTemperature = 0.0f;
