@@ -1,6 +1,8 @@
 #ifndef CLEANINGSCHEDULEPLUGIN_H
 #define CLEANINGSCHEDULEPLUGIN_H
 
+#include <Arduino.h>
+#include <atomic>
 #include <display/core/Plugin.h>
 
 class Controller;
@@ -24,10 +26,13 @@ class CleaningSchedulePlugin : public Plugin {
     void completeDescaling();
     void onBrewStart();
     void onBrewEnd();
+    void restoreProfile();
 
     Controller *controller = nullptr;
     PluginManager *pluginManager = nullptr;
     unsigned long lastCheck = 0;
+    String profileBefore; // selected when startCleaning() took over
+    std::atomic<bool> cleaningEnded{false};
 };
 
 #endif // CLEANINGSCHEDULEPLUGIN_H

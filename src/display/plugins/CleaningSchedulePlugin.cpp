@@ -31,6 +31,7 @@ void CleaningSchedulePlugin::setup(Controller *controller, PluginManager *plugin
                       [this](Event const &event) { registerWsHandlers(event.getPointer<WebSocketHandler>("ws")); });
     pluginManager->on("controller:brew:start", [this](Event const &) { onBrewStart(); });
     pluginManager->on("controller:brew:end", [this](Event const &) { onBrewEnd(); });
+    pluginManager->on("controller:brew:confirm:cancel", [this](Event const &) { cleaningEnded = true; });
 }
 
 void CleaningSchedulePlugin::registerWsHandlers(WebSocketHandler *ws) {
@@ -61,6 +62,10 @@ void CleaningSchedulePlugin::registerWsHandlers(WebSocketHandler *ws) {
 
 // Start the schedules once the clock is synced and pull future timestamps (clock moved back) to now.
 void CleaningSchedulePlugin::loop() {
+    if (cleaningEnded && !controller->isActive()) {
+        cleaningEnded = false;
+        restoreProfile();
+    }
     const unsigned long nowMs = millis();
     if (lastCheck != 0 && nowMs - lastCheck < CHECK_INTERVAL_MS)
         return;
@@ -90,13 +95,24 @@ bool CleaningSchedulePlugin::startCleaning(const char *profileId) {
     if (controller->isActive())
         return false;
     ESP_LOGI("CleaningSchedulePlugin", "Starting cleaning profile %s", profileId);
+    const String selected = controller->getSettings().getSelectedProfile();
     if (!controller->getProfileManager()->selectProfile(profileId)) {
         ESP_LOGW("CleaningSchedulePlugin", "Cleaning profile %s could not be selected", profileId);
         return false;
     }
+    cleaningEnded = false;
+    if (!ProfileManager::isSystemProfile(selected))
+        profileBefore = selected;
     controller->setMode(MODE_BREW);
     controller->activate();
     return true;
+}
+
+// Without this the next press of the brew switch would clean again instead of making coffee.
+void CleaningSchedulePlugin::restoreProfile() {
+    if (!profileBefore.isEmpty() && ProfileManager::isSystemProfile(controller->getSettings().getSelectedProfile()))
+        controller->getProfileManager()->selectProfile(profileBefore);
+    profileBefore = "";
 }
 
 void CleaningSchedulePlugin::completeBackflush() {
@@ -131,6 +147,7 @@ void CleaningSchedulePlugin::onBrewStart() {
 
 // Every non-utility brew counts as a shot.
 void CleaningSchedulePlugin::onBrewEnd() {
+    cleaningEnded = true;
     bool shot;
     {
         std::lock_guard<std::recursive_mutex> guard(controller->getProcessLock());

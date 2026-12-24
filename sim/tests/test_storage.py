@@ -1,6 +1,9 @@
 """What must still be there tomorrow: settings, profiles and the shot history."""
 
+import os
+import resource
 import struct
+import subprocess
 import time
 import unittest
 
@@ -139,6 +142,21 @@ class StorageTest(unittest.TestCase):
         sim.restart()
         self.assertEqual(before, self.profiles(sim))
         self.assertTrue(self.profiles(sim)[number]["selected"])
+
+    def test_a_power_cut_while_saving_keeps_the_old_profile(self):
+        sim = self.simulator()
+        number = self.save(sim, profile("Zondag"))
+        before = self.profiles(sim)
+        time.sleep(2.5)  # settings, which hold the favourites, are written to disk every 2 seconds
+        # The simulator is killed as soon as a file grows past this size, which is halfway through the profile.
+        limit = os.path.getsize(os.path.join(sim.folder, "log.txt")) + 2000
+        resource.prlimit(sim.process.pid, resource.RLIMIT_FSIZE, (limit, limit))
+        big = profile("Nieuw", id=number, description="x" * 2 * limit)
+        with self.assertRaises(subprocess.CalledProcessError):
+            sim.request("profiles:save", profile=big)
+        self.assertFalse(sim.running())
+        sim.cut_power()
+        self.assertEqual(before, self.profiles(sim))
 
     def test_profile_can_be_changed_and_deleted(self):
         sim = self.simulator()
