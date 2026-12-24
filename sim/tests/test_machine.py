@@ -2,6 +2,8 @@
 
 import time
 import unittest
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from simulator import BREW, STANDBY, STEAM, START_BUTTON, WATER, Simulator, wait_for
 
@@ -51,6 +53,21 @@ class MachineTest(unittest.TestCase):
         self.assertEqual(BREW, sim.mode())
         self.assertTrue(wait_for(lambda: sim.mode() == STANDBY, 10))
         self.assertEqual(0, sim.state()["target"])
+
+    def test_wakes_up_at_the_chosen_time(self):
+        now = datetime.now(ZoneInfo("Europe/Amsterdam"))
+        schedules = []
+        for minute in range(4):  # starting takes a while
+            moment = now + timedelta(minutes=minute)
+            only_that_day = "".join("1" if day == moment.weekday() else "0" for day in range(7))
+            schedules.append(f"{moment:%H:%M}|{only_that_day}")
+        sim = self.simulator(
+            {"timezone": "Europe/Amsterdam", "autowakeupEnabled": "true", "autowakeupSchedules": ";".join(schedules)}
+        )
+        self.assertEqual(STANDBY, sim.mode())
+        self.assertTrue(wait_for(lambda: sim.mode() == BREW, 45))  # it looks at the clock every 30 seconds
+        time.sleep(3)
+        self.assertEqual((BREW, 93), (sim.mode(), sim.state()["target"]))
 
     def test_going_to_standby_stops_the_shot(self):
         sim = self.with_running_shot()

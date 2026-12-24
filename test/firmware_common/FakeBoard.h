@@ -21,6 +21,8 @@ namespace board {
 struct Task {
     std::function<void()> run;
     uint64_t wakeUs = 0;
+    bool notified = false;
+    bool waitsForNotification = false;
     ucontext_t context{};
     std::vector<char> stack = std::vector<char>(256 * 1024);
 };
@@ -40,7 +42,7 @@ inline void reset() {
     tasks.clear();
 }
 
-inline void startTask(std::function<void()> run) {
+inline Task *startTask(std::function<void()> run) {
     auto task = std::make_unique<Task>();
     task->run = std::move(run);
     task->wakeUs = nowUs;
@@ -50,6 +52,7 @@ inline void startTask(std::function<void()> run) {
     task->context.uc_link = nullptr; // tasks never return
     makecontext(&task->context, []() { current->run(); }, 0);
     tasks.push_back(std::move(task));
+    return tasks.back().get();
 }
 
 inline void every(uint32_t intervalMs, std::function<void()> run) {
@@ -102,8 +105,30 @@ void digitalWrite(uint8_t pin, uint8_t value) { board::outputs.at(pin) = value; 
 int digitalRead(uint8_t pin) { return board::inputs.at(pin); }
 uint32_t analogReadMilliVolts(uint8_t) { return board::boardIdMilliVolts; }
 BaseType_t xTaskCreate(TaskFunction_t fn, const char *, uint32_t, void *param, UBaseType_t, TaskHandle_t *handle) {
+    board::Task *task = board::startTask([fn, param]() { fn(param); });
     if (handle)
-        *handle = GM_SIM_TASK_HANDLE;
-    board::startTask([fn, param]() { fn(param); });
+        *handle = task;
     return pdPASS;
+}
+void vTaskDelete(TaskHandle_t handle) {
+    auto &tasks = board::tasks;
+    tasks.erase(std::remove_if(tasks.begin(), tasks.end(), [handle](auto &task) { return task.get() == handle; }), tasks.end());
+}
+BaseType_t xTaskNotifyGive(TaskHandle_t handle) {
+    auto *task = static_cast<board::Task *>(handle);
+    task->notified = true;
+    if (task->waitsForNotification)
+        task->wakeUs = board::nowUs;
+    return pdPASS;
+}
+uint32_t ulTaskNotifyTake(BaseType_t, TickType_t ticks) {
+    board::Task *task = board::current;
+    if (!task->notified) {
+        task->waitsForNotification = true;
+        delay(ticks);
+        task->waitsForNotification = false;
+    }
+    const bool notified = task->notified;
+    task->notified = false;
+    return notified;
 }
