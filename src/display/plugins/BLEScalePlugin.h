@@ -4,7 +4,11 @@
 #include "remote_scales.h"
 #include "remote_scales_plugin_registry.h"
 #include <atomic>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 #include <memory>
+#include <mutex>
+#include <optional>
 
 void on_ble_measurement(float value);
 
@@ -27,47 +31,22 @@ class BLEScalePlugin : public Plugin {
     void forget();
     void disconnect();
     void onMeasurement(float value);
-    bool isConnected() { return scale != nullptr && scale->isConnected(); };
-    std::string getName() {
-        if (scale != nullptr && scale->isConnected()) {
-            return scale->getDeviceName();
-        }
-        return "";
-    };
-    std::string getUUID() {
-        if (scale != nullptr && scale->isConnected()) {
-            return scale->getDeviceAddress();
-        }
-        return "";
-    };
-    int getRSSI() {
-        if (scale != nullptr && scale->isConnected()) {
-            return scale->getRSSI();
-        }
-        return 0;
-    };
+    bool isConnected() const { return read(&ScaleInfo::connected); }
+    std::string getName() const { return read(&ScaleInfo::name); }
+    std::string getUUID() const { return read(&ScaleInfo::uuid); }
+    int getRSSI() const { return read(&ScaleInfo::rssi); }
+    bool hasBatteryLevel() const { return read(&ScaleInfo::hasBattery); }
+    uint8_t getBatteryLevel() const { return read(&ScaleInfo::battery); }
 
     std::vector<DiscoveredDevice> getDiscoveredScales() const;
-    void tare() const;
-
-    // Accessors for the native scale fields that drivers optionally expose
-    // (see RemoteScales). Each returns a sentinel value if not supported.
-    float getFlowRate() const { return scale != nullptr && scale->hasFlowRate() ? scale->getFlowRate() : 0.0f; }
-    bool hasFlowRate() const { return scale != nullptr && scale->hasFlowRate(); }
-    uint8_t getBatteryLevel() const {
-        return scale != nullptr && scale->hasBatteryLevel() ? scale->getBatteryLevel() : REMOTE_SCALES_BATTERY_UNKNOWN;
-    }
-    bool hasBatteryLevel() const { return scale != nullptr && scale->hasBatteryLevel(); }
-    ScaleWeightUnit getWeightUnit() const {
-        return scale != nullptr && scale->hasWeightUnit() ? scale->getWeightUnit() : ScaleWeightUnit::UNKNOWN;
-    }
-    bool hasWeightUnit() const { return scale != nullptr && scale->hasWeightUnit(); }
-    uint32_t getScaleTimerMs() const { return scale != nullptr && scale->hasScaleTimer() ? scale->getScaleTimerMs() : 0; }
-    bool hasScaleTimer() const { return scale != nullptr && scale->hasScaleTimer(); }
+    // Tares on the main loop. Other tasks wait for it, but no longer than TARE_WAIT_MS.
+    void tare();
 
   private:
     void update();
-    void onProcessStart() const;
+    void sendTare(std::optional<unsigned long> requestedAt = std::nullopt);
+    void sendRequestedStop();
+    void updateInfo();
     void pollScaleMetadata();
 
     void maintainScan(unsigned long now);
@@ -75,9 +54,36 @@ class BLEScalePlugin : public Plugin {
     void emitScanComplete();
     void emitConnectError(const std::string &address, const char *reason);
 
-    bool active = false;
-    bool shutdownPending = false; // set on entering standby, consumed by loop() before disconnecting
-    bool doConnect = false;
+    // Only the main loop sends to `scale`, reads its state and removes it. Other tasks leave a request, and read this copy
+    // of its state. (Weights arrive on the Bluetooth task, which is done with the scale once it is disconnected.) Besides,
+    // NimBLE 1.4 waits for the answer of a scale with ulTaskNotifyTake(), which any other notification ends early, and the
+    // answer then lands in a dead stack frame. The web server's task gets such notifications all the time, the main loop
+    // does not.
+    struct ScaleInfo {
+        bool connected = false;
+        std::string name;
+        std::string uuid;
+        int rssi = 0;
+        bool hasBattery = false;
+        uint8_t battery = REMOTE_SCALES_BATTERY_UNKNOWN;
+    };
+    template <typename T> T read(T ScaleInfo::*field) const {
+        std::lock_guard<std::mutex> lock(mutex);
+        return info.*field;
+    }
+    mutable std::mutex mutex; // guards info and uuid
+    ScaleInfo info;
+
+    static constexpr unsigned long TARE_WAIT_MS = 750;
+    std::atomic<TaskHandle_t> loopTask{nullptr};
+    std::atomic<uint32_t> taresRequested{0};
+    std::atomic<uint32_t> taresHandled{0};
+    std::atomic<unsigned long> tareRequestedAt{0};
+    std::atomic<bool> stopTimerRequested{false};
+
+    std::atomic<bool> active{false};
+    std::atomic<bool> shutdownPending{false}; // set on entering standby, consumed by loop() before disconnecting
+    std::atomic<bool> doConnect{false};
     std::string uuid;
 
     std::atomic<bool> scanRequested{false};   // set by scan() from any task, consumed in loop()

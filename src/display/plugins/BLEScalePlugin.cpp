@@ -92,13 +92,9 @@ void BLEScalePlugin::setup(Controller *controller, PluginManager *manager) {
         ESP_LOGW("BLEScalePlugin", "Controller disconnected, stopping BLE scan");
         active = false;
     });
-    manager->on("controller:brew:prestart", [this](Event const &) { onProcessStart(); });
-    manager->on("controller:brew:end", [this](Event const &) {
-        if (scale != nullptr && scale->isConnected() && scale->hasTimerControl()) {
-            scale->stopTimer();
-        }
-    });
-    manager->on("controller:grind:start", [this](Event const &) { onProcessStart(); });
+    manager->on("controller:brew:prestart", [this](Event const &) { tare(); });
+    manager->on("controller:brew:end", [this](Event const &) { stopTimerRequested = true; });
+    manager->on("controller:grind:start", [this](Event const &) { tare(); });
     manager->on("controller:mode:change", [this](Event const &event) {
         if (event.getInt("value") != MODE_STANDBY) {
             ESP_LOGI("BLEScalePlugin", "Resuming scanning");
@@ -113,6 +109,17 @@ void BLEScalePlugin::setup(Controller *controller, PluginManager *manager) {
 }
 
 void BLEScalePlugin::loop() {
+    loopTask = xTaskGetCurrentTaskHandle();
+    if ((scale != nullptr && scale->isConnected()) != isConnected()) {
+        updateInfo();
+    }
+    // Read before the stop: a stop asked for before this tare is then sent before it. A Bookoo starts its timer at a tare.
+    const uint32_t requested = taresRequested;
+    sendRequestedStop();
+    if (taresHandled != requested) {
+        sendTare(tareRequestedAt);
+        taresHandled = requested;
+    }
     if (forgetRequested.exchange(false) && controller != nullptr) {
         ESP_LOGI("BLEScalePlugin", "Forgetting saved scale");
         controller->getSettings().setSavedScale("");
@@ -196,6 +203,7 @@ void BLEScalePlugin::update() {
             return;
         }
         scale->update();
+        updateInfo();
         // Poll slow-changing metadata (battery, unit). Flow rate is
         // emitted inline with each weight measurement, not polled here.
         pollScaleMetadata();
@@ -252,8 +260,11 @@ void BLEScalePlugin::connect(const std::string &uuid) {
         return;
     }
 
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        this->uuid = uuid;
+    }
     doConnect = true;
-    this->uuid = uuid;
     if (controller->getSettings().getSavedScale() != uuid.c_str()) {
         controller->getSettings().setSavedScaleName("");
     }
@@ -295,7 +306,7 @@ void BLEScalePlugin::disconnect() {
         }
 
         scale = nullptr;
-        uuid = "";
+        updateInfo();
         doConnect = false;
         // Reset metadata caches so we re-emit change events when a new scale
         // connects (possibly a different model with different capabilities).
@@ -304,16 +315,44 @@ void BLEScalePlugin::disconnect() {
     }
 }
 
-void BLEScalePlugin::onProcessStart() const {
-    if (scale != nullptr && scale->isConnected()) {
-        // Double tare with validation
-        scale->tare();
-        delay(50);
-
-        // Check if scale is still connected before second tare
-        if (scale != nullptr && scale->isConnected()) {
-            scale->tare();
+void BLEScalePlugin::tare() {
+    if (xTaskGetCurrentTaskHandle() == loopTask) {
+        sendRequestedStop();
+        sendTare();
+        return;
+    }
+    if (!isConnected()) {
+        return;
+    }
+    const unsigned long start = millis();
+    tareRequestedAt = start;
+    const uint32_t request = ++taresRequested;
+    while (static_cast<int32_t>(taresHandled - request) < 0) {
+        if (millis() - start >= TARE_WAIT_MS) {
+            ESP_LOGW("BLEScalePlugin", "Scale not tared in time"); // the brew counts from the weight at its start
+            return;
         }
+        delay(5);
+    }
+}
+
+void BLEScalePlugin::sendRequestedStop() {
+    if (stopTimerRequested.exchange(false) && scale != nullptr && scale->isConnected() && scale->hasTimerControl()) {
+        scale->stopTimer();
+    }
+}
+
+// Twice, since a scale can miss one. Not when the task that asked no longer waits: the shot may be running.
+void BLEScalePlugin::sendTare(std::optional<unsigned long> requestedAt) {
+    for (int i = 0; i < 2; i++) {
+        if (i > 0) {
+            delay(50);
+        }
+        const bool tooLate = requestedAt && millis() - *requestedAt >= TARE_WAIT_MS;
+        if (tooLate || scale == nullptr || !scale->isConnected()) {
+            return;
+        }
+        scale->tare();
     }
 }
 
@@ -334,10 +373,27 @@ void BLEScalePlugin::pollScaleMetadata() {
     }
 }
 
-void BLEScalePlugin::tare() const { onProcessStart(); }
+void BLEScalePlugin::updateInfo() {
+    ScaleInfo next;
+    next.connected = scale != nullptr && scale->isConnected();
+    if (next.connected) {
+        next.name = scale->getDeviceName();
+        next.uuid = scale->getDeviceAddress();
+        next.rssi = scale->getRSSI();
+        next.hasBattery = scale->hasBatteryLevel();
+        next.battery = scale->getBatteryLevel();
+    }
+    std::lock_guard<std::mutex> lock(mutex);
+    info = std::move(next);
+}
 
 void BLEScalePlugin::establishConnection() {
     doConnect = false;
+    std::string uuid;
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        uuid = this->uuid;
+    }
     if (uuid.empty()) {
         ESP_LOGE("BLEScalePlugin", "Cannot establish connection with empty UUID");
         return;
@@ -403,6 +459,7 @@ void BLEScalePlugin::establishConnection() {
                     scanner->initializeAsyncScan();
                 }
             } else {
+                updateInfo();
                 const String name = scale->getDeviceName().c_str();
                 if (controller->getSettings().getSavedScaleName() != name) {
                     controller->getSettings().setSavedScaleName(name);
