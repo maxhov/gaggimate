@@ -11,13 +11,16 @@
 #include <display/models/profile.h>
 #include <display/plugins/BLEScalePlugin.h>
 #include <display/plugins/ShotHistoryPlugin.h>
+#include <display/util/FailedAllocations.h>
 #include <display/util/OtaSource.h>
 #include <display/webassets/web_ui_manifest.h>
 #include <esp32-hal-psram.h>
+#include <esp_attr.h>
 #include <esp_core_dump.h>
 #include <esp_err.h>
 #include <esp_heap_caps.h>
 #include <esp_partition.h>
+#include <esp_timer.h>
 #include <mbedtls/platform.h>
 #include <vector>
 #include <version.h>
@@ -34,12 +37,18 @@ static void *mbedtlsPsramCalloc(size_t n, size_t size) { // NOSONAR
 }
 static void mbedtlsPsramFree(void *p) { heap_caps_free(p); } // NOSONAR
 
+static DRAM_ATTR FailedAllocations failedAllocations;
+static void IRAM_ATTR onFailedAllocation(size_t size, uint32_t caps, const char *) {
+    failedAllocations.add(size, caps, MALLOC_CAP_DMA, esp_timer_get_time() / 1000); // millis() is in flash
+}
+
 WebUIPlugin::WebUIPlugin() : server(80) { g_webUIPlugin = this; }
 
 void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) {
     // Redirect mbedTLS allocations to PSRAM before any TLS (OTA) handshake runs, so the
     // ~32 KB handshake buffers don't exhaust the scarce internal-DRAM pool. See mbedtlsPsramCalloc.
     (void)mbedtls_platform_set_calloc_free(mbedtlsPsramCalloc, mbedtlsPsramFree);
+    (void)heap_caps_register_failed_alloc_callback(onFailedAllocation);
     this->controller = _controller;
     this->profileManager = _controller->getProfileManager();
     this->pluginManager = _pluginManager;
@@ -1078,6 +1087,16 @@ void WebUIPlugin::updateOTAStatus(const String &version) {
         doc["heapFree"] = static_cast<uint32_t>(free);
         doc["heapLargest"] = static_cast<uint32_t>(largest);
         doc["heapTotal"] = static_cast<uint32_t>(total);
+        // What Wi-Fi can use for its packets, and the requests that got nothing. Only for finding dropouts, not shown.
+        constexpr uint32_t packetMemory = MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA;
+        doc["dmaFree"] = static_cast<uint32_t>(heap_caps_get_free_size(packetMemory));
+        doc["dmaLargest"] = static_cast<uint32_t>(heap_caps_get_largest_free_block(packetMemory));
+        doc["dmaLowest"] = static_cast<uint32_t>(heap_caps_get_minimum_free_size(packetMemory));
+        doc["failedAllocs"] = failedAllocations.total;
+        doc["failedDmaAllocs"] = failedAllocations.dma;
+        doc["failedDmaSize"] = failedAllocations.dmaSize;
+        doc["failedDmaAt"] = failedAllocations.dmaAtMs;
+        doc["uptime"] = static_cast<uint32_t>(millis());
     }
     doc["controllerTaskHealth"] = controller->isTaskHealthy();
 #ifndef GAGGIMATE_HEADLESS

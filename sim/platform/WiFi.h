@@ -5,7 +5,6 @@
 
 #include "IPAddress.h"
 #include "WString.h"
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
@@ -101,10 +100,7 @@ typedef std::function<void(WiFiEvent_t, WiFiEventInfo_t)> WiFiEventFuncCb;
 class WiFiClass {
   public:
     void setHostname(const char *) {}
-    void useStaticBuffers(bool enabled) { _staticBuffers = enabled; }
     bool mode(wifi_mode_t m) {
-        if (_mode == WIFI_MODE_NULL && m != WIFI_MODE_NULL) // the buffers are chosen once, when the driver starts
-            fprintf(stderr, "[sim] WiFi started with %s send buffers\n", _staticBuffers ? "static" : "dynamic");
         _mode = m;
         return true;
     }
@@ -190,7 +186,6 @@ class WiFiClass {
     std::vector<std::pair<WiFiEvent_t, WiFiEventFuncCb>> _cbs;
     wl_status_t _status = WL_DISCONNECTED;
     wifi_mode_t _mode = WIFI_MODE_NULL;
-    bool _staticBuffers = false; // the Arduino default
     IPAddress _ip{0, 0, 0, 0};
 };
 

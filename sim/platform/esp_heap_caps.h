@@ -39,3 +39,9 @@ static inline size_t heap_caps_get_largest_free_block(uint32_t caps) {
     (void)caps;
     return 2u * 1024u * 1024u;
 }
+static inline size_t heap_caps_get_minimum_free_size(uint32_t caps) { return heap_caps_get_free_size(caps); }
+typedef void (*esp_alloc_failed_hook_t)(size_t size, uint32_t caps, const char *function_name);
+static inline int heap_caps_register_failed_alloc_callback(esp_alloc_failed_hook_t callback) {
+    (void)callback; // the libc heap does not run out
+    return 0;
+}
