@@ -10,7 +10,8 @@
 #include <vector>
 
 constexpr size_t MAX_BEAN_LOG = 6;
-constexpr size_t MAX_BEAN_DRINKS = 4; // what fits on the display
+constexpr size_t MAX_BEAN_DRINKS = 4;    // what fits on the display
+constexpr uint32_t NO_SHOT = UINT32_MAX; // shots are numbered from 0
 constexpr float MIN_BEAN_TEMPERATURE = 70.0f;
 constexpr float MAX_BEAN_TEMPERATURE = 100.0f;
 
@@ -22,11 +23,12 @@ struct BeanChange {
     learning::Taste taste = learning::Taste::GOOD;
     learning::Strength strength = learning::Strength::GOOD;
     uint32_t shot = 0;
-    uint32_t time = 0;        // when it was made; 0 = clock not set
-    uint32_t revBefore = 0;   // recipe revision this change started from
-    uint32_t revAfter = 0;    // and the one it made
-    uint8_t failedBefore = 0; // steps that were already known to make it worse
-    bool revert = false;      // this change took an earlier one back
+    uint32_t time = 0;           // when it was made; 0 = clock not set
+    uint32_t revBefore = 0;      // recipe revision this change started from
+    uint32_t revAfter = 0;       // and the one it made
+    uint8_t failedBefore = 0;    // steps that were already known to make it worse
+    bool revert = false;         // this change took an earlier one back
+    uint32_t provenBy = NO_SHOT; // first shot made with it that was not worse
 };
 
 struct GrindAdvice {
@@ -179,6 +181,8 @@ inline void write(JsonObject obj, const BeanChange &change) {
     obj["revAfter"] = change.revAfter;
     obj["failedBefore"] = change.failedBefore;
     obj["revert"] = change.revert;
+    if (change.provenBy != NO_SHOT)
+        obj["provenBy"] = change.provenBy;
 }
 inline BeanChange readChange(JsonObjectConst obj) {
     BeanChange change;
@@ -193,6 +197,7 @@ inline BeanChange readChange(JsonObjectConst obj) {
     change.revAfter = obj["revAfter"] | 0u;
     change.failedBefore = obj["failedBefore"] | 0;
     change.revert = obj["revert"] | false;
+    change.provenBy = obj["provenBy"] | NO_SHOT;
     return change;
 }
 } // namespace bean_json

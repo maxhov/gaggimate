@@ -18,6 +18,11 @@ bool copyTree(fs::FS &src, fs::FS &dst, const String &dir = "/");
 // Writes to a temp file and renames it over path, so a failed or interrupted write never truncates the old one.
 bool writeJson(fs::FS &fs, const String &path, const JsonDocument &doc);
 
+bool readJson(fs::FS &fs, const String &path, JsonDocument &doc);
+
+// For the start: finishes what writeJson could not when the power went off, or clears it away.
+void finishWrites(fs::FS &fs, const String &dir);
+
 } // namespace fs_util
 
 #endif

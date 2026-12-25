@@ -44,11 +44,12 @@ struct Grinder {
     bool lowerIsFiner = true;
 };
 
-// The previous change, when the reviewed shot was the first one made with it.
+// The change that made the recipe of the reviewed shot.
 struct Previous {
     Step step = Step::NONE;
     float amount = 0;
     uint8_t problems = 0; // of the review that led to it
+    bool proven = false;  // another shot with it was not worse, so it stays
 };
 
 struct Input {
@@ -194,7 +195,7 @@ inline Decision decide(const Input &input) {
     const uint8_t now = problems(input.taste, input.strength);
     if (now == 0)
         return decision;
-    if (input.previous.step != Step::NONE && now > input.previous.problems) {
+    if (input.previous.step != Step::NONE && !input.previous.proven && now > input.previous.problems) {
         decision.outcome = Outcome::REVERT;
         decision.step = opposite(input.previous.step);
         return decision; // the caller knows the values from before

@@ -32,6 +32,12 @@ String shortNumber(float value) {
     return text;
 }
 
+// Whether both make the same changes to the same profile.
+bool sameRecipe(const BeanDrink &a, const BeanDrink &b) {
+    return a.profileId == b.profileId && a.temperature == b.temperature && a.dose == b.dose && a.yield == b.yield &&
+           a.time == b.time;
+}
+
 const char *name(learning::Outcome outcome) {
     static const char *const NAMES[] = {"keep", "change", "revert", "check-puck", "stuck", "too-cold", "too-short"};
     return NAMES[static_cast<uint8_t>(outcome)];
@@ -72,17 +78,21 @@ void BeansPlugin::setup(Controller *_controller, PluginManager *pluginManager) {
 void BeansPlugin::apply(Profile &profile) {
     Bean bean;
     BeanDrink drink;
-    if (!book.find(book.active(), bean, drink) || drink.profileId != profile.id)
-        return;
-    applyRecipe(drink, profile);
+    const BeanBook::Selection recipe = book.active();
+    const bool usesBeans = book.find(recipe, bean, drink) && drink.profileId == profile.id;
+    if (usesBeans)
+        applyRecipe(drink, profile);
     std::lock_guard<std::mutex> guard(mutex);
+    appliedRecipe = usesBeans ? recipe : BeanBook::Selection{};
+    appliedDrink = drink;
     appliedTemperature = profile.temperature;
     appliedDose = profile.dose;
     appliedVolume = profile.getTotalVolume();
     appliedDuration = profile.getTotalDuration();
 }
 
-// Puts the current recipe in the loaded profile again.
+// Loads the profile again when the recipe in it is not the current one anymore. Otherwise what was adjusted on the
+// machine and not saved yet stays.
 void BeansPlugin::reload() {
     ProfileManager *profiles = controller->getProfileManager();
     const String selected = controller->getSettings().getSelectedProfile();
@@ -90,10 +100,17 @@ void BeansPlugin::reload() {
         return; // cleaning; the profile from before comes back after it
     Bean bean;
     BeanDrink drink;
-    if (!book.find(book.active(), bean, drink))
-        profiles->selectProfile(selected);
-    else if (!profiles->selectProfile(drink.profileId))
-        book.select({});
+    const BeanBook::Selection recipe = book.active();
+    const bool usesBeans = book.find(recipe, bean, drink);
+    {
+        std::lock_guard<std::mutex> guard(mutex);
+        if (usesBeans ? recipe == appliedRecipe && sameRecipe(drink, appliedDrink) : appliedRecipe.bean.isEmpty())
+            return;
+    }
+    if (usesBeans && profiles->selectProfile(drink.profileId))
+        return;
+    book.select({});
+    profiles->selectProfile(selected);
 }
 
 // Choosing another profile is choosing to stop using the beans, except for cleaning.
@@ -115,8 +132,7 @@ bool BeansPlugin::select(const BeanBook::Selection &recipe) {
     if (!book.select(recipe))
         return false;
     if (recipe.bean.isEmpty()) {
-        if (!before.bean.isEmpty())
-            reload();
+        reload();
         return true;
     }
     if (controller->getProfileManager()->selectProfile(drink.profileId))
@@ -192,7 +208,6 @@ void BeansPlugin::onShotSaved(Event const &event) {
 
 BeansPlugin::Reviewed BeansPlugin::review(uint32_t shot, learning::Taste taste, learning::Strength strength) {
     Reviewed answer;
-    BeanBook::Selection recipe;
     const bool written = ShotHistory.updateNotes(shot, [&](JsonDocument &notes) {
         notes["id"] = String(shot);
         notes["balanceTaste"] = bean_json::name(taste);
@@ -200,14 +215,13 @@ BeansPlugin::Reviewed BeansPlugin::review(uint32_t shot, learning::Taste taste, 
         auto facts = notes["bean"].as<JsonObject>();
         if (facts.isNull())
             return true; // made without beans
-        recipe = {facts["id"] | "", facts["drink"] | ""};
         if (facts["learned"] | false) {
             answer.result.found = answer.result.outdated = true;
             return true;
         }
         BeanBook::Review review;
         review.shot = shot;
-        review.recipe = recipe;
+        review.recipe = {facts["id"] | "", facts["drink"] | ""};
         review.rev = facts["rev"] | 0u;
         review.facts.seconds = facts["seconds"] | 0.0f;
         review.facts.temperatureError = facts["temperatureError"] | 0.0f;
@@ -227,12 +241,18 @@ BeansPlugin::Reviewed BeansPlugin::review(uint32_t shot, learning::Taste taste, 
             (answer.result.outcome == learning::Outcome::ADJUST || answer.result.outcome == learning::Outcome::REVERT);
         return true;
     });
+    reload(); // also when the notes could not be written: the recipe may have changed already
+    if (!written && ShotHistory.shotExists(shot))
+        answer.error = "The notes could not be saved";
+    else if (answer.result.failed)
+        answer.error = "The recipe could not be saved";
+    if (answer.error != nullptr) {
+        reviewSnoozed = true; // the shot still waits for its review
+        return answer;
+    }
     book.forgetReview(shot);
-    // Also when the notes could not be written: the recipe may have changed already.
-    if (!recipe.bean.isEmpty() && recipe == book.active())
-        reload();
     if (!written) {
-        answer.error = ShotHistory.shotExists(shot) ? "The notes could not be saved" : "Shot not found";
+        answer.error = "Shot not found";
         return answer;
     }
     grindSnoozed = false;
@@ -250,8 +270,7 @@ bool BeansPlugin::undo(const BeanBook::Selection &recipe) {
         notes["bean"]["learned"] = false;
         return true;
     });
-    if (recipe == book.active())
-        reload();
+    reload();
     return true;
 }
 
@@ -278,8 +297,8 @@ bool BeansPlugin::saveAdjusted(const Profile &profile) {
         if (volume > 0 && !near(volume, appliedVolume)) // a recipe always has a weight, also when its target was removed
             drink.yield = volume;
     }
-    book.adjust(recipe, temperature, profile.dose, drink.yield, time);
-    reload();
+    if (book.adjust(recipe, temperature, profile.dose, drink.yield, time))
+        controller->getProfileManager()->selectProfile(drink.profileId);
     return true;
 }
 
@@ -356,18 +375,15 @@ void BeansPlugin::registerWsHandlers(WebSocketHandler *ws) {
         const char *error = book.save(request["beans"].as<JsonObjectConst>(), stored);
         if (error == nullptr) {
             response["id"] = stored.id;
-            if (book.active().bean == stored.id || stored.archived)
-                reload();
+            reload();
         }
         return error;
     });
     handle("delete", [this](JsonDocument &request, JsonDocument &) -> const char * {
         const String id = request["id"] | "";
-        const bool active = book.active().bean == id;
         if (!book.remove(id))
             return "Delete failed";
-        if (active)
-            reload();
+        reload();
         return nullptr;
     });
     handle("select", [this](JsonDocument &request, JsonDocument &) -> const char * {

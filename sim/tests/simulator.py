@@ -247,6 +247,15 @@ class Simulator:
         wait_for(lambda: self.brightness() == level, timeout)
         return self.brightness()
 
+    def pixels(self, left, top, right, bottom):
+        """What is on a part of the screen."""
+        x, y = int(SIZE * left), int(SIZE * top)
+        width, height = int(SIZE * right) - x, int(SIZE * bottom) - y
+        image = X.XGetImage(self.display, X.XDefaultRootWindow(self.display), x, y, width, height, 0xFFFFFFFF, 2)
+        result = [X.XGetPixel(image, column, row) for row in range(height) for column in range(width)]
+        X.XDestroyImage(image)
+        return result
+
     def red_pixels(self):
         """Red pixels where an error shows its warning sign, and where it shows its message."""
         image = X.XGetImage(self.display, X.XDefaultRootWindow(self.display), 0, 0, SIZE, SIZE, 0xFFFFFFFF, 2)

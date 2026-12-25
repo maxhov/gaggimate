@@ -50,7 +50,9 @@ class BeansPlugin : public Plugin {
 
     Controller *controller = nullptr;
     BeanBook book;
-    std::mutex mutex; // guards the members below
+    std::mutex mutex;                  // guards the members below
+    BeanBook::Selection appliedRecipe; // what is in the loaded profile; empty = the profile as it is
+    BeanDrink appliedDrink;
     float appliedTemperature = 0;
     float appliedDose = 0;
     float appliedVolume = 0;

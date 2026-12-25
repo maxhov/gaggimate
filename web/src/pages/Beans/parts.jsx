@@ -133,19 +133,33 @@ export function LastShotReview({ state, profiles, ask }) {
   const [answer, setAnswer] = useState({});
   const [done, setDone] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failedShot, setFailedShot] = useState(null);
   const { pending } = state;
   const shot = pending?.shot;
   const given = answer.shot === shot ? answer : { shot };
 
+  const failure = (
+    <p role='alert' className='text-error text-sm'>
+      <Trans>Could not save the review. Please try again.</Trans>
+    </p>
+  );
+
   if (!pending) {
-    if (!done) return null;
+    if (!done && failedShot === null) return null;
+    const close = () => {
+      setDone(null);
+      setFailedShot(null);
+    };
     return (
-      <div role='status' className='flex items-center justify-between gap-3'>
-        <p>
-          <ReviewResult {...done} />
-        </p>
-        <button type='button' className='btn btn-sm' onClick={() => setDone(null)}>
+      <div className='flex items-center justify-between gap-3'>
+        {done ? (
+          <p role='status'>
+            <ReviewResult {...done} />
+          </p>
+        ) : (
+          failure
+        )}
+        <button type='button' className='btn btn-sm' onClick={close}>
           <Trans>OK</Trans>
         </button>
       </div>
@@ -155,7 +169,7 @@ export function LastShotReview({ state, profiles, ask }) {
   const recipe = findRecipe(state, pending);
   const save = async () => {
     setSaving(true);
-    setFailed(false);
+    setFailedShot(null);
     try {
       const { result } = await ask('review', {
         shot,
@@ -171,7 +185,7 @@ export function LastShotReview({ state, profiles, ask }) {
       setDone(shown ? null : { result, profile });
     } catch (error) {
       console.error('Failed to save the review:', error);
-      setFailed(true);
+      setFailedShot(shot);
     } finally {
       setSaving(false);
     }
@@ -213,11 +227,7 @@ export function LastShotReview({ state, profiles, ask }) {
           />
         </div>
       </div>
-      {failed && (
-        <p role='alert' className='text-error text-sm'>
-          <Trans>Could not save the review. Please try again.</Trans>
-        </p>
-      )}
+      {failedShot === shot && failure}
       <button
         type='button'
         className='btn btn-primary md:self-end'

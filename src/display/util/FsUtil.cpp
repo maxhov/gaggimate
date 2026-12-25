@@ -1,7 +1,9 @@
 #include "FsUtil.h"
 #include <Arduino.h>
+#include <display/util/PsramAllocator.h>
 #include <esp32-hal-psram.h>
 #include <esp_log.h>
+#include <vector>
 
 namespace fs_util {
 
@@ -113,6 +115,39 @@ bool writeJson(fs::FS &fs, const String &path, const JsonDocument &doc) {
     if (!ok && fs.exists(path)) // keep the temp file if the old one is already gone
         fs.remove(tmpPath);
     return ok;
+}
+
+bool readJson(fs::FS &fs, const String &path, JsonDocument &doc) {
+    File file = fs.open(path, "r");
+    if (!file)
+        return false;
+    // By size: reading a cut-off file as a stream waits a second for the rest.
+    std::vector<uint8_t> text(file.size());
+    const size_t length = text.empty() ? 0 : file.read(text.data(), text.size());
+    file.close();
+    return length > 0 && !deserializeJson(doc, text.data(), length);
+}
+
+void finishWrites(fs::FS &fs, const String &dir) {
+    std::vector<String> names;
+    File root = fs.open(dir);
+    if (root && root.isDirectory()) {
+        for (File file = root.openNextFile(); file; file = root.openNextFile()) {
+            const String name = baseName(file.name());
+            if (!file.isDirectory() && name.endsWith(".json.tmp") && !isHiddenPath(name))
+                names.push_back(name);
+            file.close();
+        }
+    }
+    root.close();
+    for (const String &name : names) {
+        const String tmpPath = dir + "/" + name;
+        const String path = tmpPath.substring(0, tmpPath.lastIndexOf('.'));
+        JsonDocument doc(&psramAllocator);
+        // The old file is only removed after the new one was written completely.
+        if (fs.exists(path) || !readJson(fs, tmpPath, doc) || !fs.rename(tmpPath, path))
+            fs.remove(tmpPath);
+    }
 }
 
 } // namespace fs_util

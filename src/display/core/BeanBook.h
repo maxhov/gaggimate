@@ -7,8 +7,7 @@
 #include <mutex>
 
 constexpr size_t MAX_BEANS = 20;
-constexpr uint32_t NO_SHOT = UINT32_MAX; // shots are numbered from 0
-constexpr uint8_t MAX_REVIEW_ASKS = 2;   // after the shot, and once more after the next wake-up
+constexpr uint8_t MAX_REVIEW_ASKS = 2; // after the shot, and once more after the next wake-up
 
 // The bags of beans with their recipes: what is in use, what the reviews changed, and which shot still waits for one.
 // Knows nothing about the machine. Every function may be called from any task.
@@ -28,6 +27,7 @@ class BeanBook {
     struct Result {
         bool found = false;    // the recipe still exists
         bool outdated = false; // it changed since the shot, so the review only counts as a note
+        bool failed = false;   // it could not be stored, so nothing changed and the review can be done again
         learning::Outcome outcome = learning::Outcome::KEEP;
         learning::Step step = learning::Step::NONE;
         learning::Values before;

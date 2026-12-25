@@ -5,6 +5,7 @@ import test from 'node:test';
 const { describeChange, findMistake, findRecipe, grindOf, newBag, suggestProfile, withProfile } =
   await import('../src/pages/Beans/recipes.js');
 const { askBeans, beansState } = await import('../src/services/beans.js');
+const { machine } = await import('../src/services/ApiService.js');
 
 const PROFILES = [
   { id: 'flush', label: 'Flush', utility: true },
@@ -106,4 +107,12 @@ test('a refusal still shows the newest beans', async () => {
   const api = { request: async () => ({ ...answer, error: 'Changed in the meantime' }) };
   await assert.rejects(askBeans(api, 'save', { beans: {} }), /Changed in the meantime/);
   assert.deepEqual(beansState.value, answer);
+});
+
+test('after a lost connection the beans count as old on every page', () => {
+  machine.value = { ...machine.value, connected: true };
+  beansState.value = { version: 1, beans: [], active: null, pending: null, grinder: { step: 1 } };
+  machine.value = { ...machine.value, connected: false };
+  machine.value = { ...machine.value, connected: true };
+  assert.equal(beansState.value.version, null); // the number starts over when the machine restarts
 });

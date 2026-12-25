@@ -18,6 +18,7 @@ using learning::Strength;
 using learning::Taste;
 
 static int nextId;
+static uint32_t nextShot; // set in a test with several shots with one recipe; 0 = the number follows from the recipe
 String generateShortID(uint8_t) { return "bag" + String(++nextId); }
 
 static const char *const PERU = R"({"name":" Peru ","roast":"medium","grind":4.6,"drinks":[
@@ -36,6 +37,7 @@ static void restart() {
 
 void setUp() {
     nextId = 0;
+    nextShot = 0;
     std::filesystem::remove_all("sim_data"); // in the temp folder from main()
     LittleFS.begin();
     restart();
@@ -65,7 +67,7 @@ static BeanDrink drink(const BeanBook::Selection &recipe = ESPRESSO) {
 
 static BeanBook::Result review(Taste taste, Strength strength, uint32_t rev, const BeanBook::Selection &recipe = ESPRESSO) {
     BeanBook::Review shot;
-    shot.shot = 100 + rev;
+    shot.shot = nextShot > 0 ? nextShot++ : 100 + rev;
     shot.recipe = recipe;
     shot.rev = rev;
     shot.facts.seconds = 30;
@@ -186,6 +188,60 @@ void test_worse_goes_back_and_tries_something_else() {
     reviewNow(Taste::GOOD, Strength::GOOD);
     TEST_ASSERT_FALSE(drink().advice.active);
     TEST_ASSERT_EQUAL(0, drink().failed);
+}
+
+void test_one_bad_shot_does_not_take_back_a_change_that_was_good() {
+    save(PERU);
+    nextShot = 1;
+    reviewNow(Taste::GOOD, Strength::WEAK); // 33 g
+    reviewNow(Taste::GOOD, Strength::GOOD);
+    restart(); // still known tomorrow
+    const auto result = reviewNow(Taste::SOUR, Strength::WEAK);
+    assertOutcome(Outcome::ADJUST, result);
+    TEST_ASSERT_EQUAL_FLOAT(33, drink().yield);
+    TEST_ASSERT_EQUAL(0, drink().failed);
+}
+
+void test_thinking_again_about_a_shot_does_not_prove_the_change() {
+    save(PERU);
+    nextShot = 1;
+    reviewNow(Taste::GOOD, Strength::WEAK); // 33 g
+    reviewNow(Taste::GOOD, Strength::GOOD); // tapped the wrong button
+    nextShot = 2;
+    assertOutcome(Outcome::REVERT, reviewNow(Taste::SOUR, Strength::WEAK));
+    TEST_ASSERT_EQUAL_FLOAT(36, drink().yield);
+}
+
+void test_a_review_that_could_not_be_stored_can_be_done_again() {
+    save(PERU);
+    LittleFS.mkdir("/b/bag1.json.tmp"); // no file can be written there
+    const auto result = reviewNow(Taste::GOOD, Strength::WEAK);
+    TEST_ASSERT_TRUE(result.failed);
+    TEST_ASSERT_EQUAL_FLOAT(36, drink().yield);
+    LittleFS.rmdir("/b/bag1.json.tmp");
+    assertOutcome(Outcome::ADJUST, reviewNow(Taste::GOOD, Strength::WEAK));
+    TEST_ASSERT_EQUAL_FLOAT(33, drink().yield);
+}
+
+// On an SD card the old file is removed just before the new one gets its name.
+void test_a_save_that_was_cut_off_is_finished_at_the_next_start() {
+    save(PERU);
+    book->select(CAPPUCCINO);
+    LittleFS.rename("/b/bag1.json", "/b/bag1.json.tmp");
+    LittleFS.rename("/b/state.json", "/b/state.json.tmp");
+    File half = LittleFS.open("/b/half.json.tmp", "w"); // cut off earlier, while writing
+    half.print("{\"name\":");
+    half.close();
+    restart();
+    TEST_ASSERT_EQUAL(1, book->list().size());
+    TEST_ASSERT_TRUE(book->active() == CAPPUCCINO);
+    TEST_ASSERT_TRUE(LittleFS.exists("/b/bag1.json"));
+
+    File old = LittleFS.open("/b/bag1.json.tmp", "w"); // cut off before the old file was removed
+    old.print("{}");
+    old.close();
+    restart();
+    TEST_ASSERT_EQUAL_STRING("Peru", bean().name.c_str());
 }
 
 void test_grind_advice_counts_after_done() {
@@ -352,6 +408,13 @@ void test_the_display_writes_accents_without_them() {
     TEST_ASSERT_EQUAL_STRING("a", asciiText("a\xC3").c_str()); // cut off
 }
 
+void test_a_name_without_any_letter_the_display_has_gets_another() {
+    TEST_ASSERT_EQUAL_STRING("Beans", asciiName("コーヒー", "Beans").c_str());
+    TEST_ASSERT_EQUAL_STRING("Beans", asciiName("Кофе (бар)", "Beans").c_str());
+    TEST_ASSERT_EQUAL_STRING("No. 7", asciiName("№ No. 7", "Beans").c_str());
+    TEST_ASSERT_EQUAL_STRING("Cafe", asciiName("Café", "Beans").c_str());
+}
+
 int main() {
     char folder[] = "/tmp/gaggimate-beans-XXXXXX"; // never the simulator's own sim_data
     if (mkdtemp(folder) == nullptr)
@@ -366,6 +429,10 @@ int main() {
     RUN_TEST(test_a_page_from_before_an_undo_cannot_bring_the_change_back);
     RUN_TEST(test_only_shots_with_the_current_recipe_count);
     RUN_TEST(test_worse_goes_back_and_tries_something_else);
+    RUN_TEST(test_one_bad_shot_does_not_take_back_a_change_that_was_good);
+    RUN_TEST(test_thinking_again_about_a_shot_does_not_prove_the_change);
+    RUN_TEST(test_a_review_that_could_not_be_stored_can_be_done_again);
+    RUN_TEST(test_a_save_that_was_cut_off_is_finished_at_the_next_start);
     RUN_TEST(test_grind_advice_counts_after_done);
     RUN_TEST(test_a_grind_that_made_it_worse_is_advised_back);
     RUN_TEST(test_a_drink_can_have_its_own_grind);
@@ -377,6 +444,7 @@ int main() {
     RUN_TEST(test_the_recipe_changes_a_copy_of_the_profile);
     RUN_TEST(test_only_a_ratio_depends_on_the_weighed_dose);
     RUN_TEST(test_the_display_writes_accents_without_them);
+    RUN_TEST(test_a_name_without_any_letter_the_display_has_gets_another);
     const int failures = UNITY_END();
     std::filesystem::current_path("/");
     std::filesystem::remove_all(folder);

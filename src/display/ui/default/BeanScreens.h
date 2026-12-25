@@ -21,8 +21,8 @@ class BeanScreens {
     bool openPicker();
     bool isOpen() const { return view != View::NONE; }
     void updateStopHint(bool chartMode);
-    // Name of the bag in use, or nullptr.
-    const char *beanName() const { return current.name.isEmpty() ? nullptr : current.name.c_str(); }
+    // Name of the bag in use, or nullptr. While a cleaning profile is selected the next brew is not coffee.
+    const char *beanName() const;
 
   private:
     enum class View : uint8_t { NONE, PICKER, REVIEW, GRIND, MESSAGE };

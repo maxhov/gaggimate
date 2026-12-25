@@ -27,7 +27,7 @@ An empty bag is put away and keeps its settings.
 
 **Using a recipe** changes only the copy of the profile in memory: all temperatures shift by the same amount and all
 weight targets scale to the recipe's weight. Saving on the display's settings screen saves to the recipe. Selecting
-another normal profile stops using the bag; cleaning profiles do not.
+another normal profile stops using the bag; cleaning profiles do not, but the display then shows the cleaning profile.
 
 **Review:** Sour / Good / Bitter and Weak / Good / Strong. It appears after the shot. "Later" asks once more after the next
 wake-up; after that it is only on the web page. An unreviewed shot changes nothing.
@@ -47,7 +47,7 @@ wake-up; after that it is only on the web page. An unreviewed shot changes nothi
 
 - Steps: 1 °C, 2 to 3 g, one grinder step. A step straight back on the same setting is half as big.
 - Limits: 3 °C from where you started, 1.5 to 2.5 times the dose.
-- Worse than before the last change: that change is taken back.
+- Worse than before the last change: that change is taken back, unless another shot already showed that it was not worse.
 - A grind step is advice, shown right after the review, and only counts after "Done". "Later" keeps it waiting.
 - A shot counts once (a review that changed nothing may be redone), and only if the recipe is still the one it was made with.
 - A shot does not count when it was more than 2 °C too cold on average or was stopped too early.

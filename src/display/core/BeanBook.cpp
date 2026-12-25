@@ -25,16 +25,6 @@ float amountOf(const BeanChange &change) {
     }
 }
 
-bool readJson(fs::FS &fs, const String &path, JsonDocument &doc) {
-    File file = fs.open(path, "r");
-    if (!file)
-        return false;
-    // By size: reading a cut-off file as a stream waits a second for the rest.
-    std::vector<uint8_t> text(file.size());
-    const size_t length = text.empty() ? 0 : file.read(text.data(), text.size());
-    file.close();
-    return length > 0 && !deserializeJson(doc, text.data(), length);
-}
 } // namespace
 
 void BeanBook::begin(fs::FS *fileSystem, const String &directory) {
@@ -44,6 +34,7 @@ void BeanBook::begin(fs::FS *fileSystem, const String &directory) {
     beans.clear();
     if (!fs->exists(dir))
         fs->mkdir(dir);
+    fs_util::finishWrites(*fs, dir);
 
     std::vector<String> paths;
     File root = fs->open(dir);
@@ -61,7 +52,7 @@ void BeanBook::begin(fs::FS *fileSystem, const String &directory) {
     for (const String &path : paths) {
         JsonDocument doc(&psramAllocator);
         Bean loaded;
-        if (beans.size() < MAX_BEANS && readJson(*fs, path, doc) && parseBean(doc.as<JsonObjectConst>(), loaded) &&
+        if (beans.size() < MAX_BEANS && fs_util::readJson(*fs, path, doc) && parseBean(doc.as<JsonObjectConst>(), loaded) &&
             path == dir + "/" + loaded.id + ".json")
             beans.push_back(std::move(loaded));
         else
@@ -69,7 +60,7 @@ void BeanBook::begin(fs::FS *fileSystem, const String &directory) {
     }
 
     JsonDocument state(&psramAllocator);
-    if (readJson(*fs, dir + STATE_FILE, state)) {
+    if (fs_util::readJson(*fs, dir + STATE_FILE, state)) {
         selected = {state["bean"] | "", state["drink"] | ""};
         waiting.shot = state["pending"]["shot"] | NO_SHOT;
         waiting.recipe = {state["pending"]["bean"] | "", state["pending"]["drink"] | ""};
@@ -349,7 +340,8 @@ BeanBook::Result BeanBook::review(const Review &review) {
     const bool hasPrevious = !drink.log.empty() && drink.log[0].revAfter == drink.rev && !drink.log[0].revert;
     const BeanChange previous = hasPrevious ? drink.log[0] : BeanChange{};
     if (hasPrevious)
-        input.previous = {previous.step, amountOf(previous), learning::problems(previous.taste, previous.strength)};
+        input.previous = {previous.step, amountOf(previous), learning::problems(previous.taste, previous.strength),
+                          previous.provenBy != NO_SHOT && previous.provenBy != review.shot};
 
     const learning::Decision decision = learning::decide(input);
     result.outcome = decision.outcome;
@@ -366,9 +358,15 @@ BeanBook::Result BeanBook::review(const Review &review) {
     change.revBefore = drink.rev;
     change.failedBefore = drink.failed;
 
+    if (decision.outcome == Outcome::TOO_COLD || decision.outcome == Outcome::TOO_SHORT)
+        return result;
+    const bool proves = hasPrevious && previous.provenBy == NO_SHOT && decision.outcome != Outcome::REVERT;
+    if (proves)
+        drink.log[0].provenBy = review.shot;
+
     switch (decision.outcome) {
     case Outcome::KEEP:
-        if (drink.failed == 0 && !drink.advice.active)
+        if (!proves && drink.failed == 0 && !drink.advice.active)
             return result;
         drink.failed = 0;
         drink.advice.active = false;
@@ -397,9 +395,11 @@ BeanBook::Result BeanBook::review(const Review &review) {
         }
         break;
     default:
-        return result;
+        if (!proves)
+            return result;
     }
     if (!store(changed)) {
+        result.failed = true;
         result.outcome = Outcome::KEEP;
         result.step = Step::NONE;
         result.after = result.before;

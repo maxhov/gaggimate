@@ -13,6 +13,7 @@ ProfileManager::ProfileManager(fs::FS *fs, String dir, Settings &settings, Plugi
 
 void ProfileManager::setup() {
     ensureDirectory();
+    fs_util::finishWrites(*_fs, _dir);
     // Created up front so listing it later never takes the noisy missing-path fallback in the Arduino VFS.
     if (!_fs->exists(profile_image::DIR))
         _fs->mkdir(profile_image::DIR);

@@ -17,6 +17,8 @@ USE, LATER, OK, DONE, UNDO = at(0, 126), at(0, 166), at(0, 104), at(82, 104), at
 SOUR, GOOD_TASTE, WEAK = at(-134, -52), at(0, -52), at(-134, 72)
 WARMER, SAVE, SAVE_AS_NEW = at(80, -54), at(-100, 130), at(97, 130)
 
+PROFILE_NAME = (0.25, 0.36, 0.75, 0.62)  # left, top, right and bottom of what the Brew screen tells about the profile
+
 SETTINGS_WITH_SCALE, NO_WEIGHT = at(160, 10), at(140, 16)
 
 
@@ -151,6 +153,40 @@ class BeansTest(unittest.TestCase):
         self.assertTrue(wait_for(lambda: sim.state()["target"] == 93))
         self.assertIsNone(self.ask("list")["active"])
 
+    def test_removing_the_drink_in_use_loads_the_profile_as_it_was(self):
+        sim = self.simulator()
+        self.ask("select", **self.espresso)
+        self.to_brew()
+        self.assertTrue(wait_for(lambda: sim.state()["target"] == 92))
+        bean = self.ask("list")["beans"][0]
+        self.assertIsNone(self.ask("save", beans={**bean, "drinks": bean["drinks"][1:]})["active"])
+        self.assertTrue(wait_for(lambda: sim.state()["target"] == 93))
+
+    def test_a_review_keeps_what_was_not_saved_yet(self):
+        sim = self.simulator()
+        self.ask("select", **self.espresso)
+        self.to_brew()
+        self.assertTrue(wait_for(lambda: sim.state()["target"] == 92))
+        sim.state({"tp": "req:raise-temp"})
+        self.assertTrue(wait_for(lambda: sim.state()["target"] == 93))
+        self.shot()
+        self.ask("review", shot=0, taste="balanced", strength="balanced")
+        old = self.ask("save", beans={**self.ask("list")["beans"][0], "id": "", "archived": True})["id"]
+        self.ask("save", beans={**next(b for b in self.ask("list")["beans"] if b["id"] == old), "name": "Old"})
+        time.sleep(1)
+        self.assertEqual(93, sim.state()["target"])
+
+    def test_the_brew_screen_shows_the_cleaning_profile(self):
+        sim = self.simulator()
+        self.ask("select", **self.espresso)
+        self.to_brew()
+        sim.request("profiles:select", id="flush")
+        time.sleep(1.5)
+        with_beans = sim.pixels(*PROFILE_NAME)
+        self.ask("select", bean="", drink="")
+        time.sleep(1.5)
+        self.assertEqual(sim.pixels(*PROFILE_NAME), with_beans)
+
     def test_the_bags_move_along_to_a_new_sd_card(self):
         sim = self.simulator()
         sim.stop()
@@ -166,6 +202,12 @@ class BeansTest(unittest.TestCase):
         self.assertIn("error", sim.request("beans:review", shot=0, taste="sour", strength="strong"))  # more in the cup
         self.assertEqual(39, self.drink()["yield"])
         self.assertTrue(wait_for(lambda: sim.state()["weight"] == 39))
+        # It can be done again, but teaches the machine only once
+        self.assertEqual(0, self.ask("list")["pending"]["shot"])
+        os.chmod(os.path.join(sim.folder, "sim_data/littlefs/h/000000.json"), 0o644)
+        self.assertTrue(self.ask("review", shot=0, taste="sour", strength="strong")["result"]["outdated"])
+        self.assertIsNone(self.ask("list")["pending"])
+        self.assertEqual(39, self.drink()["yield"])
 
     def test_a_removed_weight_does_not_empty_the_recipe(self):
         sim = self.simulator()

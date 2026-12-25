@@ -1,9 +1,15 @@
+import { computed } from '@preact/signals';
 import { Trans, useLingui } from '@lingui/react/macro';
 import Card from '../../components/Card.jsx';
+import { machine } from '../../services/ApiService.js';
 import { useBeans } from '../../services/beans.js';
 import { useProfileList } from '../../services/hooks.js';
+import { isSystemProfile } from '../../utils/systemProfiles.js';
 import { Choices, GrindAdvice, LastShotReview, useRefusalText } from '../Beans/parts.jsx';
 import { findRecipe, grindOf, shortNumber } from '../Beans/recipes.js';
+
+// The next brew is not coffee, so the recipe would be misleading.
+const cleaning = computed(() => isSystemProfile(machine.value.status.selectedProfileId));
 
 /** The beans in use, and the review of the last shot. Not there without bags of beans. */
 export function BeansCard() {
@@ -46,7 +52,7 @@ export function BeansCard() {
             {recipe ? <Trans>Change</Trans> : <Trans>Choose</Trans>}
           </a>
         </div>
-        {recipe && (
+        {recipe && !cleaning.value && (
           <>
             <div className='flex-1 basis-64'>
               <Choices

@@ -1,4 +1,4 @@
-import { computed, signal } from '@preact/signals';
+import { computed, effect, signal } from '@preact/signals';
 import { useCallback, useContext, useEffect, useState } from 'preact/hooks';
 import { ApiServiceContext, machine } from './ApiService.js';
 
@@ -7,6 +7,13 @@ export const beansState = signal(null);
 
 const connected = computed(() => machine.value.connected);
 const machineVersion = computed(() => machine.value.status.beansVersion);
+
+// The number starts over when the machine restarts, which may happen while no page shows the beans.
+effect(() => {
+  if (connected.value) return;
+  const known = beansState.peek();
+  if (known) beansState.value = { ...known, version: null };
+});
 
 /** Sends a request about beans. Every answer, also a refusal, carries the new state. */
 export async function askBeans(apiService, name, values = {}) {
@@ -25,10 +32,7 @@ export function useBeans() {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let retry;
-    if (!online) {
-      // The number starts over when the machine restarts.
-      if (beansState.value) beansState.value = { ...beansState.value, version: null };
-    } else if (wanted !== undefined && beansState.value?.version !== wanted) {
+    if (online && wanted !== undefined && beansState.value?.version !== wanted) {
       askBeans(apiService, 'list').catch(error => {
         console.error('Failed to load beans:', error);
         retry = setTimeout(() => setAttempt(count => count + 1), 2000);

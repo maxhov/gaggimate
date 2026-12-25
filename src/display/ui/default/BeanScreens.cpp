@@ -51,6 +51,15 @@ String reviewText(Taste taste, Strength strength) {
     return first != nullptr ? first : second != nullptr ? second : "good";
 }
 
+String beanLabel(const Bean &bean) { return asciiName(bean.name, "Beans"); }
+
+String drinkLabel(const Bean &bean, const BeanDrink &drink) {
+    size_t number = 1;
+    for (; number < bean.drinks.size() && bean.drinks[number - 1].id != drink.id; number++) {
+    }
+    return asciiName(drink.name, "Drink " + String(number));
+}
+
 void setHidden(lv_obj_t *obj, bool hidden) {
     if (lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN) != hidden)
         (hidden ? lv_obj_add_flag : lv_obj_clear_flag)(obj, LV_OBJ_FLAG_HIDDEN);
@@ -61,6 +70,12 @@ void setText(lv_obj_t *label, const String &value) {
         lv_label_set_text(label, value.c_str());
 }
 } // namespace
+
+const char *BeanScreens::beanName() const {
+    if (current.name.isEmpty() || ProfileManager::isSystemProfile(controller->getSettings().getSelectedProfile()))
+        return nullptr;
+    return current.name.c_str();
+}
 
 bool BeanScreens::update(bool ready) {
     if (objects.brew_screen == nullptr)
@@ -114,7 +129,7 @@ void BeanScreens::refresh() {
     Bean bean;
     BeanDrink drink;
     if (book.find(book.active(), bean, drink))
-        current = {asciiText(bean.name), asciiText(drink.name), recipeText(bean, drink), drink.profileId, drink.yield};
+        current = {beanLabel(bean), drinkLabel(bean, drink), recipeText(bean, drink), drink.profileId, drink.yield};
 
     if (view == View::PICKER) {
         const String shown = page < bags.size() ? bags[page].id : String();
@@ -438,7 +453,7 @@ void BeanScreens::drawPicker() {
         return;
     }
     const Bean &bean = bags[page];
-    lv_obj_t *name = text(asciiText(bean.name), &lv_font_montserrat_24, -134, false, 330);
+    lv_obj_t *name = text(beanLabel(bean), &lv_font_montserrat_24, -134, false, 330);
     lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
     lv_obj_set_height(name, lv_font_montserrat_24.line_height);
     text(bean.roast == "light"  ? "Light roast"
@@ -450,7 +465,7 @@ void BeanScreens::drawPicker() {
     const bool twoRows = bean.drinks.size() > 2;
     for (size_t i = 0; i < bean.drinks.size(); i++) {
         const bool alone = i % 2 == 0 && i + 1 == bean.drinks.size();
-        button(asciiText(bean.drinks[i].name), DRINK + i,
+        button(drinkLabel(bean, bean.drinks[i]), DRINK + i,
                alone        ? 0
                : i % 2 == 0 ? -78
                             : 78,
@@ -482,7 +497,7 @@ void BeanScreens::drawReview() {
     BeanDrink drink;
     text("How was it?", &lv_font_montserrat_24, -178);
     if (Beans.getBook().find(recipe, bean, drink)) {
-        lv_obj_t *name = text(asciiText(bean.name) + DOT + asciiText(drink.name), &lv_font_montserrat_18, -146, true, 300);
+        lv_obj_t *name = text(beanLabel(bean) + DOT + drinkLabel(bean, drink), &lv_font_montserrat_18, -146, true, 300);
         lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
         lv_obj_set_height(name, lv_font_montserrat_18.line_height);
     }
