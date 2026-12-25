@@ -16,6 +16,7 @@
 #include <display/core/static_profiles.h>
 #include <display/core/zones.h>
 #include <display/plugins/AutoWakeupPlugin.h>
+#include <display/plugins/BeansPlugin.h>
 #include <display/plugins/BoilerFillPlugin.h>
 #include <display/plugins/CleaningSchedulePlugin.h>
 #include <display/plugins/LedControlPlugin.h>
@@ -121,6 +122,7 @@ void Controller::setup() {
     if (settings.isSmartDoseActive()) {
         pluginManager->registerPlugin(&SmartDose);
     }
+    pluginManager->registerPlugin(&Beans);
     pluginManager->registerPlugin(new LedControlPlugin());
     pluginManager->registerPlugin(new AutoWakeupPlugin());
     pluginManager->registerPlugin(new CleaningSchedulePlugin());
@@ -183,7 +185,7 @@ void Controller::seedSDCard() {
     if (marker)
         marker.close();
     bool ok = true;
-    for (const char *dir : {"/p", "/h", "/m"}) {
+    for (const char *dir : {"/p", "/h", "/m", "/b"}) {
         if (LittleFS.exists(dir))
             ok = fs_util::copyTree(LittleFS, SD_MMC, dir) && ok;
     }
@@ -1525,7 +1527,10 @@ void Controller::onOTAUpdate() {
     updating = true;
 }
 
-void Controller::onProfileSave() const { profileManager->saveProfile(profileManager->getSelectedProfile()); }
+void Controller::onProfileSave() const {
+    if (!Beans.saveAdjusted(profileManager->getSelectedProfile()))
+        profileManager->saveProfile(profileManager->getSelectedProfile());
+}
 
 void Controller::onProfileSaveAsNew() {
     Profile &profile = profileManager->getSelectedProfile();

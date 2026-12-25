@@ -6,6 +6,7 @@
 #include <display/core/Settings.h>
 #include <display/core/utils.h>
 #include <display/models/profile.h>
+#include <functional>
 
 // System profiles are seeded when missing, stay editable, live under utility and cannot be deleted.
 constexpr const char *BACKFLUSH_PROFILE_ID = "flush";
@@ -31,6 +32,8 @@ class ProfileManager {
     // Reads and validates a profile image; returns its RGB565 pixels in PSRAM (caller frees) or nullptr.
     uint8_t *loadProfileImage(const String &uuid);
     bool selectProfile(const String &uuid);
+    // Changes the loaded copy of every selected profile, for example to the recipe of the beans in use.
+    void setAdjuster(std::function<void(Profile &)> adjust) { adjuster = std::move(adjust); }
     Profile &getSelectedProfile();
     bool loadSelectedProfile(Profile &outProfile);
     std::vector<String> getFavoritedProfiles(bool validate = false);
@@ -40,6 +43,7 @@ class ProfileManager {
 
   private:
     Profile selectedProfile{};
+    std::function<void(Profile &)> adjuster;
     PluginManager *_plugin_manager;
     Settings &_settings;
     fs::FS *_fs;

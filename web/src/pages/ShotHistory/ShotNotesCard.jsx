@@ -2,6 +2,9 @@ import { useState, useEffect, useContext, useCallback } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { computed } from '@preact/signals';
 import { ApiServiceContext, machine } from '../../services/ApiService.js';
+import { askBeans } from '../../services/beans.js';
+import { ReviewResult } from '../Beans/parts.jsx';
+import { rebaseAnalyzerNotes } from '../ShotAnalyzer/services/analyzerNotesMerge.js';
 import { Spinner } from '../../components/Spinner.jsx';
 import { faEdit } from '@fortawesome/free-solid-svg-icons/faEdit';
 import { faSave } from '@fortawesome/free-solid-svg-icons/faSave';
@@ -22,6 +25,7 @@ export default function ShotNotesCard({ shot, onNotesUpdate, onNotesLoaded }) {
     ratio: '',
     grindSetting: '',
     balanceTaste: 'balanced',
+    strength: '',
     notes: '',
   });
 
@@ -40,6 +44,55 @@ export default function ShotNotesCard({ shot, onNotesUpdate, onNotesLoaded }) {
     return '';
   }, []);
 
+  // The notes as the machine has them now, with defaults for what is missing
+  const fetchNotes = async () => {
+    const response = await apiService.request({
+      tp: 'req:history:notes:get',
+      id: shot.id,
+    });
+    if (response.error) throw new Error(response.error);
+
+    let loadedNotes = {
+      id: shot.id,
+      rating: 0,
+      beanType: '',
+      doseIn: '',
+      doseOut: '',
+      ratio: '',
+      grindSetting: '',
+      balanceTaste: 'balanced',
+      strength: '',
+      notes: '',
+    };
+
+    if (response.notes && Object.keys(response.notes).length > 0) {
+      // Parse response.notes if it's a string
+      let parsedNotes = response.notes;
+      if (typeof response.notes === 'string') {
+        try {
+          parsedNotes = JSON.parse(response.notes);
+        } catch (e) {
+          console.warn('Failed to parse notes JSON:', e);
+          parsedNotes = {};
+        }
+      }
+
+      // Merge loaded notes with defaults
+      loadedNotes = { ...loadedNotes, ...parsedNotes, id: shot.id };
+    }
+
+    // Pre-populate doseOut with shot.volume if it's empty and shot.volume exists
+    if (!loadedNotes.doseOut && shot.volume) {
+      loadedNotes.doseOut = shot.volume.toFixed(1);
+    }
+
+    // Calculate ratio from loaded data
+    if (loadedNotes.doseIn && loadedNotes.doseOut) {
+      loadedNotes.ratio = calculateRatio(loadedNotes.doseIn, loadedNotes.doseOut);
+    }
+    return loadedNotes;
+  };
+
   // Load notes once per shot; after a lost connection, as soon as it is back
   const isConnected = connected.value;
   useEffect(() => {
@@ -49,51 +102,8 @@ export default function ShotNotesCard({ shot, onNotesUpdate, onNotesLoaded }) {
     const loadNotes = async () => {
       setLoadFailed(false);
       try {
-        const response = await apiService.request({
-          tp: 'req:history:notes:get',
-          id: shot.id,
-        });
+        const loadedNotes = await fetchNotes();
         if (cancelled) return;
-        if (response.error) throw new Error(response.error);
-
-        let loadedNotes = {
-          id: shot.id,
-          rating: 0,
-          beanType: '',
-          doseIn: '',
-          doseOut: '',
-          ratio: '',
-          grindSetting: '',
-          balanceTaste: 'balanced',
-          notes: '',
-        };
-
-        if (response.notes && Object.keys(response.notes).length > 0) {
-          // Parse response.notes if it's a string
-          let parsedNotes = response.notes;
-          if (typeof response.notes === 'string') {
-            try {
-              parsedNotes = JSON.parse(response.notes);
-            } catch (e) {
-              console.warn('Failed to parse notes JSON:', e);
-              parsedNotes = {};
-            }
-          }
-
-          // Merge loaded notes with defaults
-          loadedNotes = { ...loadedNotes, ...parsedNotes, id: shot.id };
-        }
-
-        // Pre-populate doseOut with shot.volume if it's empty and shot.volume exists
-        if (!loadedNotes.doseOut && shot.volume) {
-          loadedNotes.doseOut = shot.volume.toFixed(1);
-        }
-
-        // Calculate ratio from loaded data
-        if (loadedNotes.doseIn && loadedNotes.doseOut) {
-          loadedNotes.ratio = calculateRatio(loadedNotes.doseIn, loadedNotes.doseOut);
-        }
-
         setNotes(loadedNotes);
         setSavedNotes(loadedNotes);
         setInitialLoaded(true);
@@ -123,19 +133,36 @@ export default function ShotNotesCard({ shot, onNotesUpdate, onNotesLoaded }) {
     }
   }, [shot.id, notes.id]);
 
+  // A shot made with a bag of beans teaches the machine, once, as soon as its taste and strength are known.
+  const reviewBeans = async ({ bean, strength, balanceTaste }) => {
+    const changed = strength !== savedNotes.strength || balanceTaste !== savedNotes.balanceTaste;
+    if (!bean || bean.learned || !strength || !changed) return null;
+    const { result } = await askBeans(apiService, 'review', {
+      shot: Number(shot.id),
+      taste: balanceTaste,
+      strength,
+    });
+    return { learned: ['change', 'revert'].includes(result.outcome) && !result.outdated, result };
+  };
+
   const saveNotes = async () => {
     setLoading(true);
     try {
+      // The shot may have been reviewed on the display meanwhile, so only what was edited here changes.
+      const merged = rebaseAnalyzerNotes(savedNotes, notes, await fetchNotes());
       const response = await apiService.request({
         tp: 'req:history:notes:save',
         id: shot.id,
-        notes,
+        notes: merged,
       });
       if (response?.error) throw new Error(response.error);
-      setSavedNotes(notes);
+      const reviewed = await reviewBeans(merged);
+      const saved = reviewed ? { ...merged, bean: { ...merged.bean, ...reviewed } } : merged;
+      setNotes(saved);
+      setSavedNotes(saved);
       setIsEditing(false);
       if (onNotesUpdate) {
-        onNotesUpdate(notes);
+        onNotesUpdate(saved);
       }
     } catch (error) {
       console.error('Failed to save notes:', error);
@@ -194,6 +221,11 @@ export default function ShotNotesCard({ shot, onNotesUpdate, onNotesLoaded }) {
   };
 
   const ratioLabel = notes.ratio || '—';
+  const strengthLabels = {
+    weak: t({ message: 'Weak', context: 'strength of a shot' }),
+    balanced: t({ message: 'Good', context: 'strength of a shot' }),
+    strong: t({ message: 'Strong', context: 'strength of a shot' }),
+  };
   const tasteLabels = { bitter: t`Bitter`, balanced: t`Balanced`, sour: t`Sour` };
 
   // Don't render until initial load is complete
@@ -377,7 +409,36 @@ export default function ShotNotesCard({ shot, onNotesUpdate, onNotesLoaded }) {
             </div>
           )}
         </div>
+
+        {/* Strength */}
+        <div className='form-control'>
+          <label className='mb-2 block text-sm font-medium'>
+            <Trans>Strength</Trans>
+          </label>
+          {isEditing ? (
+            <select
+              className='select select-bordered w-full'
+              value={notes.strength}
+              onChange={e => handleInputChange('strength', e.target.value)}
+            >
+              <option value=''>—</option>
+              <option value='weak'>{strengthLabels.weak}</option>
+              <option value='balanced'>{strengthLabels.balanced}</option>
+              <option value='strong'>{strengthLabels.strong}</option>
+            </select>
+          ) : (
+            <div className='input input-bordered bg-base-200 w-full cursor-default'>
+              {strengthLabels[notes.strength] ?? '—'}
+            </div>
+          )}
+        </div>
       </div>
+
+      {notes.bean?.result && (
+        <p role='status' className='mt-4'>
+          <ReviewResult result={notes.bean.result} />
+        </p>
+      )}
 
       {/* Notes Text Area - Full Width */}
       <div className='form-control mt-6'>

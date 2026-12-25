@@ -32,6 +32,8 @@ const NotFound = lazy(() => import('./pages/_404.jsx').then(m => m.NotFound));
 const Settings = lazy(() => import('./pages/Settings/index.jsx').then(m => m.Settings));
 const ProfileList = lazy(() => import('./pages/ProfileList/index.jsx').then(m => m.ProfileList));
 const ProfileEdit = lazy(() => import('./pages/ProfileEdit/index.jsx').then(m => m.ProfileEdit));
+const Beans = lazy(() => import('./pages/Beans/index.jsx').then(m => m.Beans));
+const Bag = lazy(() => import('./pages/Beans/Bag.jsx').then(m => m.Bag));
 const ShotHistory = lazy(() => import('./pages/ShotHistory/index.jsx').then(m => m.ShotHistory));
 const ShotAnalyzer = lazy(() => import('./pages/ShotAnalyzer/index.jsx').then(m => m.ShotAnalyzer));
 const StatisticsPage = lazy(() =>
@@ -125,6 +127,8 @@ export function App() {
                         <Route path='/dashboard-settings' component={DashboardSettings} />
                         <Route path='/profiles' component={ProfileList} />
                         <Route path='/profiles/:id' component={ProfileEdit} />
+                        <Route path='/beans' component={Beans} />
+                        <Route path='/beans/:id' component={Bag} />
                         <Route path='/settings/:tab?' component={Settings} />
                         {isApp && <Route path='/app-settings' component={AppSettings} />}
                         {/* Legacy routes now live in settings tabs */}

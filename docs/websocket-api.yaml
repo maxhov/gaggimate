@@ -37,6 +37,7 @@ channels:
           - $ref: '#/components/messages/ProfilesFavoriteResponse'
           - $ref: '#/components/messages/ProfilesUnfavoriteResponse'
           - $ref: '#/components/messages/ProfilesReorderResponse'
+          - $ref: '#/components/messages/BeansResponse'
           - $ref: '#/components/messages/BrewConfirmEvent'
           - $ref: '#/components/messages/BrewConfirmCancelEvent'
           - $ref: '#/components/messages/ScaleScanCompleteEvent'
@@ -65,6 +66,7 @@ channels:
           - $ref: '#/components/messages/ProfilesFavoriteRequest'
           - $ref: '#/components/messages/ProfilesUnfavoriteRequest'
           - $ref: '#/components/messages/ProfilesReorderRequest'
+          - $ref: '#/components/messages/BeansRequest'
           - $ref: '#/components/messages/ProcessActivateRequest'
           - $ref: '#/components/messages/BrewConfirmCancelRequest'
           - $ref: '#/components/messages/FlushStartRequest'
@@ -87,6 +89,9 @@ components:
         tp:
           type: string
           enum: ['evt:status']
+        bv:
+          type: integer
+          description: Version of the bags of beans; when it changes, ask for them again with req:beans:list.
         ct:
           type: number
           description: Current temperature
@@ -465,6 +470,105 @@ components:
               type: string
             description: Full ordered list of profile IDs.
         required: [tp, order]
+
+    BeansRequest:
+      summary: Bags of beans with a recipe per drink. Every request is answered with a BeansResponse of the same name.
+      payload:
+        type: object
+        properties:
+          tp:
+            type: string
+            enum:
+              - req:beans:list
+              - req:beans:save
+              - req:beans:delete
+              - req:beans:select
+              - req:beans:grinder
+              - req:beans:review
+              - req:beans:undo
+              - req:beans:grind-done
+          rid:
+            type: string
+          beans:
+            type: object
+            description: >-
+              save: the whole bag as it was listed, without id for a new one. What the machine learned (log, advice,
+              rev) is ignored. Refused when lastRev is not the stored one.
+          id:
+            type: string
+            description: 'delete: the bag'
+          bean:
+            type: string
+            description: 'select, undo, grind-done: the bag. select with empty strings stops using beans.'
+          drink:
+            type: string
+            description: 'select, undo, grind-done: the drink within the bag'
+          step:
+            type: number
+            description: 'grinder: size of one step'
+          lowerIsFiner:
+            type: boolean
+            description: 'grinder: whether a lower number is finer'
+          shot:
+            type: integer
+            description: 'review: number of the shot'
+          taste:
+            type: string
+            enum: [sour, balanced, bitter]
+          strength:
+            type: string
+            enum: [weak, balanced, strong]
+        required: [tp]
+    BeansResponse:
+      payload:
+        type: object
+        properties:
+          tp:
+            type: string
+            description: res:beans:<name>
+          rid:
+            type: string
+          error:
+            type: string
+            description: Why the request was refused; the state below is still the current one.
+          version:
+            type: integer
+          beans:
+            type: array
+            items:
+              type: object
+          active:
+            type: object
+            nullable: true
+            description: Bag and drink in use, or null
+          pending:
+            type: object
+            nullable: true
+            description: The last shot, bag and drink when it still waits for a review, or null
+          grinder:
+            type: object
+          id:
+            type: string
+            description: 'save: the bag'
+          result:
+            type: object
+            description: 'review: what the machine did with it'
+            properties:
+              found:
+                type: boolean
+              outdated:
+                type: boolean
+              outcome:
+                type: string
+                enum: [keep, change, revert, check-puck, stuck, too-cold, too-short]
+              step:
+                type: string
+                enum: [none, finer, coarser, warmer, cooler, less, more]
+              before:
+                type: object
+              after:
+                type: object
+        required: [tp]
 
     ProfilesReorderResponse:
       payload:

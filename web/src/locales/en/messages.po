@@ -180,6 +180,10 @@ msgstr "A few profiles come pre-installed so you can start right away, from a cl
 msgid "A given alpha behaves faster in time at 80 SPS because it is applied more often. Tune the two alpha values independently for your installed sample rate. Changing sample rate resets both values to 0.80 at 10 SPS or 0.40 at 80 SPS as sensible starting points."
 msgstr "A given alpha behaves faster in time at 80 SPS because it is applied more often. Tune the two alpha values independently for your installed sample rate. Changing sample rate resets both values to 0.80 at 10 SPS or 0.40 at 80 SPS as sensible starting points."
 
+#: src/pages/Beans/index.jsx
+msgid "A lower number is finer"
+msgstr "A lower number is finer"
+
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Access Point Password"
 msgstr "Access Point Password"
@@ -225,6 +229,15 @@ msgstr "Add {label} to favorites"
 msgid "Add {name}"
 msgstr "Add {name}"
 
+#: src/pages/Beans/Bag.jsx
+#: src/pages/Beans/index.jsx
+msgid "Add a bag"
+msgstr "Add a bag"
+
+#: src/pages/Beans/Bag.jsx
+msgid "Add a drink"
+msgstr "Add a drink"
+
 #: src/app/MachineSetup.jsx
 msgid "Add machine by address"
 msgstr "Add machine by address"
@@ -261,6 +274,10 @@ msgstr "Add stop condition"
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "Add target"
 msgstr "Add target"
+
+#: src/pages/Beans/index.jsx
+msgid "Add the beans you have. The machine then remembers the best settings for each bag and learns from your reviews."
+msgstr "Add the beans you have. The machine then remembers the best settings for each bag and learns from your reviews."
 
 #: src/pages/ProfileList/index.jsx
 msgid "Add to favorites"
@@ -327,6 +344,10 @@ msgstr "All available metrics are visible."
 msgid "All available panels are visible."
 msgstr "All available panels are visible."
 
+#: src/pages/Beans/Bag.jsx
+msgid "All beans"
+msgstr "All beans"
+
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "All Metrics"
 msgstr "All Metrics"
@@ -338,6 +359,10 @@ msgstr "All nightly changes"
 #: src/pages/ShotHistory/index.jsx
 msgid "All Shots"
 msgstr "All Shots"
+
+#: src/pages/Beans/Bag.jsx
+msgid "All temperatures in the profile move along"
+msgstr "All temperatures in the profile move along"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Alt Relay / SSR2 Function"
@@ -602,14 +627,26 @@ msgstr "Basics"
 msgid "Bean Type"
 msgstr "Bean Type"
 
+#: src/components/Navigation.jsx
+#: src/pages/Beans/index.jsx
+#: src/pages/Home/BeansCard.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
 msgid "Beans"
 msgstr "Beans"
 
+#: src/pages/Beans/Bag.jsx
+msgid "Beans not found"
+msgstr "Beans not found"
+
+#: src/pages/Beans/parts.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Bitter"
 msgstr "Bitter"
+
+#: src/pages/Beans/parts.jsx
+msgid "Bitter and weak: water found an easy way through the coffee. Spread and tamp evenly. Nothing changes."
+msgstr "Bitter and weak: water found an easy way through the coffee. Spread and tamp evenly. Nothing changes."
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "BLDC Pump Settings"
@@ -775,6 +812,7 @@ msgstr "Can't reach {name}"
 #: src/app/MachineSetup.jsx
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/components/VisualizerUploadModal.jsx
+#: src/pages/Beans/Bag.jsx
 #: src/pages/SetupWizard/MachineStep.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 #: src/pages/ShotHistory/ConfirmDeleteModal.jsx
@@ -816,6 +854,10 @@ msgstr "Caution: pressurized hot water"
 msgid "celsius"
 msgstr "celsius"
 
+#: src/pages/Home/BeansCard.jsx
+msgid "Change"
+msgstr "Change"
+
 #: src/pages/ShotAnalyzer/components/shotChart/single/SingleShotMetricPreview.jsx
 msgid "Chart & Metrics"
 msgstr "Chart & Metrics"
@@ -828,6 +870,18 @@ msgstr "Chart First"
 #: src/pages/SetupWizard/index.jsx
 msgid "Check the connection to your machine and try again."
 msgstr "Check the connection to your machine and try again."
+
+#: src/pages/Home/BeansCard.jsx
+msgid "Choose"
+msgstr "Choose"
+
+#: src/pages/Beans/Bag.jsx
+msgid "Choose a profile"
+msgstr "Choose a profile"
+
+#: src/pages/Beans/Bag.jsx
+msgid "Choose a profile for every drink."
+msgstr "Choose a profile for every drink."
 
 #: src/app/ConnectionGate.jsx
 msgid "Choose another machine"
@@ -915,6 +969,23 @@ msgstr "Coefficients saved to machine: {newCoeffs}"
 msgctxt "theme"
 msgid "Coffee"
 msgstr "Coffee"
+
+#: src/pages/Beans/Bag.jsx
+msgid "Coffee in"
+msgstr "Coffee in"
+
+#: src/pages/Beans/Bag.jsx
+msgid "Coffee in must be between 1 and 40 g."
+msgstr "Coffee in must be between 1 and 40 g."
+
+#: src/pages/Beans/Bag.jsx
+#: src/pages/Beans/parts.jsx
+msgid "Coffee out"
+msgstr "Coffee out"
+
+#: src/pages/Beans/Bag.jsx
+msgid "Coffee out must be between 1 and 300 g."
+msgstr "Coffee out must be between 1 and 300 g."
 
 #: src/components/Navigation.jsx
 msgid "Collapse"
@@ -1099,6 +1170,10 @@ msgstr "Convergence Gain"
 msgid "Convert to Pro"
 msgstr "Convert to Pro"
 
+#: src/pages/Beans/parts.jsx
+msgid "Cooler"
+msgstr "Cooler"
+
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Could not delete calibration profile: {message}"
 msgstr "Could not delete calibration profile: {message}"
@@ -1159,6 +1234,10 @@ msgstr "Could not restore previous profile: {message}"
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Could not save the notes. Please try again."
 msgstr "Could not save the notes. Please try again."
+
+#: src/pages/Beans/parts.jsx
+msgid "Could not save the review. Please try again."
+msgstr "Could not save the review. Please try again."
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Couldn't connect to {errorAddress}"
@@ -1261,6 +1340,10 @@ msgstr "Daily average: <0>{dailyAvg} shots</0>"
 msgctxt "theme"
 msgid "Dark"
 msgstr "Dark"
+
+#: src/pages/Beans/parts.jsx
+msgid "Dark roast"
+msgstr "Dark roast"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Dark Theme"
@@ -1370,6 +1453,7 @@ msgstr "Define behavior for physical buttons when pressed. Make sure they are wi
 msgid "degrees Celsius"
 msgstr "degrees Celsius"
 
+#: src/pages/Beans/Bag.jsx
 #: src/pages/ProfileList/index.jsx
 #: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
 #: src/pages/ShotHistory/HistoryCard.jsx
@@ -1562,6 +1646,7 @@ msgid "Do you really want to export all {count} filtered shots? (Shots are downl
 msgstr "Do you really want to export all {count} filtered shots? (Shots are downloaded individually, one after the other.)"
 
 #: src/components/PumpFlowCalibration/Footer.jsx
+#: src/pages/Beans/parts.jsx
 #: src/pages/SetupWizard/index.jsx
 msgid "Done"
 msgstr "Done"
@@ -1613,6 +1698,11 @@ msgstr "Drag disabled on search result"
 #: src/pages/ProfileList/index.jsx
 msgid "Drag to reorder"
 msgstr "Drag to reorder"
+
+#: src/pages/Beans/Bag.jsx
+#: src/pages/Home/BeansCard.jsx
+msgid "Drink"
+msgstr "Drink"
 
 #: src/pages/ShotAnalyzer/components/library/AnalyzerPanelSlot.jsx
 msgid "Drop shot or profile JSON here"
@@ -2247,6 +2337,14 @@ msgstr "Generate draws a picture from the saved profile."
 msgid "GIF images are not supported. Please use PNG, JPEG, WebP or BMP."
 msgstr "GIF images are not supported. Please use PNG, JPEG, WebP or BMP."
 
+#: src/pages/Beans/Bag.jsx
+msgid "Give every drink a name."
+msgstr "Give every drink a name."
+
+#: src/pages/Beans/Bag.jsx
+msgid "Give the beans a name."
+msgstr "Give the beans a name."
+
 #: src/pages/Statistics/components/statisticsView/StatisticsDetailSection.jsx
 msgid "Global metric averages"
 msgstr "Global metric averages"
@@ -2256,6 +2354,17 @@ msgid "Go Home"
 msgstr "Go Home"
 
 #: src/pages/SetupWizard/WifiStep.jsx
+msgid "Good"
+msgstr "Good"
+
+#: src/pages/Beans/parts.jsx
+#: src/pages/ShotHistory/ShotNotesCard.jsx
+msgctxt "strength of a shot"
+msgid "Good"
+msgstr "Good"
+
+#: src/pages/Beans/parts.jsx
+msgctxt "taste of a shot"
 msgid "Good"
 msgstr "Good"
 
@@ -2269,6 +2378,7 @@ msgstr "grams"
 msgid "grams per second"
 msgstr "grams per second"
 
+#: src/pages/Home/BeansCard.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
 msgid "Grind"
 msgstr "Grind"
@@ -2289,9 +2399,21 @@ msgctxt "relay function"
 msgid "Grind"
 msgstr "Grind"
 
+#: src/pages/Beans/parts.jsx
+msgid "Grind coarser"
+msgstr "Grind coarser"
+
+#: src/pages/Beans/parts.jsx
+msgid "Grind finer"
+msgstr "Grind finer"
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Grind once with GbS to see which recipe number your grinder reports."
 msgstr "Grind once with GbS to see which recipe number your grinder reports."
+
+#: src/pages/Beans/Bag.jsx
+msgid "Grind setting"
+msgstr "Grind setting"
 
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Grind Setting"
@@ -2440,6 +2562,14 @@ msgstr "Hostname"
 msgid "How many ml/s to pump into the boiler during steaming"
 msgstr "How many ml/s to pump into the boiler during steaming"
 
+#: src/pages/Beans/index.jsx
+msgid "How much the grind setting changes in one step of advice"
+msgstr "How much the grind setting changes in one step of advice"
+
+#: src/pages/Beans/parts.jsx
+msgid "How was your last shot?"
+msgstr "How was your last shot?"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "HX711 Sample Rate"
 msgstr "HX711 Sample Rate"
@@ -2471,6 +2601,10 @@ msgstr "Idle Filter Alpha"
 #: src/pages/SetupWizard/index.jsx
 msgid "If it can't connect, GaggiMate opens its own network again so you can correct the password in the settings."
 msgstr "If it can't connect, GaggiMate opens its own network again so you can correct the password in the settings."
+
+#: src/pages/Beans/parts.jsx
+msgid "Ignore"
+msgstr "Ignore"
 
 #: src/utils/warnings.js
 msgctxt "warning level"
@@ -2531,6 +2665,14 @@ msgstr "Importing"
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Importing shot or profile"
 msgstr "Importing shot or profile"
+
+#: src/pages/Home/BeansCard.jsx
+msgid "In"
+msgstr "In"
+
+#: src/pages/Beans/index.jsx
+msgid "in use"
+msgstr "in use"
 
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Include legend"
@@ -2609,6 +2751,10 @@ msgstr "Invalid value for {field}: {valueError}"
 msgid "iOS only lets GaggiMate stay connected to your machines while the app is open. Notifications stop a few seconds after you switch to another app or lock your phone."
 msgstr "iOS only lets GaggiMate stay connected to your machines while the app is open. Notifications stop a few seconds after you switch to another app or lock your phone."
 
+#: src/pages/Beans/parts.jsx
+msgid "Keep it like this. Nothing changes."
+msgstr "Keep it like this. Nothing changes."
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Keep selected profile"
 msgstr "Keep selected profile"
@@ -2645,6 +2791,10 @@ msgstr "Last week"
 msgid "Last: {lastTime} · {shotsSince, plural, one {# shot since} other {# shots since}}"
 msgstr "Last: {lastTime} · {shotsSince, plural, one {# shot since} other {# shots since}}"
 
+#: src/pages/Beans/Bag.jsx
+msgid "Leave empty to use the setting of the bag"
+msgstr "Leave empty to use the setting of the bag"
+
 #: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
 msgid "Length (Long)"
 msgstr "Length (Long)"
@@ -2667,6 +2817,10 @@ msgstr "Lets an E64 WS start shots with its knob and dial in its grind from the 
 msgctxt "theme"
 msgid "Light"
 msgstr "Light"
+
+#: src/pages/Beans/parts.jsx
+msgid "Light roast"
+msgstr "Light roast"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Light Theme"
@@ -2956,6 +3110,10 @@ msgstr "Maximum Pump Power (0 - 1)"
 msgid "MediaRecorder is not supported in this browser."
 msgstr "MediaRecorder is not supported in this browser."
 
+#: src/pages/Beans/parts.jsx
+msgid "Medium roast"
+msgstr "Medium roast"
+
 #: src/pages/Statistics/components/PhaseStatistics.jsx
 msgid "Metric"
 msgstr "Metric"
@@ -3086,6 +3244,7 @@ msgstr "Must be larger than the distance to the fill line."
 msgid "Must match the physical RATE-jumper configuration on the HX711 board. This setting does not switch the RATE pin."
 msgstr "Must match the physical RATE-jumper configuration on the HX711 board. This setting does not switch the RATE pin."
 
+#: src/pages/Beans/Bag.jsx
 #: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
 msgid "Name"
 msgstr "Name"
@@ -3113,6 +3272,10 @@ msgstr "Name for new Preset:"
 #: src/components/MachineProfileControl.jsx
 msgid "Name for the exported configuration"
 msgstr "Name for the exported configuration"
+
+#: src/pages/Beans/Bag.jsx
+msgid "Name on the display"
+msgstr "Name on the display"
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
@@ -3157,6 +3320,10 @@ msgstr "Next"
 msgid "Next shot"
 msgstr "Next shot"
 
+#: src/pages/Beans/parts.jsx
+msgid "Next time"
+msgstr "Next time"
+
 #: src/app/AppSettings.jsx
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgctxt "update channel"
@@ -3192,6 +3359,10 @@ msgstr "No image"
 #: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
 msgid "No items found."
 msgstr "No items found."
+
+#: src/pages/Beans/parts.jsx
+msgid "No more small steps to try. Another profile may suit these beans better."
+msgstr "No more small steps to try. Another profile may suit these beans better."
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "No more types available"
@@ -3294,6 +3465,10 @@ msgctxt "relay function"
 msgid "None"
 msgstr "None"
 
+#: src/pages/Home/BeansCard.jsx
+msgid "None selected"
+msgstr "None selected"
+
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Not connected"
 msgstr "Not connected"
@@ -3352,6 +3527,10 @@ msgstr "Notes for shot #{shotId} could not be loaded. Nothing was overwritten. C
 msgid "Notes for shot #{shotId} could not be saved. Check the connection and reopen that shot before editing again."
 msgstr "Notes for shot #{shotId} could not be saved. Check the connection and reopen that shot before editing again."
 
+#: src/pages/Beans/Bag.jsx
+msgid "Nothing yet. Review a shot and the changes appear here."
+msgstr "Nothing yet. Review a shot and the changes appear here."
+
 #: src/app/AppSettings.jsx
 msgid "Notifications"
 msgstr "Notifications"
@@ -3374,6 +3553,7 @@ msgstr "Off"
 msgid "Official"
 msgstr "Official"
 
+#: src/pages/Beans/parts.jsx
 #: src/pages/Home/cards/MachineLevelsCard.jsx
 #: src/utils/metricDefinitions.js
 msgid "OK"
@@ -3398,6 +3578,10 @@ msgstr "On steam deactivate (s)"
 #: src/app/MachineSetup.jsx
 msgid "On this network"
 msgstr "On this network"
+
+#: src/pages/Beans/index.jsx
+msgid "One small step"
+msgstr "One small step"
 
 #: src/pages/ShotAnalyzer/components/library/libraryImport.js
 msgid "Only profile files can be imported in the profile field."
@@ -3486,6 +3670,14 @@ msgstr "Or every"
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Other network…"
 msgstr "Other network…"
+
+#: src/pages/Home/BeansCard.jsx
+msgid "Out"
+msgstr "Out"
+
+#: src/pages/Beans/Bag.jsx
+msgid "Own grind setting"
+msgstr "Own grind setting"
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "Pack to top"
@@ -3893,6 +4085,7 @@ msgstr "Processing shot history files ({current}/{total})"
 msgid "profile"
 msgstr "profile"
 
+#: src/pages/Beans/Bag.jsx
 #: src/pages/Home/cards/ProfileCard.jsx
 #: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
 #: src/pages/Statistics/components/ProfileGroupTable.jsx
@@ -4160,6 +4353,11 @@ msgstr "Pumped Water Stop"
 msgid "Pumped-water target"
 msgstr "Pumped-water target"
 
+#: src/pages/Beans/Bag.jsx
+#: src/pages/Beans/index.jsx
+msgid "Put away"
+msgstr "Put away"
+
 #: src/pages/Statistics/utils/statisticsSearchDsl.js
 msgid "Query clause {clauseNumber}: {valueError}"
 msgstr "Query clause {clauseNumber}: {valueError}"
@@ -4241,6 +4439,10 @@ msgstr "Ready to brew"
 msgid "Ready to steam, open wand"
 msgstr "Ready to steam, open wand"
 
+#: src/pages/Beans/Bag.jsx
+msgid "Really delete, with all it learned?"
+msgstr "Really delete, with all it learned?"
+
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Rebuild Shot History"
 msgstr "Rebuild Shot History"
@@ -4314,6 +4516,10 @@ msgstr "Remove target"
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Remove the portafilter and place a cup under the group head: hot water comes out of the group head when the valve opens. Keep your hands clear."
 msgstr "Remove the portafilter and place a cup under the group head: hot water comes out of the group head when the valve opens. Keep your hands clear."
+
+#: src/pages/Beans/Bag.jsx
+msgid "Remove this drink"
+msgstr "Remove this drink"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Removing calibration profile..."
@@ -4443,6 +4649,10 @@ msgstr "REVIEW PHASE {phaseNumber}"
 msgid "Review the stop reason for this phase. The algorithm was only able to identify it after several intermediate calculations."
 msgstr "Review the stop reason for this phase. The algorithm was only able to identify it after several intermediate calculations."
 
+#: src/pages/Beans/Bag.jsx
+msgid "Roast"
+msgstr "Roast"
+
 #: src/pages/Statistics/components/StatisticsSearchHelp.jsx
 msgid "Rules are separated with <0>;</0>. Visual filters and DSL are combined with AND."
 msgstr "Rules are separated with <0>;</0>. Visual filters and DSL are combined with AND."
@@ -4491,6 +4701,7 @@ msgid "Saturday"
 msgstr "Saturday"
 
 #: src/app/MachineSetup.jsx
+#: src/pages/Beans/Bag.jsx
 #: src/pages/ProfileEdit/ExtendedProfileForm.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 #: src/pages/ShotHistory/ShotNotesCard.jsx
@@ -4540,6 +4751,10 @@ msgstr "Save name"
 msgid "Save profile"
 msgstr "Save profile"
 
+#: src/pages/Beans/parts.jsx
+msgid "Save review"
+msgstr "Save review"
+
 #: src/pages/Settings/index.jsx
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "Save Settings"
@@ -4578,6 +4793,14 @@ msgstr "Saved"
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Saved scale"
 msgstr "Saved scale"
+
+#: src/pages/Beans/parts.jsx
+msgid "Saved."
+msgstr "Saved."
+
+#: src/pages/Beans/parts.jsx
+msgid "Saved. The recipe changed after this shot, so nothing changes now."
+msgstr "Saved. The recipe changed after this shot, so nothing changes now."
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Saving calibration profile..."
@@ -4808,6 +5031,10 @@ msgstr "Set to 0 to never dim"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Set to current measurement: {distance}mm"
 msgstr "Set to current measurement: {distance}mm"
+
+#: src/pages/Beans/parts.jsx
+msgid "Set your grinder before the next shot"
+msgstr "Set your grinder before the next shot"
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "Sets the height of the profile chart preview shown in the Profile Selector panel."
@@ -5159,6 +5386,7 @@ msgstr "Some shots have no shot timestamp. Choose how date handling should treat
 msgid "Some shots have no usable shot timestamp. Date filtering may exclude them unless upload time is available."
 msgstr "Some shots have no usable shot timestamp. Date filtering may exclude them unless upload time is available."
 
+#: src/pages/Beans/parts.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Sour"
@@ -5386,6 +5614,10 @@ msgstr "Stop reason"
 msgid "Stop replay and restore chart"
 msgstr "Stop replay and restore chart"
 
+#: src/pages/Beans/index.jsx
+msgid "Stop using"
+msgstr "Stop using"
+
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "Stop when"
 msgstr "Stop when"
@@ -5418,7 +5650,18 @@ msgstr "Storage & Memory"
 msgid "Stores imported external shots and profiles locally in this browser on this device. They are not automatically available in other browsers or on other devices."
 msgstr "Stores imported external shots and profiles locally in this browser on this device. They are not automatically available in other browsers or on other devices."
 
+#: src/pages/Beans/parts.jsx
+#: src/pages/ShotHistory/ShotNotesCard.jsx
+msgid "Strength"
+msgstr "Strength"
+
 #: src/pages/SetupWizard/WifiStep.jsx
+msgid "Strong"
+msgstr "Strong"
+
+#: src/pages/Beans/parts.jsx
+#: src/pages/ShotHistory/ShotNotesCard.jsx
+msgctxt "strength of a shot"
 msgid "Strong"
 msgstr "Strong"
 
@@ -5518,6 +5761,11 @@ msgstr "T"
 msgctxt "Tuesday, one letter"
 msgid "T"
 msgstr "T"
+
+#: src/pages/Beans/Bag.jsx
+#: src/pages/Beans/index.jsx
+msgid "Take back"
+msgstr "Take back"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "Tap a profile to select it."
@@ -5634,6 +5882,10 @@ msgstr "Target weight in grams"
 msgid "Tasmota IP"
 msgstr "Tasmota IP"
 
+#: src/pages/Beans/parts.jsx
+msgid "Taste"
+msgstr "Taste"
+
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Tasting notes, brewing observations, etc..."
 msgstr "Tasting notes, brewing observations, etc..."
@@ -5657,6 +5909,8 @@ msgctxt "temperature"
 msgid "Temp"
 msgstr "Temp"
 
+#: src/pages/Beans/Bag.jsx
+#: src/pages/Home/BeansCard.jsx
 #: src/pages/Home/cards/RecentShotsCard.jsx
 #: src/pages/ProfileEdit/ProfileMainInformation.jsx
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
@@ -5734,6 +5988,10 @@ msgstr "Thank you for installing GaggiMate!"
 msgid "Thank you for installing GaggiMate! Your machine is ready for its first shot."
 msgstr "Thank you for installing GaggiMate! Your machine is ready for its first shot."
 
+#: src/pages/Beans/parts.jsx
+msgid "That did not work. Please try again."
+msgstr "That did not work. Please try again."
+
 #: src/utils/machineProfiles.js
 msgid "The {profileName} profile is not supported by your current board or firmware."
 msgstr "The {profileName} profile is not supported by your current board or firmware."
@@ -5794,6 +6052,10 @@ msgstr "The firmware version is not known yet"
 msgid "The following warnings are currently active:"
 msgstr "The following warnings are currently active:"
 
+#: src/pages/Beans/Bag.jsx
+msgid "The grind setting must be a number."
+msgstr "The grind setting must be a number."
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "The grinder reaches GaggiMate at this address, so both need to share a network (the E64 WS is 2.4 GHz only) and the address must not change: reserve it for GaggiMate in your router."
 msgstr "The grinder reaches GaggiMate at this address, so both need to share a network (the E64 WS is 2.4 GHz only) and the address must not change: reserve it for GaggiMate in your router."
@@ -5801,6 +6063,10 @@ msgstr "The grinder reaches GaggiMate at this address, so both need to share a n
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The heater runs at full power for up to 10 seconds. The test passes as soon as the boiler temperature has risen by a few degrees, which can take up to 30 more seconds on a larger boiler."
 msgstr "The heater runs at full power for up to 10 seconds. The test passes as soon as the boiler temperature has risen by a few degrees, which can take up to 30 more seconds on a larger boiler."
+
+#: src/pages/Beans/parts.jsx
+msgid "The machine changed this recipe while you were editing. Cancel to see the new values."
+msgstr "The machine changed this recipe while you were editing. Cancel to see the new values."
 
 #: src/app/appSettings.js
 msgid "The machine has been in steam mode for 5 minutes."
@@ -5819,6 +6085,14 @@ msgstr "The machine is busy. Stop the running process and try again."
 msgid "The machine restarts and connects to your network. Connect this device to {ssid} as well, then open <0>http://{host}</0> or scan the QR code on the machine's display."
 msgstr "The machine restarts and connects to your network. Connect this device to {ssid} as well, then open <0>http://{host}</0> or scan the QR code on the machine's display."
 
+#: src/pages/Beans/parts.jsx
+msgid "The machine was too cold, so nothing changes. Give it more time to warm up."
+msgstr "The machine was too cold, so nothing changes. Give it more time to warm up."
+
+#: src/pages/Beans/Bag.jsx
+msgid "The number on your grinder. Leave empty if it has none."
+msgstr "The number on your grinder. Leave empty if it has none."
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "The physical reservoir sensor takes priority."
 msgstr "The physical reservoir sensor takes priority."
@@ -5826,6 +6100,10 @@ msgstr "The physical reservoir sensor takes priority."
 #: src/pages/SetupWizard/index.jsx
 msgid "The plugins you enabled start the next time the machine is switched on."
 msgstr "The plugins you enabled start the next time the machine is switched on."
+
+#: src/pages/Beans/parts.jsx
+msgid "The profile of this drink was deleted. Open the bag and choose another one."
+msgstr "The profile of this drink was deleted. Open the bag and choose another one."
 
 #: src/pages/ProfileEdit/index.jsx
 msgid "The profile was not saved. Your changes are still here, please try again."
@@ -5855,9 +6133,17 @@ msgstr "The scale wasn't found. Make sure it's switched on and nearby, then scan
 msgid "The selected profile can't be deleted"
 msgstr "The selected profile can't be deleted"
 
+#: src/pages/Beans/parts.jsx
+msgid "The shot was too short, so nothing changes."
+msgstr "The shot was too short, so nothing changes."
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The temperature did not rise. Check the heater wiring, the SSR and the thermal fuses."
 msgstr "The temperature did not rise. Check the heater wiring, the SSR and the thermal fuses."
+
+#: src/pages/Beans/Bag.jsx
+msgid "The temperature must be within 15 °C of the profile."
+msgstr "The temperature must be within 15 °C of the profile."
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The temperature sensor returned an invalid reading. Check the thermocouple and its wiring."
@@ -6068,6 +6354,10 @@ msgstr "Unavailable / uncalibrated"
 msgid "Unclosed quoted value."
 msgstr "Unclosed quoted value."
 
+#: src/pages/Beans/Bag.jsx
+msgid "Undo"
+msgstr "Undo"
+
 #: src/pages/ProfileList/index.jsx
 msgid "Unfavorite"
 msgstr "Unfavorite"
@@ -6254,6 +6544,10 @@ msgstr "Uploading..."
 msgid "Upper bound on the identification test. Most espresso boilers resolve within 60–120 s. Extend if Autotune fails before peak slope is detected."
 msgstr "Upper bound on the identification test. Most espresso boilers resolve within 60–120 s. Extend if Autotune fails before peak slope is detected."
 
+#: src/pages/Beans/index.jsx
+msgid "Use"
+msgstr "Use"
+
 #: src/pages/Statistics/components/StatisticsSearchHelp.jsx
 msgid "Use <0>></0>, <1>>=</1>, <2><</2>, <3><=</3>, <4>=</4>"
 msgstr "Use <0>></0>, <1>>=</1>, <2><</2>, <3><=</3>, <4>=</4>"
@@ -6281,6 +6575,10 @@ msgstr "Use shot timestamp, fallback to upload time"
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Use the status bar toggle to switch between <0>View temporarily</0> and <1>Save to Browser</1> before importing."
 msgstr "Use the status bar toggle to switch between <0>View temporarily</0> and <1>Save to Browser</1> before importing."
+
+#: src/pages/Beans/Bag.jsx
+msgid "Use this"
+msgstr "Use this"
 
 #: src/pages/Statistics/components/toolbar/helpers.js
 msgid "Use upload time only"
@@ -6440,6 +6738,10 @@ msgstr "Waiting for controller configuration…"
 msgid "Waiting for your controller to identify its board. Please keep the machine connected."
 msgstr "Waiting for your controller to identify its board. Please keep the machine connected."
 
+#: src/pages/Beans/parts.jsx
+msgid "Warmer"
+msgstr "Warmer"
+
 #: src/utils/warnings.js
 msgctxt "warning level"
 msgid "Warn"
@@ -6516,6 +6818,12 @@ msgid "Water tank low"
 msgstr "Water tank low"
 
 #: src/pages/SetupWizard/WifiStep.jsx
+msgid "Weak"
+msgstr "Weak"
+
+#: src/pages/Beans/parts.jsx
+#: src/pages/ShotHistory/ShotNotesCard.jsx
+msgctxt "strength of a shot"
 msgid "Weak"
 msgstr "Weak"
 
@@ -6612,6 +6920,10 @@ msgstr "Weight Stop"
 msgid "Welcome to GaggiMate"
 msgstr "Welcome to GaggiMate"
 
+#: src/pages/Beans/Bag.jsx
+msgid "What it learned"
+msgstr "What it learned"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "What percentage to run the pump at during steaming"
 msgstr "What percentage to run the pump at during steaming"
@@ -6677,6 +6989,10 @@ msgstr "Your credentials are only used for this upload and will be stored locall
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Your fork"
 msgstr "Your fork"
+
+#: src/pages/Beans/index.jsx
+msgid "Your grinder"
+msgstr "Your grinder"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Your grinder last ground recipe {lastRecipe}."

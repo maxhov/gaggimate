@@ -185,9 +185,10 @@ int16_t calculate_angle(int set_temp, int range, int offset) {
 void DefaultUI::reloadProfiles() { profileLoaded = 0; }
 
 DefaultUI::DefaultUI(Controller *controller, Driver *driver, PluginManager *pluginManager)
-    : controller(controller), panelDriver(driver), pluginManager(pluginManager) {
+    : controller(controller), panelDriver(driver), pluginManager(pluginManager),
+      beanScreens(controller, [this]() { openProfiles(); }) {
     setupPanel();
-    xTaskCreatePinnedToCore(loopTask, "DefaultUI::loop", configMINIMAL_STACK_SIZE * 6, this, 1, &taskHandle, 1);
+    xTaskCreatePinnedToCore(loopTask, "DefaultUI::loop", configMINIMAL_STACK_SIZE * 8, this, 1, &taskHandle, 1);
 }
 
 void DefaultUI::init() {
@@ -380,6 +381,7 @@ void DefaultUI::loop() {
         updateBoiler();
         updateBrewProcess();
         updateShotChart();
+        beanScreens.updateStopHint(tickChartMode);
         const auto dosing = SmartDose.getUIState();
         eez::flow::setGlobalVariable(FLOW_GLOBAL_VARIABLE_SET_DOSE_STATE, IntegerValue(dosing.state));
         eez::flow::setGlobalVariable(FLOW_GLOBAL_VARIABLE_SET_DOSE_AVAILABLE, BooleanValue(dosing.available));
@@ -403,6 +405,10 @@ void DefaultUI::loop() {
     updateBrightness();
     updateWakeCover();
     updateFaultLook();
+    const bool brewIdle = currentScreen == SCREEN_ID_BREW_SCREEN && targetScreen == SCREEN_ID_BREW_SCREEN &&
+                          brewScreenState == BrewScreenState::Brew && !brewConfirmVisible && !controller->isActive();
+    if (beanScreens.update(brewIdle))
+        rerender = true;
 
     ui_tick();
     // EEZ owns visibility. Pulse only the selected Automagic icon while not ready.
@@ -524,6 +530,11 @@ void DefaultUI::changeBrewScreenMode(BrewScreenState state) {
 }
 
 void DefaultUI::onProfileSwitch() {
+    if (!beanScreens.openPicker())
+        openProfiles();
+}
+
+void DefaultUI::openProfiles() {
     currentProfileIdx = 0;
     profileDetailsVisible = false;
     changeScreen(SCREEN_ID_NEW_PROFILE_SCREEN);
@@ -983,11 +994,13 @@ void DefaultUI::updateWarnings() {
         warnings.labels(labels.c_str());
 }
 
-static void populateProfileInfo(ProfileInfoValue &info, const Profile &profile, bool isCurrent, bool hasImage, bool imageLoaded) {
+static void populateProfileInfo(ProfileInfoValue &info, const Profile &profile, bool isCurrent, bool hasImage, bool imageLoaded,
+                                const char *beanName = nullptr) {
+    const char *name = beanName != nullptr ? beanName : profile.label.c_str();
     char timeBuf[12];
     formatDuration(lroundf(profile.getTotalDuration() * 1000.0f), timeBuf, sizeof(timeBuf));
-    if (stringChanged(info.name(), profile.label.c_str()))
-        info.name(profile.label.c_str());
+    if (stringChanged(info.name(), name))
+        info.name(name);
     info.temperature(profile.temperature);
     if (stringChanged(info.time(), timeBuf))
         info.time(timeBuf);
@@ -1021,7 +1034,7 @@ void DefaultUI::updateProfileInfo() {
             populated = true;
         }
     }
-    populateProfileInfo(selectedProfileInfo, selected, true, selectedHasImage, imageLoaded(selected.id));
+    populateProfileInfo(selectedProfileInfo, selected, true, selectedHasImage, imageLoaded(selected.id), beanScreens.beanName());
     selectedProfileInfo.dirty(profileDirty);
     if (!populated) {
         populateProfileInfo(previewProfileInfo, selected, true, selectedHasImage, imageLoaded(selected.id));

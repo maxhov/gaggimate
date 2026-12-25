@@ -7,6 +7,7 @@
 #include <display/core/constants.h>
 #include <display/drivers/Driver.h>
 #include <display/models/profile.h>
+#include <display/ui/default/BeanScreens.h>
 #include <display/ui/default/eez/screens.h>
 #include <display/ui/default/eez/structs.h>
 #include <mutex>
@@ -53,6 +54,7 @@ class DefaultUI {
 
     void changeBrewScreenMode(BrewScreenState state);
     void onProfileSwitch();
+    void openProfiles();
     void onNextProfile();
     void onPreviousProfile();
     void onProfileSelect();
@@ -258,6 +260,7 @@ class DefaultUI {
     bool nextTapOnlyWakes = false;     // the cover below is wanted
     lv_obj_t *wakeCover = nullptr;     // invisible; catches the tap that wakes a black screen
     lv_obj_t *faultSign = nullptr;     // red warning triangle that replaces the logo
+    BeanScreens beanScreens;
 
     xTaskHandle taskHandle;
     static void loopTask(void *arg);

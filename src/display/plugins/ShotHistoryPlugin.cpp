@@ -233,6 +233,10 @@ void ShotHistoryPlugin::record() {
             // Track running aggregates for the rolling recent-shots buffer.
             tempSumScaled += sample.ct;
             tempSampleCount++;
+            if (!extendedRecording && sample.tt > 0) {
+                tempErrorSumScaled += static_cast<int32_t>(sample.ct) - sample.tt;
+                tempErrorCount++;
+            }
             if (sample.cp > maxPressureScaled) {
                 maxPressureScaled = sample.cp;
             }
@@ -302,12 +306,12 @@ void ShotHistoryPlugin::record() {
 
             // Merge so notes saved during extended recording keep a user-entered dose
             if (shotDose > 0.0f) {
-                JsonDocument notes(&psramAllocator);
-                loadNotes(currentId, notes);
-                if (notes["doseIn"].isNull() || notes["doseIn"].as<String>().isEmpty()) {
+                updateNotes(currentId.toInt(), [this](JsonDocument &notes) {
+                    if (!notes["doseIn"].isNull() && !notes["doseIn"].as<String>().isEmpty())
+                        return false;
                     notes["doseIn"] = String(shotDose, 1);
-                    saveNotes(currentId, notes);
-                }
+                    return true;
+                });
             }
 
             // Always create a complete index entry via upsert.
@@ -341,6 +345,11 @@ void ShotHistoryPlugin::record() {
                 Event savedEvent;
                 savedEvent.id = "evt:history-shot-saved";
                 savedEvent.setInt("id", indexEntry.id);
+                savedEvent.setInt("reason", finalExitReason);
+                savedEvent.setFloat("seconds", duration / 1000.0f);
+                savedEvent.setFloat("weight", finalWeight);
+                savedEvent.setFloat("temperatureError",
+                                    tempErrorCount ? tempErrorSumScaled / TEMP_SCALE / static_cast<float>(tempErrorCount) : 0.0f);
                 pluginManager->trigger(savedEvent);
             }
         }
@@ -386,6 +395,8 @@ void ShotHistoryPlugin::beginRecording() {
     ioBufferPos = 0;
     tempSumScaled = 0;
     tempSampleCount = 0;
+    tempErrorSumScaled = 0;
+    tempErrorCount = 0;
     maxPressureScaled = 0;
     flowSumScaled = 0;
     positiveFlowCount = 0;
@@ -643,7 +654,17 @@ void ShotHistoryPlugin::handleRequest(JsonDocument &request, JsonDocument &respo
         auto id = request["id"].as<String>();
         JsonDocument notes; // explicit document: variant->const JsonDocument& is ambiguous on clang
         notes.set(request["notes"]);
-        saveNotes(id, notes);
+        {
+            std::lock_guard<std::recursive_mutex> guard(notesMutex);
+            // The link to the beans is not the client's to change
+            JsonDocument stored(&psramAllocator);
+            loadNotes(id, stored);
+            if (stored["bean"].is<JsonObject>())
+                notes["bean"] = stored["bean"];
+            else
+                notes.remove("bean");
+            saveNotes(id, notes);
+        }
 
         // Update rating and volume in index
         uint8_t rating = notes["rating"].as<uint8_t>();
@@ -663,14 +684,28 @@ void ShotHistoryPlugin::handleRequest(JsonDocument &request, JsonDocument &respo
     }
 }
 
-void ShotHistoryPlugin::saveNotes(const String &id, const JsonDocument &notes) {
-    File file = fs->open(resolveNotesPath(id.toInt()), FILE_WRITE);
-    if (file) {
-        String notesStr;
-        serializeJson(notes, notesStr);
-        file.print(notesStr);
-        file.close();
+bool ShotHistoryPlugin::shotExists(uint32_t shotId) { return fs->exists("/h/" + padId(String(shotId)) + ".slog"); }
+
+bool ShotHistoryPlugin::updateNotes(uint32_t shotId, const std::function<bool(JsonDocument &)> &change) {
+    std::lock_guard<std::recursive_mutex> guard(notesMutex);
+    if (!shotExists(shotId)) {
+        return false;
     }
+    JsonDocument notes(&psramAllocator);
+    loadNotes(String(shotId), notes);
+    return !change(notes) || saveNotes(String(shotId), notes);
+}
+
+bool ShotHistoryPlugin::saveNotes(const String &id, const JsonDocument &notes) {
+    File file = fs->open(resolveNotesPath(id.toInt()), FILE_WRITE);
+    if (!file) {
+        return false;
+    }
+    String notesStr;
+    serializeJson(notes, notesStr);
+    const bool written = file.print(notesStr) == notesStr.length();
+    file.close();
+    return written;
 }
 
 void ShotHistoryPlugin::loadNotes(const String &id, JsonDocument &notes) {

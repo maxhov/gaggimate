@@ -47,6 +47,45 @@
       "type": "string",
       "enum": ["bitter", "balanced", "sour"]
     },
+    "strength": {
+      "description": "Strength of the coffee, empty when not reviewed",
+      "type": "string",
+      "enum": ["", "weak", "balanced", "strong"]
+    },
+    "bean": {
+      "description": "Which bag of beans the shot was made with and what the machine measured. Written by the firmware only; changes by clients are ignored",
+      "type": "object",
+      "properties": {
+        "id": { "description": "Bag", "type": "string" },
+        "drink": { "description": "Drink id within the bag", "type": "string" },
+        "drinkName": { "type": "string" },
+        "rev": {
+          "description": "Revision of the recipe the shot was made with",
+          "type": "integer"
+        },
+        "seconds": { "type": "number" },
+        "temperatureError": {
+          "description": "Average distance from the target temperature in °C, negative is too cold",
+          "type": "number"
+        },
+        "weight": {
+          "description": "Weight in the cup in grams, 0 without a scale",
+          "type": "number"
+        },
+        "byTime": {
+          "description": "The shot ended because its time was up, not at a weight",
+          "type": "boolean"
+        },
+        "byHand": {
+          "description": "The shot was stopped by hand",
+          "type": "boolean"
+        },
+        "learned": {
+          "description": "The review of this shot changed the recipe; it counts only once",
+          "type": "boolean"
+        }
+      }
+    },
     "notes": {
       "description": "Free-form user notes",
       "type": "string",

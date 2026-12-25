@@ -2,6 +2,9 @@ import './support.js';
 import assert from 'node:assert/strict';
 import test, { beforeEach } from 'node:test';
 
+const { rebaseAnalyzerNotes } = await import(
+  '../src/pages/ShotAnalyzer/services/analyzerNotesMerge.js'
+);
 const { notesService } = await import('../src/pages/ShotAnalyzer/services/NotesService.js');
 
 // A machine that keeps notes; `fail` holds how the next requests go wrong.
@@ -91,4 +94,18 @@ test('notes changed after an import win over the ones in the file', async () => 
   assert.equal((await notesService.loadNotes('t', 'temp', file)).beanType, 'From the file');
   await notesService.saveNotes('t', 'temp', { ...file, beanType: 'Corrected' });
   assert.equal((await notesService.loadNotes('t', 'temp', file)).beanType, 'Corrected');
+});
+
+test('a rating from a page that was already open keeps the review from the display', () => {
+  const opened = { ...stored, strength: '', bean: { id: 'peru', learned: false } };
+  const reviewed = {
+    ...opened,
+    balanceTaste: 'sour',
+    strength: 'weak',
+    bean: { id: 'peru', learned: true },
+  };
+  assert.deepEqual(rebaseAnalyzerNotes(opened, { ...opened, rating: 4 }, reviewed), {
+    ...reviewed,
+    rating: 4,
+  });
 });

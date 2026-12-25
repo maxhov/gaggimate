@@ -79,7 +79,9 @@ Requests carry a `rid` that is echoed in the response. Shot ids may be sent padd
 ```
 
 The notes object replaces the stored file. The firmware also updates the shot index: `rating` becomes the
-index rating, and a non-empty `doseOut` overrides the recorded volume.
+index rating, and a non-empty `doseOut` overrides the recorded volume. The `bean` object of a shot made with a
+bag of beans belongs to the firmware: whatever the client sends for it is ignored. Use `req:beans:review` to review such
+a shot, so the machine learns from it.
 
 ### Delete a shot
 

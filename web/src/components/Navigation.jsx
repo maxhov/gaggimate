@@ -2,6 +2,7 @@ import { useLocation } from 'preact-iso';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome } from '@fortawesome/free-solid-svg-icons/faHome';
 import { faList } from '@fortawesome/free-solid-svg-icons/faList';
+import { faMugHot } from '@fortawesome/free-solid-svg-icons/faMugHot';
 import { faTimeline } from '@fortawesome/free-solid-svg-icons/faTimeline';
 import { faCog } from '@fortawesome/free-solid-svg-icons/faCog';
 import { faMobileScreen } from '@fortawesome/free-solid-svg-icons/faMobileScreen';
@@ -72,6 +73,7 @@ const NAVIGATION_SECTIONS = [
     showDivider: true,
     items: [
       { label: msg`Profiles`, link: '/profiles', icon: faList },
+      { label: msg`Beans`, link: '/beans', icon: faMugHot },
       { label: msg`Shot History`, link: '/history', icon: faTimeline },
       { label: msg`Shot Analyzer`, link: '/analyzer', icon: faMagnifyingGlassChart, isNew: false },
       { label: msg`Statistics`, link: '/statistics', icon: faChartSimple, isNew: false },

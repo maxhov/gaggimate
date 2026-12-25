@@ -7,6 +7,8 @@
 #include <display/core/Plugin.h>
 #include <display/core/utils.h>
 #include <display/models/shot_log_format.h>
+#include <functional>
+#include <mutex>
 
 constexpr size_t SHOT_HISTORY_INTERVAL = 100;
 constexpr size_t MIN_FREE_SPACE_BYTES = 800 * 1024;         // a controller update (about 720 KB) is stored here first
@@ -26,6 +28,9 @@ class ShotHistoryPlugin : public Plugin {
     void record();
 
     void handleRequest(JsonDocument &request, JsonDocument &response);
+    // Changes the notes of a recorded shot; they are written when change returns true. False when the shot is gone.
+    bool updateNotes(uint32_t shotId, const std::function<bool(JsonDocument &)> &change);
+    bool shotExists(uint32_t shotId);
 
     // Index management methods
     bool appendToIndex(const ShotIndexEntry &entry);
@@ -53,7 +58,7 @@ class ShotHistoryPlugin : public Plugin {
     int findEntryPosition(File &indexFile, const ShotIndexHeader &header, uint32_t shotId);
     bool readEntryAtPosition(File &indexFile, size_t position, ShotIndexEntry &entry);
     bool writeEntryAtPosition(File &indexFile, size_t position, const ShotIndexEntry &entry);
-    void saveNotes(const String &id, const JsonDocument &notes);
+    bool saveNotes(const String &id, const JsonDocument &notes);
     void loadNotes(const String &id, JsonDocument &notes);
     String resolveNotesPath(uint32_t id);
     void startRecording();
@@ -113,6 +118,8 @@ class ShotHistoryPlugin : public Plugin {
     // entry at completion without re-parsing the .slog file (see record()).
     uint32_t tempSumScaled = 0; // sum of sample.ct (°C * 10)
     uint32_t tempSampleCount = 0;
+    int32_t tempErrorSumScaled = 0; // sum of sample.ct - sample.tt while the pump ran
+    uint32_t tempErrorCount = 0;
     uint16_t maxPressureScaled = 0; // max of sample.cp (bar * 10)
     uint32_t flowSumScaled = 0;     // sum of positive sample.fl (ml/s * 100)
     uint32_t positiveFlowCount = 0;
@@ -120,6 +127,8 @@ class ShotHistoryPlugin : public Plugin {
     // Async rebuild state
     bool rebuildInProgress = false;
     std::atomic<bool> deleteAllInProgress{false};
+
+    std::recursive_mutex notesMutex; // notes are read, changed and written from several tasks
 
     xTaskHandle taskHandle;
     void flushBuffer();

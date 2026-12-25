@@ -95,4 +95,24 @@ bool copyTree(fs::FS &src, fs::FS &dst, const String &dir) {
     return ok;
 }
 
+bool writeJson(fs::FS &fs, const String &path, const JsonDocument &doc) {
+    const String tmpPath = path + ".tmp";
+    File file = fs.open(tmpPath, "w");
+    if (!file)
+        return false;
+    const bool written = serializeJson(doc, file) == measureJson(doc);
+    file.close();
+    // FAT (SD card) cannot rename onto an existing file, LittleFS can; remove first only if the plain rename fails.
+    // LittleFS refuses both while the file is open, and the screen may just be reading it.
+    bool ok = false;
+    for (int attempt = 0; written && !ok && attempt < 10; attempt++) {
+        if (attempt > 0)
+            delay(20);
+        ok = fs.rename(tmpPath, path) || (fs.remove(path) && fs.rename(tmpPath, path));
+    }
+    if (!ok && fs.exists(path)) // keep the temp file if the old one is already gone
+        fs.remove(tmpPath);
+    return ok;
+}
+
 } // namespace fs_util
