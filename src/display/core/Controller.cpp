@@ -506,6 +506,10 @@ static void startClock(const Settings &settings) {
 }
 
 void Controller::setupWifi() {
+    // Must come before WiFi.mode(). Arduino otherwise lets the driver take internal memory for every packet, which Espressif
+    // does not support next to PSRAM: under the burst of a page load all sending stops until Wi-Fi reconnects.
+    WiFi.useStaticBuffers(true);
+
     // Generate and persist a WPA2 AP password on first start
     if (settings.getWifiApPassword().isEmpty()) {
         settings.setWifiApPassword(generateShortID(DEFAULT_WIFI_AP_PASSWORD_LENGTH));

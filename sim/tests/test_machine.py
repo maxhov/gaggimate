@@ -277,6 +277,10 @@ class MachineTest(unittest.TestCase):
         time.sleep(0.5)
         self.assertRestarts(sim)
 
+    def test_wifi_keeps_its_own_send_buffers(self):
+        # With the Arduino default every packet needs scarce internal memory, and a page load could stop all traffic.
+        self.assertIn("WiFi started with static send buffers", self.simulator().output())
+
     def test_wifi_comes_back_after_a_slow_router(self):
         sim = self.simulator(GAGGIMATE_SIM_WIFI_AFTER="15")
         access_point = sim.settings()["deviceIp"]

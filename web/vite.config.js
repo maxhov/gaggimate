@@ -50,6 +50,9 @@ export default defineConfig(({ mode }) => ({
         entryFileNames: 'assets/[hash].js',
         chunkFileNames: 'assets/[hash].js',
         assetFileNames: 'assets/[hash][extname]',
+        // Code that several pages share goes into a few big files instead of ~40 small ones: the display opens a new
+        // connection per file and loses the ones above its limit (see test/page-files.test.js).
+        codeSplitting: { minSize: 20000, groups: [{ name: 'shared', minShareCount: 2 }] },
       },
     },
   },
