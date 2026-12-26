@@ -59,7 +59,8 @@ IDE (CLion/VSCode) it shows up under the `display-sim` environment as the
   (profile images, history on SD). Without it the sim behaves like a panel without a card.
 - **Bluetooth scale**: keys `3` (empty scale), `4` (empty dosing cup, 62.4 g), `5` / `6` (cup with 18.0 g / 20.5 g),
   `t` (tare) and `0` (scale off) drive a simulated scale, so weight-based features and Smart Dose can be tried.
-- **Faults**: `c` disconnects the controller (again to reconnect), `e` reports a temperature runaway.
+- **Faults**: `c` disconnects the controller (again to reconnect), `e` reports a temperature runaway,
+  `l` takes the thermometer off the boiler (again to put it back).
   Start with `GAGGIMATE_SIM_NO_CONTROLLER=1` to have no controller from the beginning.
 - **Slow router**: `GAGGIMATE_SIM_WIFI_AFTER=30` lets Wi-Fi connect only after 30 seconds, as after a power cut.
 - **AP mode**: `--ap` clears the Wi-Fi credentials, so the display falls back to

@@ -38,8 +38,9 @@ void MockController::update() {
     lastUpdateMs = now;
 
     // First-order approach to the boiler setpoint (or back to ambient when off).
-    const float tau = targetTemp > 0.0f ? 12.0f : 90.0f;
-    const float dest = targetTemp > 0.0f ? targetTemp : ambient;
+    const bool warmsUp = targetTemp > 0.0f && !thermometerLoose;
+    const float tau = warmsUp ? 12.0f : thermometerLoose ? 15.0f : 90.0f;
+    const float dest = warmsUp ? targetTemp : ambient;
     const float gain = (dest - temperature) * (1.0f - expf(-dt / tau));
     temperature += gain;
 
@@ -68,9 +69,10 @@ void MockController::update() {
     if (now - lastSensorMs >= 100) {
         lastSensorMs = now;
         const float puckResistance = flow > 0.05f ? pressure / flow : 0.0f;
+        const float heaterPower =
+            thermometerLoose && targetTemp > 0.0f ? 100.0f : static_cast<float>(constrain(gain * 100.0, 0.0f, 100.0f));
         if (onSensor)
-            onSensor(temperature, temperature + 40.0f, pressure, flow, flow, puckResistance, pumpPower,
-                     constrain(gain * 100.0, 0.0f, 100.0f), 0.0f);
+            onSensor(temperature, temperature + 40.0f, pressure, flow, flow, puckResistance, pumpPower, heaterPower, 0.0f);
         if (onVolumetric)
             onVolumetric(weight);
     }

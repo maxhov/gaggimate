@@ -57,6 +57,37 @@ class MachineTest(unittest.TestCase):
         sim.key("0")
         self.assertTrue(wait_for(lambda: not sim.active(), 8))
 
+    def system(self, sim):
+        """The message on the standby screen; not every status message has it."""
+        return wait_for(lambda: sim.state({"tp": "req:none"}).get("system"))
+
+    def test_a_loose_thermometer_switches_the_heater_off_until_a_restart(self):
+        sim = self.simulator()
+        sim.state({"tp": "req:change-mode", "mode": BREW})
+        self.assertTrue(wait_for(lambda: sim.state()["temperature"] > 85, 60))
+        sim.key("l")
+        time.sleep(20)
+        self.assertEqual((BREW, "ready"), (sim.mode(), self.system(sim)["s"]))
+        self.assertTrue(wait_for(lambda: sim.mode() == STANDBY, 20))
+        system = self.system(sim)
+        self.assertEqual(("error", "Not heating up, check sensor"), (system["s"], system["m"]))
+        self.assertGreater(sim.red_pixels()[0], 400)
+        sim.key("l")  # putting it back is not enough: nobody has checked it
+        for mode in (BREW, STEAM, WATER):
+            sim.state({"tp": "req:change-mode", "mode": mode})
+            time.sleep(1.5)
+            state = sim.state()
+            self.assertEqual((STANDBY, 0), (state["mode"], state["target"]))
+        sim.key("c")  # and a new connection does not clear it either
+        time.sleep(1)
+        sim.key("c")
+        time.sleep(2)
+        self.assertEqual("error", self.system(sim)["s"])
+        sim.restart()
+        sim.state({"tp": "req:change-mode", "mode": BREW})
+        self.assertTrue(wait_for(lambda: sim.mode() == BREW))
+        self.assertEqual(93, sim.state()["target"])
+
     def test_saving_settings_during_a_shot_keeps_the_profile_temperature(self):
         sim = self.simulator()
         phase = {"name": "Cool", "phase": "brew", "valve": 1, "duration": 30, "pump": 100, "temperature": 80}

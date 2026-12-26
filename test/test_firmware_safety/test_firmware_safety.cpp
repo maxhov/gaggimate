@@ -5,6 +5,7 @@
 
 #include "FakeBoard.h"
 #include "FakeParts.h"
+#include "display/util/HeatingCheck.h"
 
 #include "Autotune/Autotune.cpp"
 #include "SimplePID/SimplePID.cpp"
@@ -37,6 +38,7 @@ struct Machine {
     float hottest = ROOM;
     bool sensorFollowsBoiler = true;
     bool displayAlive = true;
+    float heatCapacity = 1200.0f; // J/K
     uint64_t heaterOnMs = 0;
     std::unique_ptr<GaggiMateController> controller;
 
@@ -58,7 +60,7 @@ struct Machine {
     void heatBoiler(float seconds) {
         heaterOnMs += heaterOn() ? 10 : 0;
         const float watts = (heaterOn() ? 1370.0f : 0.0f) - 0.8f * (metal - ROOM);
-        metal += watts / 1200.0f * seconds;
+        metal += watts / heatCapacity * seconds;
         boiler += (metal - boiler) / 4.0f * seconds;
         hottest = std::max(hottest, boiler);
         if (sensorFollowsBoiler)
@@ -340,6 +342,62 @@ void test_autotune_stops_with_a_lost_link() {
     TEST_ASSERT_EQUAL(0, machine.link().autotuneResults.size());
 }
 
+// The check that runs on the display, with the values this controller really sends.
+struct CheckedMachine : Machine {
+    HeatingCheck check;
+    bool alarm = false;
+
+    CheckedMachine() {
+        heatCapacity = 640.0f; // gets warm as fast as a real Gaggia Classic E24
+        board::every(250, [this]() {
+            const auto &sensor = link().lastSensorData.content.sensor;
+            if (!alarm && check.update(millis(), sensor.boilers[0].temperature, sensor.boilers[0].power, sensor.pump_power > 0)) {
+                alarm = true;
+                link().boiler(0, BoilerControlMode::Temperature, 0);
+            }
+        });
+    }
+
+    void loosenThermometer() {
+        sensorFollowsBoiler = false;
+        board::every(100, []() { MAX31855::measured += (ROOM + 10 - MAX31855::measured) * 0.1f / 15; }); // cools in the air
+    }
+};
+
+void test_display_check_accepts_a_healthy_machine() {
+    CheckedMachine machine;
+    machine.heatTo(BREW);
+    machine.run(600);
+    machine.metal = machine.boiler = 40; // filled with cold water
+    machine.run(300);
+    machine.heatTo(145);
+    machine.run(600);
+    TEST_ASSERT_FALSE(machine.alarm);
+    TEST_ASSERT_FLOAT_WITHIN(2.0f, 145.0f, machine.boiler);
+}
+
+void test_display_check_stops_the_heater_when_the_thermometer_is_loose_from_the_start() {
+    CheckedMachine machine;
+    machine.loosenThermometer();
+    machine.heatTo(BREW);
+    machine.run(60);
+    TEST_ASSERT_TRUE(machine.alarm);
+    machine.assertAllOff(60);
+    TEST_ASSERT_LESS_THAN_FLOAT(BREW + 10, machine.hottest);
+    TEST_ASSERT_EQUAL(0, machine.link().errors.size()); // the controller itself sees nothing wrong
+}
+
+void test_display_check_stops_the_heater_when_the_thermometer_comes_off_a_hot_boiler() {
+    CheckedMachine machine;
+    machine.heatTo(BREW);
+    machine.run(600);
+    machine.loosenThermometer();
+    machine.run(60);
+    TEST_ASSERT_TRUE(machine.alarm);
+    machine.assertAllOff(60);
+    TEST_ASSERT_LESS_THAN_FLOAT(160, machine.hottest); // a good thermometer makes the controller stop at 170
+}
+
 void setUp() {}
 void tearDown() {}
 
@@ -364,5 +422,8 @@ int main() {
     RUN_TEST(test_autotune_stops_when_it_gets_too_hot);
     RUN_TEST(test_autotune_stops_with_a_broken_thermometer);
     RUN_TEST(test_autotune_stops_with_a_lost_link);
+    RUN_TEST(test_display_check_accepts_a_healthy_machine);
+    RUN_TEST(test_display_check_stops_the_heater_when_the_thermometer_is_loose_from_the_start);
+    RUN_TEST(test_display_check_stops_the_heater_when_the_thermometer_comes_off_a_hot_boiler);
     return UNITY_END();
 }

@@ -82,7 +82,8 @@ class GaggiMateClient {
     bool isConnected() const { return _connected; }
     void disconnect() { _connected = false; }
 
-    // Simulator keys: pull the controller link (or plug it back in), and report an error code.
+    // Simulator keys: pull the controller link (or plug it back in), take the thermometer off the boiler (or put it back),
+    // and report an error code.
     void simulateLinkToggle() {
         _linkDown = !_linkDown;
         if (_linkDown && _connected) {
@@ -91,6 +92,7 @@ class GaggiMateClient {
                 _connCb(false);
         }
     }
+    void simulateLooseThermometer() { _mock.toggleLooseThermometer(); }
     void simulateError(int code) {
         if (_errorCb)
             _errorCb(code);

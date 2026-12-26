@@ -12,6 +12,7 @@
 #include <display/core/WarningManager.h>
 #include <display/core/process/Process.h>
 #include <display/drivers/Driver.h>
+#include <display/util/HeatingCheck.h>
 #include <memory>
 #include <mutex>
 #include <vector>
@@ -236,6 +237,8 @@ class Controller {
 
     // Event handlers
     void onTempRead(float temperature);
+    void checkHeating(float temperature, float heaterPower, bool waterMoves);
+    void stopWithError(int newError);
     void onPressureRead(float pressure);
 
     // Physical buttons (GM-200): raw edges -> ButtonHandler -> behavior handlers. `pressed`
@@ -365,6 +368,7 @@ class Controller {
     unsigned long steamRefillClearedAt = 0;
     bool steamRefillPostClear = false;
     int error = 0;
+    HeatingCheck heatingCheck;
 
     // Bluetooth scale connection monitoring
     VolumetricMeasurementSource currentVolumetricSource = VolumetricMeasurementSource::INACTIVE;

@@ -166,6 +166,9 @@ void SdlDriver::pumpAndRender() {
                 case SDLK_c:
                     controller.getClientController()->simulateLinkToggle();
                     break;
+                case SDLK_l:
+                    controller.getClientController()->simulateLooseThermometer();
+                    break;
                 case SDLK_e:
                     controller.getClientController()->simulateError(ERROR_CODE_RUNAWAY);
                     break;

@@ -328,6 +328,7 @@ void Controller::setupBluetooth() {
     comms.onSensorData([this](float temp, float temp2, float pressure, float puckFlow, float pumpFlow, float puckResistance,
                               float pumpPower, float heaterPower, float waterPumped) {
         onTempRead(temp);
+        checkHeating(temp, heaterPower, pumpPower > 0.0f);
         onPressureRead(pressure);
         this->currentSteamTemp = temp2;
         this->currentPuckFlow = puckFlow;
@@ -373,15 +374,8 @@ void Controller::setupBluetooth() {
             failAutotune();
             return;
         }
-        if (error != ERROR_CODE_TIMEOUT && error != this->error) {
-            this->error = error;
-            if (autotuning) // the controller has stopped it
-                failAutotune();
-            deactivate();
-            setMode(MODE_STANDBY);
-            pluginManager->trigger(F("controller:error"));
-            ESP_LOGE(LOG_TAG, "Received error %d", error);
-        }
+        if (error != ERROR_CODE_TIMEOUT && error != this->error)
+            stopWithError(error);
     });
     comms.onAutotuneResult([this](float Kp, float Ki, float Kd, float Kf) {
         ESP_LOGI(LOG_TAG, "Received autotune values: Kp=%.3f, Ki=%.3f, Kd=%.3f, Kf=%.3f (combined)", Kp, Ki, Kd, Kf);
@@ -835,6 +829,8 @@ String Controller::getSystemStateMessage() const {
         return systemInfo.protocolVersion > gm_proto::PROTOCOL_VERSION ? "Version mismatch, update display"
                                                                        : "Version mismatch, update controller";
     case SYSTEM_ERROR:
+        if (error == ERROR_NOT_HEATING)
+            return "Not heating up, check sensor";
         return error == ERROR_CODE_RUNAWAY ? "Temperature error, restart..." : "Unknown error";
     case SYSTEM_WAITING_CONTROLLER:
         return "Waiting for controller...";
@@ -1158,7 +1154,8 @@ void Controller::updateControl() {
     Process *proc = currentProcess.get();
     bool active = isActiveLocked();
 
-    float targetTemp = getTargetTemp();
+    // The controller does not know about ERROR_NOT_HEATING, so only this keeps the heater off.
+    float targetTemp = isErrorState() ? 0.0f : getTargetTemp();
     if (targetTemp > .0f) {
         targetTemp = targetTemp + static_cast<float>(settings.getTemperatureOffset());
     }
@@ -1221,7 +1218,7 @@ void Controller::updateControl() {
         batch[count++] = comms.buildBoilerControl(boiler.index, boiler.mode, boiler.setpoint);
 
     if (systemInfo.capabilities.dualBoiler) {
-        float targetSteamTemp = getTargetSteamTemp();
+        float targetSteamTemp = isErrorState() ? 0.0f : getTargetSteamTemp();
         BoilerCommand boiler2;
         boiler2.index = 1;
         boiler2.setpoint = targetSteamTemp;
@@ -1477,6 +1474,8 @@ bool Controller::isBrewActive() const {
 int Controller::getMode() const { return mode; }
 
 void Controller::setMode(int newMode) {
+    if (isErrorState())
+        newMode = MODE_STANDBY;
     if (systemInfo.capabilities.dualBoiler && (newMode == MODE_STEAM || newMode == MODE_WATER))
         newMode = MODE_BREW;
     if (newMode == MODE_STANDBY) {
@@ -1509,6 +1508,31 @@ void Controller::onTempRead(float temperature) {
     float temp = temperature - static_cast<float>(settings.getTemperatureOffset());
     Event event = pluginManager->trigger("boiler:currentTemperature:change", "value", temp);
     currentTemp = event.getFloat("value");
+}
+
+void Controller::checkHeating(float temperature, float heaterPower, bool waterMoves) {
+    if (isErrorState())
+        return;
+    bool heating;
+    {
+        std::lock_guard<std::recursive_mutex> guard(processMutex);
+        heating = lastBoiler.setpoint > 0.0f; // the reported power is an old value when no heat is asked for
+    }
+    if (!heating)
+        heatingCheck.reset();
+    else if (heatingCheck.update(millis(), temperature, heaterPower, waterMoves))
+        stopWithError(ERROR_NOT_HEATING);
+}
+
+// The error stays until a restart.
+void Controller::stopWithError(int newError) {
+    ESP_LOGE(LOG_TAG, "Stopped with error %d", newError);
+    error = newError;
+    if (autotuning) // the controller has stopped it
+        failAutotune();
+    deactivate();
+    setMode(MODE_STANDBY);
+    pluginManager->trigger(F("controller:error"));
 }
 
 void Controller::onPressureRead(float pressure) {

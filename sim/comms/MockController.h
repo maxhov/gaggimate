@@ -20,6 +20,7 @@ class MockController {
     void setPump(const PumpCommand &c);
     void setRelay(const RelayCommand &c);
     void tareScale() { weight = 0.0f; }
+    void toggleLooseThermometer() { thermometerLoose = !thermometerLoose; }
 
     SensorFn onSensor;
     VolumetricFn onVolumetric;
@@ -40,6 +41,7 @@ class MockController {
     float targetPressure = 0.0f; // bar
     float targetFlow = 0.0f;     // ml/s
     bool brewValveOpen = false;
+    bool thermometerLoose = false; // measures the air, so the heater goes to full power
 
     float pressure = 0.0f; // bar
     float flow = 0.0f;     // ml/s

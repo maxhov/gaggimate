@@ -4,6 +4,7 @@
 
 constexpr int PING_INTERVAL = 2000; // keepalive ping cadence (ms); feeds the controller's connection watchdog
 constexpr int PROGRESS_INTERVAL = 100;
+constexpr int ERROR_NOT_HEATING = 100; // found by the display itself; lower numbers come from the controller
 constexpr int HOT_WATER_SAFETY_DURATION_MS = 120000;
 constexpr int STEAM_SAFETY_DURATION_MS = 600000;
 constexpr int BREW_MIN_DURATION_MS = 5000;
