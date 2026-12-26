@@ -2,17 +2,16 @@
 #define BEANSCREENS_H
 
 #include <display/plugins/BeansPlugin.h>
-#include <functional>
 #include <lvgl.h>
 #include <vector>
 
 class Controller;
 
-// Choosing beans, the review and the grind advice, drawn over the Brew screen. Only used from the UI task.
+// The switch between a profile and beans on the Brew screen, and choosing beans, the review and the grind advice drawn
+// over it. Only used from the UI task.
 class BeanScreens {
   public:
-    BeanScreens(Controller *controller, std::function<void()> openProfiles)
-        : controller(controller), openProfiles(std::move(openProfiles)) {}
+    explicit BeanScreens(Controller *controller) : controller(controller) {}
 
     // Call every UI loop. ready = the Brew screen is showing and nothing else asks for attention.
     // Returns true when the text on the Brew screen changed.
@@ -35,6 +34,9 @@ class BeanScreens {
         LATER,
         DONE,
         UNDO,
+        REVIEW_SHOT,
+        TO_PROFILE,
+        TO_BEANS,
         TASTE,                // + 0..2
         STRENGTH = TASTE + 3, // + 0..2
         DRINK = STRENGTH + 3, // + index
@@ -50,6 +52,9 @@ class BeanScreens {
 
     void refresh();
     void updateBrewLabels();
+    void updateSwitch();
+    void startReview();
+    bool waitsForReview(const BeanBook::Selection &recipe) const;
     void open(View next);
     void close();
     void handle(uint8_t action);
@@ -62,17 +67,19 @@ class BeanScreens {
     void drawMessage();
     lv_obj_t *text(const String &value, const lv_font_t *font, lv_coord_t y, bool quiet = false, lv_coord_t width = 340);
     void title(const String &value);
-    lv_obj_t *button(const String &value, uint8_t action, lv_coord_t x, lv_coord_t y, lv_coord_t width, lv_coord_t height,
-                     bool filled);
+    lv_obj_t *button(lv_obj_t *parent, const String &value, uint8_t action, lv_coord_t x, lv_coord_t y, lv_coord_t width,
+                     lv_coord_t height, bool filled);
     lv_obj_t *symbol(const char *value, uint8_t action, lv_coord_t x, lv_coord_t y);
     static void onClick(lv_event_t *e);
     static void onGesture(lv_event_t *e);
 
     Controller *controller;
-    std::function<void()> openProfiles;
     lv_obj_t *host = nullptr; // the Brew screen everything here hangs on
     lv_obj_t *cover = nullptr;
     lv_obj_t *recipeLabel = nullptr;
+    lv_obj_t *modeSwitch = nullptr;
+    int switchLook = -1; // what it was drawn for
+    bool hasBags = false;
     lv_obj_t *stopHost = nullptr;
     lv_obj_t *stopHint = nullptr;
     View view = View::NONE;
@@ -85,7 +92,7 @@ class BeanScreens {
     Current current;
 
     std::vector<Bean> bags; // Picker
-    size_t page = 0;        // bags.size() = "No beans"
+    size_t page = 0;
     size_t drinkIndex = 0;
     int taste = -1; // Review
     int strength = -1;

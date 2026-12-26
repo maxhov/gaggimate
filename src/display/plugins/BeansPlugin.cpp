@@ -110,16 +110,23 @@ void BeansPlugin::reload() {
     if (usesBeans && profiles->selectProfile(drink.profileId))
         return;
     book.select({});
-    profiles->selectProfile(selected);
+    const String own = book.ownProfile();
+    if (own.isEmpty() || !profiles->selectProfile(own)) // deleted since then
+        profiles->selectProfile(selected);
 }
 
 // Choosing another profile is choosing to stop using the beans, except for cleaning.
 void BeansPlugin::onProfileSelect(const String &id) {
+    if (ProfileManager::isSystemProfile(id))
+        return;
     Bean bean;
     BeanDrink drink;
-    if (!book.find(book.active(), bean, drink) || drink.profileId == id || ProfileManager::isSystemProfile(id))
-        return;
-    book.select({});
+    if (book.find(book.active(), bean, drink)) {
+        if (drink.profileId == id)
+            return;
+        book.select({});
+    }
+    book.rememberProfile(id);
 }
 
 bool BeansPlugin::select(const BeanBook::Selection &recipe) {
@@ -139,6 +146,11 @@ bool BeansPlugin::select(const BeanBook::Selection &recipe) {
         return true;
     book.select(before);
     return false;
+}
+
+bool BeansPlugin::selectRecent() {
+    const BeanBook::Selection recipe = book.recent();
+    return !recipe.bean.isEmpty() && select(recipe);
 }
 
 void BeansPlugin::onBrewStart() {
@@ -303,14 +315,17 @@ bool BeansPlugin::saveAdjusted(const Profile &profile) {
 }
 
 BeansPlugin::Prompt BeansPlugin::nextPrompt() {
+    if (book.active().bean.isEmpty())
+        return Prompt::NONE; // nothing about beans while they are not in use
+    Bean bean;
+    BeanDrink drink;
     const BeanBook::Pending pending = book.pending();
-    if (pending.shot != NO_SHOT && !reviewSnoozed && pending.asks < MAX_REVIEW_ASKS) {
+    const bool settled = book.find(pending.recipe, bean, drink) && drink.isSettled();
+    if (pending.shot != NO_SHOT && !settled && !reviewSnoozed && pending.asks < MAX_REVIEW_ASKS) {
         if (ShotHistory.shotExists(pending.shot))
             return Prompt::REVIEW;
         book.forgetReview(pending.shot);
     }
-    Bean bean;
-    BeanDrink drink;
     if (!grindSnoozed && book.find(book.active(), bean, drink) && drink.advice.active)
         return Prompt::GRIND;
     return Prompt::NONE;
@@ -335,6 +350,13 @@ void BeansPlugin::writeState(JsonDocument &doc) const {
     } else {
         doc["active"] = nullptr;
     }
+    const BeanBook::Selection recent = book.recent();
+    if (!recent.bean.isEmpty()) {
+        doc["last"]["bean"] = recent.bean;
+        doc["last"]["drink"] = recent.drink;
+    } else {
+        doc["last"] = nullptr;
+    }
     const BeanBook::Pending pending = book.pending();
     if (pending.shot != NO_SHOT) {
         doc["pending"]["shot"] = pending.shot;
@@ -343,6 +365,7 @@ void BeansPlugin::writeState(JsonDocument &doc) const {
     } else {
         doc["pending"] = nullptr;
     }
+    doc["askReviews"] = book.asksReviews();
     doc["grinder"]["step"] = book.grinder().step;
     doc["grinder"]["lowerIsFiner"] = book.grinder().lowerIsFiner;
 }
@@ -391,6 +414,11 @@ void BeansPlugin::registerWsHandlers(WebSocketHandler *ws) {
     });
     handle("grinder", [this](JsonDocument &request, JsonDocument &) -> const char * {
         return book.setGrinder({request["step"] | 0.0f, request["lowerIsFiner"] | true}) ? nullptr : "Invalid grinder step";
+    });
+    handle("reviews", [this](JsonDocument &request, JsonDocument &) -> const char * {
+        if (!request["ask"].is<bool>())
+            return "Invalid value";
+        return book.setAsksReviews(request["ask"].as<bool>()) ? nullptr : "Save failed";
     });
     handle("undo", [this](JsonDocument &request, JsonDocument &) -> const char * {
         return undo(selection(request)) ? nullptr : "Nothing to undo";

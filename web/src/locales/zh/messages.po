@@ -413,6 +413,10 @@ msgstr "正在应用并等待控制器…"
 msgid "Are you sure you want to delete \"{itemName}\"?"
 msgstr "确定要删除“{itemName}”吗？"
 
+#: src/pages/Beans/index.jsx
+msgid "Ask how the coffee was"
+msgstr "询问咖啡味道如何"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "At how many bars should the pump assist stop. This makes it so the pump will only run when steam is flowing."
 msgstr "泵辅助在多少 bar 时停止。这样泵只会在蒸汽流出时运行。"
@@ -732,6 +736,10 @@ msgstr "冲煮进度 - {windowSeconds}s 视图"
 msgid "Brew Status Display"
 msgstr "冲煮状态显示"
 
+#: src/pages/Home/BeansCard.jsx
+msgid "Brew with"
+msgstr "冲煮方式"
+
 #: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
 #: src/pages/ShotHistory/HistoryCard.jsx
 msgid "Brewed by Time"
@@ -870,10 +878,6 @@ msgstr "图表优先"
 #: src/pages/SetupWizard/index.jsx
 msgid "Check the connection to your machine and try again."
 msgstr "请检查与咖啡机的连接，然后重试。"
-
-#: src/pages/Home/BeansCard.jsx
-msgid "Choose"
-msgstr "选择"
 
 #: src/pages/Beans/Bag.jsx
 msgid "Choose a profile"
@@ -2368,6 +2372,10 @@ msgctxt "taste of a shot"
 msgid "Good"
 msgstr "好"
 
+#: src/pages/Beans/parts.jsx
+msgid "good as it is"
+msgstr "现在就很好"
+
 #: src/pages/ProfileEdit/ProfileMainInformation.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "grams"
@@ -2750,6 +2758,14 @@ msgstr "{field} 的值无效：{valueError}"
 #: src/app/AppSettings.jsx
 msgid "iOS only lets GaggiMate stay connected to your machines while the app is open. Notifications stop a few seconds after you switch to another app or lock your phone."
 msgstr "iOS 仅允许 GaggiMate 在应用打开时与咖啡机保持连接。切换到其他应用或锁屏几秒后，通知将停止。"
+
+#: src/pages/Beans/index.jsx
+msgid "It asks after a shot until the coffee is good. When this is off, you can still review the last shot yourself."
+msgstr "每次萃取后都会询问，直到咖啡味道好为止。关闭后，你仍可自行评价上一杯。"
+
+#: src/pages/Beans/parts.jsx
+msgid "Keep it like this. No more questions until the recipe changes."
+msgstr "保持这样。在配方更改之前不再询问。"
 
 #: src/pages/Beans/parts.jsx
 msgid "Keep it like this. Nothing changes."
@@ -3465,10 +3481,6 @@ msgctxt "relay function"
 msgid "None"
 msgstr "无"
 
-#: src/pages/Home/BeansCard.jsx
-msgid "None selected"
-msgstr "未选择"
-
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Not connected"
 msgstr "未连接"
@@ -4086,6 +4098,7 @@ msgid "profile"
 msgstr "曲线"
 
 #: src/pages/Beans/Bag.jsx
+#: src/pages/Home/BeansCard.jsx
 #: src/pages/Home/cards/ProfileCard.jsx
 #: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
 #: src/pages/Statistics/components/ProfileGroupTable.jsx
@@ -4641,6 +4654,10 @@ msgstr "重试"
 msgid "Retry automatic profile search"
 msgstr "重试自动曲线搜索"
 
+#: src/pages/Beans/parts.jsx
+msgid "Review last shot"
+msgstr "评价上一杯"
+
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "REVIEW PHASE {phaseNumber}"
 msgstr "检查阶段 {phaseNumber}"
@@ -4648,6 +4665,10 @@ msgstr "检查阶段 {phaseNumber}"
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "Review the stop reason for this phase. The algorithm was only able to identify it after several intermediate calculations."
 msgstr "请检查此阶段的停止原因。算法经过多次中间计算后才得以识别。"
+
+#: src/pages/Beans/index.jsx
+msgid "Reviews"
+msgstr "评价"
 
 #: src/pages/Beans/Bag.jsx
 msgid "Roast"
@@ -6997,6 +7018,10 @@ msgstr "您的磨豆机"
 #: src/pages/Settings/PluginCard.jsx
 msgid "Your grinder last ground recipe {lastRecipe}."
 msgstr "你的磨豆机上次研磨的是配方 {lastRecipe}。"
+
+#: src/pages/Beans/Bag.jsx
+msgid "Your last review was good, so it asks nothing until the recipe changes."
+msgstr "你上次的评价很好，因此在配方更改之前不会再询问。"
 
 #: src/app/MachineSetup.jsx
 msgid "Your machines"

@@ -82,14 +82,16 @@ bool BeanScreens::update(bool ready) {
         return false;
     if (host != objects.brew_screen) { // the old screen took everything on it along
         host = objects.brew_screen;
-        cover = recipeLabel = nullptr;
+        cover = recipeLabel = modeSwitch = nullptr;
     }
     const bool changed = seenVersion != Beans.getBook().version();
     if (changed)
         refresh();
     updateBrewLabels();
+    updateSwitch();
 
     if (!ready) {
+        queued = NOTHING; // tapped just before a brew started: too late
         if (isOpen())
             close();
         return changed;
@@ -104,11 +106,7 @@ bool BeanScreens::update(bool ready) {
         lastPromptCheck = now;
         const auto prompt = Beans.nextPrompt();
         if (prompt == BeansPlugin::Prompt::REVIEW) {
-            reviewing = Beans.getBook().pending();
-            recipe = reviewing.recipe;
-            taste = strength = -1;
-            Beans.getBook().askedForReview();
-            open(View::REVIEW);
+            startReview();
         } else if (prompt == BeansPlugin::Prompt::GRIND) {
             recipe = Beans.getBook().active();
             open(View::GRIND);
@@ -121,11 +119,26 @@ bool BeanScreens::update(bool ready) {
     return changed;
 }
 
+void BeanScreens::startReview() {
+    reviewing = Beans.getBook().pending();
+    recipe = reviewing.recipe;
+    taste = strength = -1;
+    Beans.getBook().askedForReview();
+    open(View::REVIEW);
+}
+
+bool BeanScreens::waitsForReview(const BeanBook::Selection &wanted) const {
+    const BeanBook::Pending pending = Beans.getBook().pending();
+    return pending.shot != NO_SHOT && pending.recipe == wanted;
+}
+
 // The book changed, here or on the web page.
 void BeanScreens::refresh() {
     const BeanBook &book = Beans.getBook();
     seenVersion = book.version();
     current = {};
+    const std::vector<Bean> all = book.list();
+    hasBags = std::any_of(all.begin(), all.end(), [](const Bean &candidate) { return !candidate.archived; });
     Bean bean;
     BeanDrink drink;
     if (book.find(book.active(), bean, drink))
@@ -168,6 +181,45 @@ void BeanScreens::updateBrewLabels() {
     const lv_img_dsc_t *icon = beans ? &img_coffee_beans_three_40x40 : &img_dropdown_bar_40x40;
     if (lv_imgbtn_get_src_middle(objects.profile_select_button, LV_IMGBTN_STATE_RELEASED) != icon)
         lv_imgbtn_set_src(objects.profile_select_button, LV_IMGBTN_STATE_RELEASED, nullptr, icon, nullptr);
+}
+
+// Takes the place of the title "Brew" when there is something to choose. It hangs next to that title, so the settings and
+// the confirmation behave as always.
+void BeanScreens::updateSwitch() {
+    if (objects.obj5 == nullptr || objects.adjustments == nullptr)
+        return;
+    const bool shown = hasBags && lv_obj_has_flag(objects.adjustments, LV_OBJ_FLAG_HIDDEN);
+    if (modeSwitch == nullptr) {
+        if (!shown)
+            return;
+        modeSwitch = lv_obj_create(lv_obj_get_parent(objects.obj5));
+        lv_obj_remove_style_all(modeSwitch);
+        lv_obj_set_size(modeSwitch, 200, 46);
+        lv_obj_align(modeSwitch, LV_ALIGN_CENTER, 0, -140);
+        lv_obj_set_style_radius(modeSwitch, 23, 0);
+        lv_obj_set_style_border_width(modeSwitch, 2, 0);
+        lv_obj_set_style_border_opa(modeSwitch, LV_OPA_40, 0);
+        lv_obj_clear_flag(modeSwitch, LV_OBJ_FLAG_SCROLLABLE);
+        switchLook = -1;
+    }
+    setHidden(modeSwitch, !shown);
+    setHidden(objects.obj5, shown);
+    const bool beans = beanName() != nullptr;
+    const int look = eez_flow_get_selected_theme_index() * 2 + (beans ? 1 : 0);
+    if (!shown || look == switchLook)
+        return;
+    switchLook = look;
+    lv_obj_set_style_border_color(modeSwitch, lv_color_hex(colors()[0]), 0);
+    lv_obj_clean(modeSwitch);
+    for (const bool side : {false, true}) {
+        const bool chosen = side == beans;
+        lv_obj_t *half =
+            button(modeSwitch, side ? "Beans" : "Profile", side ? TO_BEANS : TO_PROFILE, side ? 49 : -49, 0, 98, 42, chosen);
+        lv_obj_set_style_border_width(half, 0, 0);
+        lv_obj_set_ext_click_area(half, 8);
+        if (chosen)
+            lv_obj_clear_flag(half, LV_OBJ_FLAG_CLICKABLE);
+    }
 }
 
 // Without a scale only a person can stop the shot at the right weight.
@@ -266,21 +318,27 @@ void BeanScreens::handle(uint8_t action) {
             showResult(reviewed);
         }
     } else if (action == PREVIOUS || action == NEXT) {
-        page = (page + (action == NEXT ? 1 : bags.size())) % (bags.size() + 1);
+        page = (page + (action == NEXT ? 1 : bags.size() - 1)) % bags.size();
         drinkIndex = 0;
         redraw = true;
     } else if (action == USE) {
-        if (page >= bags.size()) {
-            close();
-            Beans.select({});
-            openProfiles();
-        } else if (drinkIndex < bags[page].drinks.size()) {
+        if (drinkIndex < bags[page].drinks.size()) {
             const BeanBook::Selection chosen{bags[page].id, bags[page].drinks[drinkIndex].id};
             if (Beans.select(chosen))
                 close();
             else
                 redraw = true; // its profile was deleted just now; the picker tells so
         }
+    } else if (action == REVIEW_SHOT) {
+        if (Beans.getBook().pending().shot != NO_SHOT) // reviewed on the web page just now
+            startReview();
+        else
+            redraw = true;
+    } else if (action == TO_PROFILE) {
+        Beans.select({});
+    } else if (action == TO_BEANS) {
+        if (!Beans.selectRecent())
+            openPicker(); // which one?
     } else if (action == DONE) {
         view = View::NONE; // not "later"
         Beans.grindDone(recipe);
@@ -317,7 +375,7 @@ void BeanScreens::showResult(const BeansPlugin::Reviewed &reviewed) {
         switch (result.outcome) {
         case Outcome::KEEP:
             headline = "Keep it like this";
-            detail = "Nothing changes";
+            detail = Beans.getBook().asksReviews() ? "No more questions until the recipe changes" : "Nothing changes";
             break;
         case Outcome::CHECK_PUCK:
             headline = "Check the coffee bed";
@@ -379,10 +437,10 @@ void BeanScreens::title(const String &value) {
     lv_obj_set_style_text_color(text(value, &lv_font_montserrat_20, -178, false, 200), lv_color_hex(colors()[7]), 0);
 }
 
-lv_obj_t *BeanScreens::button(const String &value, uint8_t action, lv_coord_t x, lv_coord_t y, lv_coord_t width,
+lv_obj_t *BeanScreens::button(lv_obj_t *parent, const String &value, uint8_t action, lv_coord_t x, lv_coord_t y, lv_coord_t width,
                               lv_coord_t height, bool filled) {
     const lv_color_t front = lv_color_hex(colors()[0]);
-    lv_obj_t *obj = lv_obj_create(cover);
+    lv_obj_t *obj = lv_obj_create(parent);
     lv_obj_remove_style_all(obj);
     lv_obj_set_size(obj, width, height);
     lv_obj_align(obj, LV_ALIGN_CENTER, x, y);
@@ -409,7 +467,7 @@ lv_obj_t *BeanScreens::button(const String &value, uint8_t action, lv_coord_t x,
 }
 
 lv_obj_t *BeanScreens::symbol(const char *value, uint8_t action, lv_coord_t x, lv_coord_t y) {
-    lv_obj_t *obj = button(value, action, x, y, 60, 56, false);
+    lv_obj_t *obj = button(cover, value, action, x, y, 60, 56, false);
     lv_obj_set_style_border_width(obj, 0, 0);
     lv_obj_set_style_text_font(lv_obj_get_child(obj, 0), &lv_font_montserrat_24, 0);
     lv_obj_set_height(lv_obj_get_child(obj, 0), lv_font_montserrat_24.line_height);
@@ -442,16 +500,14 @@ void BeanScreens::draw() {
 }
 
 void BeanScreens::drawPicker() {
-    title("Beans " + String(page + 1) + "/" + String(bags.size() + 1));
-    symbol(LV_SYMBOL_LEFT, PREVIOUS, -200, 0);
-    symbol(LV_SYMBOL_RIGHT, NEXT, 200, 0);
-    symbol(LV_SYMBOL_CLOSE, CLOSE, 0, 196);
-    if (page >= bags.size()) {
-        text("No beans", &lv_font_montserrat_24, -40);
-        text("Choose a profile yourself", &lv_font_montserrat_18, 0, true, 300);
-        button("Profiles", USE, 0, 100, 172, 64, true);
-        return;
+    if (bags.size() > 1) {
+        title("Beans " + String(page + 1) + "/" + String(bags.size()));
+        symbol(LV_SYMBOL_LEFT, PREVIOUS, -200, 0);
+        symbol(LV_SYMBOL_RIGHT, NEXT, 200, 0);
+    } else {
+        title("Beans");
     }
+    symbol(LV_SYMBOL_CLOSE, CLOSE, 0, 196);
     const Bean &bean = bags[page];
     lv_obj_t *name = text(beanLabel(bean), &lv_font_montserrat_24, -134, false, 330);
     lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
@@ -465,7 +521,7 @@ void BeanScreens::drawPicker() {
     const bool twoRows = bean.drinks.size() > 2;
     for (size_t i = 0; i < bean.drinks.size(); i++) {
         const bool alone = i % 2 == 0 && i + 1 == bean.drinks.size();
-        button(drinkLabel(bean, bean.drinks[i]), DRINK + i,
+        button(cover, drinkLabel(bean, bean.drinks[i]), DRINK + i,
                alone        ? 0
                : i % 2 == 0 ? -78
                             : 78,
@@ -489,7 +545,12 @@ void BeanScreens::drawPicker() {
     lv_label_set_long_mode(line, LV_LABEL_LONG_DOT);
     lv_obj_set_height(line, lv_font_montserrat_18.line_height);
     text(recipeText(bean, drink), &lv_font_montserrat_18, 64, true);
-    button("Use this", USE, 0, 126, 172, 64, true);
+    if (waitsForReview({bean.id, drink.id})) {
+        button(cover, "Review shot", REVIEW_SHOT, -82, 126, 152, 64, false);
+        button(cover, "Use this", USE, 82, 126, 152, 64, true);
+    } else {
+        button(cover, "Use this", USE, 0, 126, 172, 64, true);
+    }
 }
 
 void BeanScreens::drawReview() {
@@ -506,10 +567,10 @@ void BeanScreens::drawReview() {
     text("Taste", &lv_font_montserrat_18, -108, true);
     text("Strength", &lv_font_montserrat_18, 16, true);
     for (int i = 0; i < 3; i++) {
-        button(TASTES[i], TASTE + i, (i - 1) * 134, -52, 126, 76, taste == i);
-        button(STRENGTHS[i], STRENGTH + i, (i - 1) * 134, 72, 126, 76, strength == i);
+        button(cover, TASTES[i], TASTE + i, (i - 1) * 134, -52, 126, 76, taste == i);
+        button(cover, STRENGTHS[i], STRENGTH + i, (i - 1) * 134, 72, 126, 76, strength == i);
     }
-    button("Later", LATER, 0, 166, 150, 60, false);
+    button(cover, "Later", LATER, 0, 166, 150, 60, false);
 }
 
 void BeanScreens::drawGrind() {
@@ -525,8 +586,8 @@ void BeanScreens::drawGrind() {
     if (change.after.grind > 0)
         text(number(change.before.grind) + "  " LV_SYMBOL_RIGHT "  " + number(change.after.grind), &lv_font_montserrat_34, -36);
     text("The last shot was " + reviewText(change.taste, change.strength), &lv_font_montserrat_18, 26, true);
-    button("Later", LATER, -82, 104, 152, 70, false);
-    button("Done", DONE, 82, 104, 152, 70, true);
+    button(cover, "Later", LATER, -82, 104, 152, 70, false);
+    button(cover, "Done", DONE, 82, 104, 152, 70, true);
 }
 
 void BeanScreens::drawMessage() {
@@ -534,10 +595,10 @@ void BeanScreens::drawMessage() {
     text(headline, &lv_font_montserrat_24, -84);
     text(detail, &lv_font_montserrat_18, -10, true, 320);
     if (canUndo) {
-        button("Undo", UNDO, -82, 104, 152, 70, false);
-        button("OK", CLOSE, 82, 104, 152, 70, true);
+        button(cover, "Undo", UNDO, -82, 104, 152, 70, false);
+        button(cover, "OK", CLOSE, 82, 104, 152, 70, true);
     } else {
-        button("OK", CLOSE, 0, 104, 152, 70, true);
+        button(cover, "OK", CLOSE, 0, 104, 152, 70, true);
     }
 }
 

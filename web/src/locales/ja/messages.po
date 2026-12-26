@@ -413,6 +413,10 @@ msgstr "適用してコントローラーを待機中…"
 msgid "Are you sure you want to delete \"{itemName}\"?"
 msgstr "「{itemName}」を削除してもよろしいですか？"
 
+#: src/pages/Beans/index.jsx
+msgid "Ask how the coffee was"
+msgstr "コーヒーの感想をたずねる"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "At how many bars should the pump assist stop. This makes it so the pump will only run when steam is flowing."
 msgstr "ポンプアシストを停止する圧力（bar）。スチームが出ているときだけポンプが動作するようになります。"
@@ -732,6 +736,10 @@ msgstr "抽出の進行 - {windowSeconds}s 表示"
 msgid "Brew Status Display"
 msgstr "抽出ステータス表示"
 
+#: src/pages/Home/BeansCard.jsx
+msgid "Brew with"
+msgstr "抽出の基準"
+
 #: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
 #: src/pages/ShotHistory/HistoryCard.jsx
 msgid "Brewed by Time"
@@ -870,10 +878,6 @@ msgstr "チャート優先"
 #: src/pages/SetupWizard/index.jsx
 msgid "Check the connection to your machine and try again."
 msgstr "マシンとの接続を確認して、もう一度お試しください。"
-
-#: src/pages/Home/BeansCard.jsx
-msgid "Choose"
-msgstr "選択"
 
 #: src/pages/Beans/Bag.jsx
 msgid "Choose a profile"
@@ -2368,6 +2372,10 @@ msgctxt "taste of a shot"
 msgid "Good"
 msgstr "おいしい"
 
+#: src/pages/Beans/parts.jsx
+msgid "good as it is"
+msgstr "このままで良好"
+
 #: src/pages/ProfileEdit/ProfileMainInformation.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "grams"
@@ -2750,6 +2758,14 @@ msgstr "{field} の値が無効です: {valueError}"
 #: src/app/AppSettings.jsx
 msgid "iOS only lets GaggiMate stay connected to your machines while the app is open. Notifications stop a few seconds after you switch to another app or lock your phone."
 msgstr "iOS では、アプリを開いている間しか GaggiMate がマシンとの接続を維持できません。別のアプリに切り替えたりスマートフォンをロックしたりすると、数秒後に通知が停止します。"
+
+#: src/pages/Beans/index.jsx
+msgid "It asks after a shot until the coffee is good. When this is off, you can still review the last shot yourself."
+msgstr "コーヒーが良くなるまで、ショットの後にたずねます。オフでも、前回のショットを自分で評価できます。"
+
+#: src/pages/Beans/parts.jsx
+msgid "Keep it like this. No more questions until the recipe changes."
+msgstr "このままにしましょう。レシピが変わるまで質問はありません。"
 
 #: src/pages/Beans/parts.jsx
 msgid "Keep it like this. Nothing changes."
@@ -3465,10 +3481,6 @@ msgctxt "relay function"
 msgid "None"
 msgstr "なし"
 
-#: src/pages/Home/BeansCard.jsx
-msgid "None selected"
-msgstr "未選択"
-
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Not connected"
 msgstr "未接続"
@@ -4086,6 +4098,7 @@ msgid "profile"
 msgstr "プロファイル"
 
 #: src/pages/Beans/Bag.jsx
+#: src/pages/Home/BeansCard.jsx
 #: src/pages/Home/cards/ProfileCard.jsx
 #: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
 #: src/pages/Statistics/components/ProfileGroupTable.jsx
@@ -4641,6 +4654,10 @@ msgstr "再試行"
 msgid "Retry automatic profile search"
 msgstr "プロファイルの自動検索を再試行"
 
+#: src/pages/Beans/parts.jsx
+msgid "Review last shot"
+msgstr "前回のショットを評価"
+
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "REVIEW PHASE {phaseNumber}"
 msgstr "フェーズ {phaseNumber} を確認"
@@ -4648,6 +4665,10 @@ msgstr "フェーズ {phaseNumber} を確認"
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "Review the stop reason for this phase. The algorithm was only able to identify it after several intermediate calculations."
 msgstr "このフェーズの停止理由を確認してください。アルゴリズムは複数の中間計算を経てようやくこれを特定できました。"
+
+#: src/pages/Beans/index.jsx
+msgid "Reviews"
+msgstr "評価"
 
 #: src/pages/Beans/Bag.jsx
 msgid "Roast"
@@ -6997,6 +7018,10 @@ msgstr "グラインダー"
 #: src/pages/Settings/PluginCard.jsx
 msgid "Your grinder last ground recipe {lastRecipe}."
 msgstr "グラインダーが最後に挽いたレシピは {lastRecipe} です。"
+
+#: src/pages/Beans/Bag.jsx
+msgid "Your last review was good, so it asks nothing until the recipe changes."
+msgstr "前回の評価が良かったため、レシピが変わるまで質問はありません。"
 
 #: src/app/MachineSetup.jsx
 msgid "Your machines"

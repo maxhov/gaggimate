@@ -413,6 +413,10 @@ msgstr "Application et attente du contrôleur…"
 msgid "Are you sure you want to delete \"{itemName}\"?"
 msgstr "Voulez-vous vraiment supprimer « {itemName} » ?"
 
+#: src/pages/Beans/index.jsx
+msgid "Ask how the coffee was"
+msgstr "Demander comment était le café"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "At how many bars should the pump assist stop. This makes it so the pump will only run when steam is flowing."
 msgstr "À combien de bars l'assistance de la pompe doit s'arrêter. Ainsi, la pompe ne fonctionne que lorsque la vapeur s'écoule."
@@ -732,6 +736,10 @@ msgstr "Progression de l'extraction - vue {windowSeconds} s"
 msgid "Brew Status Display"
 msgstr "Affichage de l'état d'extraction"
 
+#: src/pages/Home/BeansCard.jsx
+msgid "Brew with"
+msgstr "Préparer avec"
+
 #: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
 #: src/pages/ShotHistory/HistoryCard.jsx
 msgid "Brewed by Time"
@@ -870,10 +878,6 @@ msgstr "Graphique d'abord"
 #: src/pages/SetupWizard/index.jsx
 msgid "Check the connection to your machine and try again."
 msgstr "Vérifiez la connexion à votre machine et réessayez."
-
-#: src/pages/Home/BeansCard.jsx
-msgid "Choose"
-msgstr "Choisir"
 
 #: src/pages/Beans/Bag.jsx
 msgid "Choose a profile"
@@ -2368,6 +2372,10 @@ msgctxt "taste of a shot"
 msgid "Good"
 msgstr "Bon"
 
+#: src/pages/Beans/parts.jsx
+msgid "good as it is"
+msgstr "bon tel quel"
+
 #: src/pages/ProfileEdit/ProfileMainInformation.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "grams"
@@ -2750,6 +2758,14 @@ msgstr "Valeur invalide pour {field} : {valueError}"
 #: src/app/AppSettings.jsx
 msgid "iOS only lets GaggiMate stay connected to your machines while the app is open. Notifications stop a few seconds after you switch to another app or lock your phone."
 msgstr "iOS ne permet à GaggiMate de rester connecté à vos machines que tant que l'app est ouverte. Les notifications s'arrêtent quelques secondes après être passé à une autre app ou avoir verrouillé votre téléphone."
+
+#: src/pages/Beans/index.jsx
+msgid "It asks after a shot until the coffee is good. When this is off, you can still review the last shot yourself."
+msgstr "Pose la question après un shot jusqu'à ce que le café soit bon. Si c'est désactivé, vous pouvez toujours évaluer vous-même le dernier shot."
+
+#: src/pages/Beans/parts.jsx
+msgid "Keep it like this. No more questions until the recipe changes."
+msgstr "Gardez-le ainsi. Plus de questions jusqu'à ce que la recette change."
 
 #: src/pages/Beans/parts.jsx
 msgid "Keep it like this. Nothing changes."
@@ -3465,10 +3481,6 @@ msgctxt "relay function"
 msgid "None"
 msgstr "Aucune"
 
-#: src/pages/Home/BeansCard.jsx
-msgid "None selected"
-msgstr "Aucun sélectionné"
-
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Not connected"
 msgstr "Non connecté"
@@ -4086,6 +4098,7 @@ msgid "profile"
 msgstr "profil"
 
 #: src/pages/Beans/Bag.jsx
+#: src/pages/Home/BeansCard.jsx
 #: src/pages/Home/cards/ProfileCard.jsx
 #: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
 #: src/pages/Statistics/components/ProfileGroupTable.jsx
@@ -4641,6 +4654,10 @@ msgstr "Réessayer"
 msgid "Retry automatic profile search"
 msgstr "Relancer la recherche automatique de profil"
 
+#: src/pages/Beans/parts.jsx
+msgid "Review last shot"
+msgstr "Évaluer le dernier shot"
+
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "REVIEW PHASE {phaseNumber}"
 msgstr "VÉRIFIER LA PHASE {phaseNumber}"
@@ -4648,6 +4665,10 @@ msgstr "VÉRIFIER LA PHASE {phaseNumber}"
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "Review the stop reason for this phase. The algorithm was only able to identify it after several intermediate calculations."
 msgstr "Vérifiez la raison d'arrêt de cette phase. L'algorithme n'a pu l'identifier qu'après plusieurs calculs intermédiaires."
+
+#: src/pages/Beans/index.jsx
+msgid "Reviews"
+msgstr "Avis"
 
 #: src/pages/Beans/Bag.jsx
 msgid "Roast"
@@ -6997,6 +7018,10 @@ msgstr "Votre moulin"
 #: src/pages/Settings/PluginCard.jsx
 msgid "Your grinder last ground recipe {lastRecipe}."
 msgstr "Votre moulin a moulu en dernier la recette {lastRecipe}."
+
+#: src/pages/Beans/Bag.jsx
+msgid "Your last review was good, so it asks nothing until the recipe changes."
+msgstr "Votre dernier avis était bon : plus de questions jusqu'à ce que la recette change."
 
 #: src/app/MachineSetup.jsx
 msgid "Your machines"

@@ -29,8 +29,17 @@ An empty bag is put away and keeps its settings.
 weight targets scale to the recipe's weight. Saving on the display's settings screen saves to the recipe. Selecting
 another normal profile stops using the bag; cleaning profiles do not, but the display then shows the cleaning profile.
 
+**Profile or beans** (added 2026-12-26): a switch on the Brew screen, and on the web page's dashboard, once there is a
+bag. "Profile" works as if there were no beans: the last profile chosen without them, as it is, and no questions.
+"Beans" goes back to the last bag and drink, or asks which one. The left icon opens the profiles or the bags.
+
 **Review:** Sour / Good / Bitter and Weak / Good / Strong. It appears after the shot. "Later" asks once more after the next
-wake-up; after that it is only on the web page. An unreviewed shot changes nothing.
+wake-up; after that it can still be done from the list of bags ("Review shot") or the web page. An unreviewed shot
+changes nothing.
+
+**Good is good** (added 2026-12-26): after Good and Good it stops asking for that drink. It asks again once the recipe or
+the bag's grind changes, or after a review done on request that was not good. All questions can also be turned off on the
+Beans web page; reviewing on request still works then.
 
 **Learning** (first possible step wins; a step at its limit or one that made it worse before is skipped):
 
@@ -56,7 +65,6 @@ wake-up; after that it is only on the web page. An unreviewed shot changes nothi
 - Fast is under 22 s and slow over 45 s. When the shot ended by time, the weight tells instead: 20% over or under target.
 - Stopping by hand without a scale is normal use, so only shots under 15 s are "too early" there.
 - The second tap saves the review, so there is no Save button on the display. "Undo" takes a change back.
-- The last page of the picker on the display is "No beans", with the way to the list of profiles.
 - At most 20 bags. The display shows accented letters without their accent, because its font has none.
 
 ## Parts

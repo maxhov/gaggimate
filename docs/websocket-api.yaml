@@ -484,6 +484,7 @@ components:
               - req:beans:delete
               - req:beans:select
               - req:beans:grinder
+              - req:beans:reviews
               - req:beans:review
               - req:beans:undo
               - req:beans:grind-done
@@ -499,7 +500,7 @@ components:
             description: 'delete: the bag'
           bean:
             type: string
-            description: 'select, undo, grind-done: the bag. select with empty strings stops using beans.'
+            description: 'select, undo, grind-done: the bag. select with empty strings stops using beans and loads the last profile that was chosen without them.'
           drink:
             type: string
             description: 'select, undo, grind-done: the drink within the bag'
@@ -509,6 +510,9 @@ components:
           lowerIsFiner:
             type: boolean
             description: 'grinder: whether a lower number is finer'
+          ask:
+            type: boolean
+            description: 'reviews: whether to ask for a review after a shot'
           shot:
             type: integer
             description: 'review: number of the shot'
@@ -541,10 +545,17 @@ components:
             type: object
             nullable: true
             description: Bag and drink in use, or null
+          last:
+            type: object
+            nullable: true
+            description: Bag and drink that were in use last, to go back to, or null when they are gone
           pending:
             type: object
             nullable: true
             description: The last shot, bag and drink when it still waits for a review, or null
+          askReviews:
+            type: boolean
+            description: Whether it asks for a review after a shot
           grinder:
             type: object
           id:

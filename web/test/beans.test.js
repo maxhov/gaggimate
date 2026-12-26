@@ -2,8 +2,16 @@ import './support.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-const { describeChange, findMistake, findRecipe, grindOf, newBag, suggestProfile, withProfile } =
-  await import('../src/pages/Beans/recipes.js');
+const {
+  describeChange,
+  findMistake,
+  findRecipe,
+  grindOf,
+  isSettled,
+  newBag,
+  suggestProfile,
+  withProfile,
+} = await import('../src/pages/Beans/recipes.js');
 const { askBeans, beansState } = await import('../src/services/beans.js');
 const { machine } = await import('../src/services/ApiService.js');
 
@@ -52,6 +60,13 @@ test('missing and impossible numbers are found', () => {
   assert.equal(findMistake(withDrink({ temperature: 40 })), 'temperature');
   assert.equal(findMistake(withDrink({ name: ' ' })), 'drink');
   assert.equal(findMistake({ ...bag, grind: -1 }), 'grind');
+});
+
+test('a recipe is settled as long as it is the one that was good', () => {
+  assert.equal(isSettled({ rev: 3, settled: 3 }), true);
+  assert.equal(isSettled({ rev: 4, settled: 3 }), false);
+  assert.equal(isSettled({ rev: 0, settled: 0 }), false);
+  assert.equal(isSettled({ rev: 3 }), false); // older firmware
 });
 
 test('a drink uses the grind of the bag unless it has its own', () => {
@@ -103,7 +118,16 @@ test('another profile starts without what was adjusted for the one before', () =
 });
 
 test('a refusal still shows the newest beans', async () => {
-  const answer = { version: 7, beans: [], active: null, pending: null, grinder: { step: 1 } };
+  const last = { bean: 'peru', drink: 'espresso' };
+  const answer = {
+    version: 7,
+    beans: [],
+    active: null,
+    last,
+    pending: null,
+    askReviews: true,
+    grinder: { step: 1 },
+  };
   const api = { request: async () => ({ ...answer, error: 'Changed in the meantime' }) };
   await assert.rejects(askBeans(api, 'save', { beans: {} }), /Changed in the meantime/);
   assert.deepEqual(beansState.value, answer);

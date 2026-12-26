@@ -22,6 +22,7 @@ import {
 import {
   coffeeProfiles,
   findMistake,
+  isSettled,
   MAX_DRINKS,
   newBag,
   newDrink,
@@ -125,13 +126,18 @@ function Recipe({ drink, profiles, bagGrind, onChange }) {
   );
 }
 
-function Learned({ bean, drink, profile, act, disabled }) {
+function Learned({ bean, drink, profile, asksReviews, act, disabled }) {
   return (
     <Card>
       <h2 className='text-lg font-semibold'>
         <Trans>What it learned</Trans>
       </h2>
-      {drink.log.length === 0 ? (
+      {asksReviews && isSettled(drink) && (
+        <p>
+          <Trans>Your last review was good, so it asks nothing until the recipe changes.</Trans>
+        </p>
+      )}
+      {drink.log.length === 0 && !(asksReviews && isSettled(drink)) ? (
         <p className='text-base-content/70'>
           <Trans>Nothing yet. Review a shot and the changes appear here.</Trans>
         </p>
@@ -387,6 +393,7 @@ export function Bag() {
           bean={stored}
           drink={storedDrink}
           profile={profiles.find(({ id }) => id === storedDrink.profileId)}
+          asksReviews={state.askReviews}
           act={act}
           disabled={saving || !!draft}
         />

@@ -53,6 +53,9 @@ export function newBag(profiles) {
 
 export const grindOf = (bean, drink) => drink.grind || bean.grind;
 
+/** Good as it is, so there is no need to ask for reviews until the recipe changes. */
+export const isSettled = drink => drink.settled > 0 && drink.settled === drink.rev;
+
 export const shortNumber = value => String(Number(value.toFixed(2)));
 
 export function findRecipe(state, selection) {

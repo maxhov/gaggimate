@@ -357,6 +357,116 @@ void test_it_asks_twice_at_most() {
     TEST_ASSERT_EQUAL_UINT32(NO_SHOT, book->pending().shot);
 }
 
+// Once a shot was good there is nothing left to ask, until something changes.
+void test_a_good_shot_settles_the_recipe_until_it_changes() {
+    save(PERU);
+    nextShot = 1;
+    TEST_ASSERT_FALSE(drink().isSettled());
+    reviewNow(Taste::GOOD, Strength::GOOD);
+    TEST_ASSERT_TRUE(drink().isSettled());
+    TEST_ASSERT_FALSE(drink(CAPPUCCINO).isSettled());
+    restart();
+    TEST_ASSERT_TRUE(drink().isSettled());
+
+    Bean page = bean();
+    page.name = "Peru 2"; // not a change to the recipe
+    JsonDocument doc;
+    writeBean(doc.to<JsonObject>(), page);
+    TEST_ASSERT_NULL(book->save(doc.as<JsonObjectConst>(), page));
+    TEST_ASSERT_TRUE(drink().isSettled());
+
+    TEST_ASSERT_TRUE(book->adjust(ESPRESSO, 3, 18, 34, 0));
+    TEST_ASSERT_FALSE(drink().isSettled());
+}
+
+void test_a_later_review_that_is_not_good_starts_the_questions_again() {
+    save(PERU);
+    nextShot = 1;
+    reviewNow(Taste::GOOD, Strength::GOOD);
+    reviewNow(Taste::GOOD, Strength::WEAK); // 33 g
+    TEST_ASSERT_FALSE(drink().isSettled());
+    uint32_t shot;
+    TEST_ASSERT_TRUE(book->undo(ESPRESSO, shot)); // the old recipe, but it was weak
+    TEST_ASSERT_FALSE(drink().isSettled());
+
+    reviewNow(Taste::GOOD, Strength::GOOD);
+    assertOutcome(Outcome::CHECK_PUCK, reviewNow(Taste::BITTER, Strength::WEAK)); // changes nothing, but was not good
+    restart();
+    TEST_ASSERT_FALSE(drink().isSettled());
+}
+
+void test_another_grind_for_the_bag_unsettles_every_drink_that_uses_it() {
+    save(PERU);
+    nextShot = 1;
+    reviewNow(Taste::GOOD, Strength::GOOD, CAPPUCCINO);
+    reviewNow(Taste::SOUR, Strength::WEAK);
+    TEST_ASSERT_TRUE(drink(CAPPUCCINO).isSettled());
+    TEST_ASSERT_TRUE(book->grindDone(ESPRESSO));
+    TEST_ASSERT_FALSE(drink(CAPPUCCINO).isSettled());
+}
+
+void test_the_questions_can_be_turned_off() {
+    save(PERU);
+    TEST_ASSERT_TRUE(book->asksReviews());
+    book->shotSaved(5, ESPRESSO);
+    TEST_ASSERT_TRUE(book->setAsksReviews(false)); // also about the shot that waits
+    TEST_ASSERT_EQUAL(MAX_REVIEW_ASKS, book->pending().asks);
+    restart();
+    TEST_ASSERT_FALSE(book->asksReviews());
+    book->shotSaved(6, ESPRESSO);
+    TEST_ASSERT_EQUAL(6, book->pending().shot); // may still be reviewed
+    TEST_ASSERT_EQUAL(MAX_REVIEW_ASKS, book->pending().asks);
+
+    TEST_ASSERT_TRUE(book->setAsksReviews(true)); // from the next shot on
+    TEST_ASSERT_EQUAL(MAX_REVIEW_ASKS, book->pending().asks);
+    book->shotSaved(7, ESPRESSO);
+    TEST_ASSERT_EQUAL(0, book->pending().asks);
+}
+
+void test_a_page_cannot_settle_a_recipe() {
+    JsonDocument doc;
+    TEST_ASSERT_FALSE(deserializeJson(doc, PERU));
+    for (JsonObject item : doc["drinks"].as<JsonArray>())
+        item["settled"] = item["rev"] = 1;
+    Bean stored;
+    TEST_ASSERT_NULL(book->save(doc.as<JsonObjectConst>(), stored));
+    TEST_ASSERT_FALSE(drink().isSettled());
+    TEST_ASSERT_FALSE(drink(CAPPUCCINO).isSettled());
+}
+
+void test_the_last_recipe_and_the_own_profile_are_remembered() {
+    save(PERU);
+    TEST_ASSERT_TRUE(book->recent().bean.isEmpty());
+    book->rememberProfile("9bar");
+    book->select(CAPPUCCINO);
+    book->select({});
+    restart();
+    TEST_ASSERT_TRUE(book->active().bean.isEmpty());
+    TEST_ASSERT_TRUE(book->recent() == CAPPUCCINO);
+    TEST_ASSERT_EQUAL_STRING("9bar", book->ownProfile().c_str());
+
+    Bean stored = bean();
+    stored.archived = true; // an empty bag is nothing to go back to
+    JsonDocument doc;
+    writeBean(doc.to<JsonObject>(), stored);
+    TEST_ASSERT_NULL(book->save(doc.as<JsonObjectConst>(), stored));
+    TEST_ASSERT_TRUE(book->recent().bean.isEmpty());
+    TEST_ASSERT_TRUE(book->remove("bag1"));
+    TEST_ASSERT_TRUE(book->recent().bean.isEmpty());
+}
+
+// The state file of an older version only knows what is in use.
+void test_beans_in_use_before_an_update_are_the_last_ones() {
+    save(PERU);
+    File file = LittleFS.open("/b/state.json", "w");
+    file.print(R"({"bean":"bag1","drink":"espresso"})");
+    file.close();
+    restart();
+    TEST_ASSERT_TRUE(book->active() == ESPRESSO);
+    TEST_ASSERT_TRUE(book->recent() == ESPRESSO);
+    TEST_ASSERT_TRUE(book->ownProfile().isEmpty());
+}
+
 void test_the_recipe_changes_a_copy_of_the_profile() {
     BeanDrink recipe;
     recipe.temperature = 3;
@@ -441,6 +551,13 @@ int main() {
     RUN_TEST(test_renaming_keeps_what_was_learned);
     RUN_TEST(test_putting_the_bag_away_stops_using_it);
     RUN_TEST(test_it_asks_twice_at_most);
+    RUN_TEST(test_a_good_shot_settles_the_recipe_until_it_changes);
+    RUN_TEST(test_a_later_review_that_is_not_good_starts_the_questions_again);
+    RUN_TEST(test_another_grind_for_the_bag_unsettles_every_drink_that_uses_it);
+    RUN_TEST(test_the_questions_can_be_turned_off);
+    RUN_TEST(test_a_page_cannot_settle_a_recipe);
+    RUN_TEST(test_the_last_recipe_and_the_own_profile_are_remembered);
+    RUN_TEST(test_beans_in_use_before_an_update_are_the_last_ones);
     RUN_TEST(test_the_recipe_changes_a_copy_of_the_profile);
     RUN_TEST(test_only_a_ratio_depends_on_the_weighed_dose);
     RUN_TEST(test_the_display_writes_accents_without_them);

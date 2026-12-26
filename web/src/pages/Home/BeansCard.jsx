@@ -1,4 +1,5 @@
 import { computed } from '@preact/signals';
+import { useLocation } from 'preact-iso';
 import { Trans, useLingui } from '@lingui/react/macro';
 import Card from '../../components/Card.jsx';
 import { machine } from '../../services/ApiService.js';
@@ -11,21 +12,27 @@ import { findRecipe, grindOf, shortNumber } from '../Beans/recipes.js';
 // The next brew is not coffee, so the recipe would be misleading.
 const cleaning = computed(() => isSystemProfile(machine.value.status.selectedProfileId));
 
-/** The beans in use, and the review of the last shot. Not there without bags of beans. */
+/** Whether the next brew follows a profile or beans, and the review of the last shot. Not there without bags of beans. */
 export function BeansCard() {
   const { t } = useLingui();
+  const { route } = useLocation();
   const { state, ask } = useBeans();
   const { profiles } = useProfileList();
   const refusalText = useRefusalText();
   if (!state?.beans.some(bean => !bean.archived)) return null;
 
-  const recipe = findRecipe(state, state.active);
+  const recipe = cleaning.value ? null : findRecipe(state, state.active);
   const profile = profiles.find(({ id }) => id === recipe?.drink.profileId);
   const act = (name, values) =>
     ask(name, values).catch(error => {
       console.error('Beans:', error);
       window.alert(refusalText(error));
     });
+  const changeMode = mode => {
+    if (mode === 'profile') return recipe && act('select', { bean: '', drink: '' });
+    if (recipe) return undefined;
+    return state.last ? act('select', state.last) : route('/beans');
+  };
   const values = recipe && [
     [t`Grind`, grindOf(recipe.bean, recipe.drink) || '—'],
     [t`In`, `${shortNumber(recipe.drink.dose)} g`],
@@ -39,20 +46,26 @@ export function BeansCard() {
   return (
     <Card className='mb-4 shrink-0'>
       <div className='flex flex-wrap items-center gap-x-6 gap-y-3'>
-        <div className='flex min-w-0 flex-1 basis-48 items-center justify-between gap-3'>
-          <div className='min-w-0'>
-            <div className='text-base-content/70 text-sm'>
-              <Trans>Beans</Trans>
-            </div>
-            <div className='truncate text-lg font-semibold'>
-              {recipe ? recipe.bean.name : <Trans>None selected</Trans>}
-            </div>
+        <div className='flex-1 basis-44'>
+          <Choices
+            label={t`Brew with`}
+            options={[
+              { value: 'profile', label: t`Profile` },
+              { value: 'beans', label: t`Beans` },
+            ]}
+            value={recipe ? 'beans' : 'profile'}
+            onChange={changeMode}
+          />
+        </div>
+        <div className='flex min-w-0 flex-1 basis-60 items-center justify-between gap-3'>
+          <div className='truncate text-lg font-semibold'>
+            {recipe ? recipe.bean.name : machine.value.status.selectedProfile}
           </div>
-          <a href='/beans' className='btn btn-sm btn-ghost text-primary'>
-            {recipe ? <Trans>Change</Trans> : <Trans>Choose</Trans>}
+          <a href={recipe ? '/beans' : '/profiles'} className='btn btn-sm btn-ghost text-primary'>
+            <Trans>Change</Trans>
           </a>
         </div>
-        {recipe && !cleaning.value && (
+        {recipe && (
           <>
             <div className='flex-1 basis-64'>
               <Choices
@@ -78,9 +91,11 @@ export function BeansCard() {
           <GrindAdvice {...recipe} act={act} />
         </div>
       )}
-      <div className='border-base-content/10 border-t pt-3 empty:hidden'>
-        <LastShotReview state={state} profiles={profiles} ask={ask} />
-      </div>
+      {recipe && (
+        <div className='border-base-content/10 border-t pt-3 empty:hidden'>
+          <LastShotReview state={state} profiles={profiles} ask={ask} />
+        </div>
+      )}
     </Card>
   );
 }

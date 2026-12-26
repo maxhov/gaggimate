@@ -2,7 +2,7 @@ import { computed, effect, signal } from '@preact/signals';
 import { useCallback, useContext, useEffect, useState } from 'preact/hooks';
 import { ApiServiceContext, machine } from './ApiService.js';
 
-/** The bags of beans as the machine keeps them: { version, beans, active, pending, grinder }; null until loaded. */
+/** The bags of beans as the machine keeps them: { version, beans, active, last, pending, askReviews, grinder }; null until loaded. */
 export const beansState = signal(null);
 
 const connected = computed(() => machine.value.connected);
@@ -18,8 +18,8 @@ effect(() => {
 /** Sends a request about beans. Every answer, also a refusal, carries the new state. */
 export async function askBeans(apiService, name, values = {}) {
   const answer = await apiService.request({ tp: `req:beans:${name}`, ...values });
-  const { version, beans, active, pending, grinder, error } = answer;
-  beansState.value = { version, beans, active, pending, grinder };
+  const { version, beans, active, last, pending, askReviews, grinder, error } = answer;
+  beansState.value = { version, beans, active, last, pending, askReviews, grinder };
   if (error) throw new Error(error);
   return answer;
 }

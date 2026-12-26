@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { describeChange, findRecipe } from './recipes.js';
+import { describeChange, findRecipe, isSettled } from './recipes.js';
 
 export const ROASTS = {
   light: msg`Light roast`,
@@ -93,13 +93,17 @@ export function ReviewSummary({ change }) {
   );
 }
 
-export function ReviewResult({ result, profile }) {
+export function ReviewResult({ result, profile, asksAgain }) {
   if (!result.found) return <Trans>Saved.</Trans>;
   if (result.outdated)
     return <Trans>Saved. The recipe changed after this shot, so nothing changes now.</Trans>;
   switch (result.outcome) {
     case 'keep':
-      return <Trans>Keep it like this. Nothing changes.</Trans>;
+      return asksAgain ? (
+        <Trans>Keep it like this. No more questions until the recipe changes.</Trans>
+      ) : (
+        <Trans>Keep it like this. Nothing changes.</Trans>
+      );
     case 'check-puck':
       return (
         <Trans>
@@ -134,6 +138,7 @@ export function LastShotReview({ state, profiles, ask }) {
   const [done, setDone] = useState(null);
   const [saving, setSaving] = useState(false);
   const [failedShot, setFailedShot] = useState(null);
+  const [wantedShot, setWantedShot] = useState(null);
   const { pending } = state;
   const shot = pending?.shot;
   const given = answer.shot === shot ? answer : { shot };
@@ -154,7 +159,7 @@ export function LastShotReview({ state, profiles, ask }) {
       <div className='flex items-center justify-between gap-3'>
         {done ? (
           <p role='status'>
-            <ReviewResult {...done} />
+            <ReviewResult {...done} asksAgain={state.askReviews} />
           </p>
         ) : (
           failure
@@ -167,6 +172,23 @@ export function LastShotReview({ state, profiles, ask }) {
   }
 
   const recipe = findRecipe(state, pending);
+  const settled = recipe && isSettled(recipe.drink);
+  if (recipe && (settled || !state.askReviews) && wantedShot !== shot)
+    return (
+      <div className='flex flex-wrap items-center justify-between gap-3'>
+        <p className='text-base-content/70 text-sm'>
+          {recipe.bean.name} · {recipe.drink.name}
+          {settled && (
+            <>
+              : <Trans>good as it is</Trans>
+            </>
+          )}
+        </p>
+        <button type='button' className='btn btn-sm' onClick={() => setWantedShot(shot)}>
+          <Trans>Review last shot</Trans>
+        </button>
+      </div>
+    );
   const save = async () => {
     setSaving(true);
     setFailedShot(null);

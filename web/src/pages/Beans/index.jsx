@@ -87,6 +87,24 @@ function GrinderSettings({ grinder, act }) {
   );
 }
 
+function ReviewSettings({ askReviews, act }) {
+  const { t } = useLingui();
+  return (
+    <Card>
+      <h2 className='text-lg font-semibold'>
+        <Trans>Reviews</Trans>
+      </h2>
+      <ToggleField
+        label={t`Ask how the coffee was`}
+        htmlFor='ask-reviews'
+        checked={askReviews}
+        onChange={() => act('reviews', { ask: !askReviews })}
+        helpText={t`It asks after a shot until the coffee is good. When this is off, you can still review the last shot yourself.`}
+      />
+    </Card>
+  );
+}
+
 export function Beans() {
   const { t } = useLingui();
   const { route } = useLocation();
@@ -154,7 +172,12 @@ export function Beans() {
           </>
         )}
       </div>
-      {state.beans.length > 0 && <GrinderSettings grinder={state.grinder} act={act} />}
+      {state.beans.length > 0 && (
+        <>
+          <ReviewSettings askReviews={state.askReviews} act={act} />
+          <GrinderSettings grinder={state.grinder} act={act} />
+        </>
+      )}
     </PageLayout>
   );
 }

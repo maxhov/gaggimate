@@ -48,7 +48,12 @@ class BeanBook {
     std::vector<Bean> list() const;
     bool find(const Selection &recipe, Bean &bean, BeanDrink &drink) const;
     Selection active() const;
+    // What to go back to: the last recipe in use (empty when it is gone), and the last profile chosen without beans.
+    Selection recent() const;
+    String ownProfile() const;
+    void rememberProfile(const String &id);
     Pending pending() const;
+    bool asksReviews() const;
     learning::Grinder grinder() const;
     // Changes whenever anything here does, so a screen knows when to look again.
     uint32_t version() const { return changes; }
@@ -61,6 +66,8 @@ class BeanBook {
     // The settings screen on the machine changed the recipe by hand.
     bool adjust(const Selection &recipe, float temperature, float dose, float yield, float time);
 
+    // Turned off, a shot still waits for a review but nothing asks for it. Turned on again it asks from the next shot on.
+    bool setAsksReviews(bool ask);
     void shotSaved(uint32_t shot, const Selection &recipe);
     void askedForReview();
     void forgetReview(uint32_t shot);
@@ -71,7 +78,8 @@ class BeanBook {
 
   private:
     Bean *bean(const String &id);
-    bool store(const Bean &changed); // to disk first, then in memory
+    bool usable(const Selection &recipe) const; // not gone and not put away
+    bool store(const Bean &changed);            // to disk first, then in memory
     bool storeState();
     static uint32_t nextRev(Bean &bean, BeanDrink &drink);
     static void setGrind(Bean &bean, BeanDrink &drink, float grind);
@@ -84,7 +92,10 @@ class BeanBook {
     String dir;
     std::vector<Bean> beans;
     Selection selected;
+    Selection lastSelected;
+    String lastProfile;
     Pending waiting;
+    bool askReviews = true;
     learning::Grinder grinderSettings;
     std::atomic<uint32_t> changes{1};
 };

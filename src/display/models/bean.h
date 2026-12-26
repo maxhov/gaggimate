@@ -49,8 +49,12 @@ struct BeanDrink {
     float grind = 0;       // own grind setting, 0 = the bag's
     uint32_t rev = 0;      // changes with every change to the recipe
     uint8_t failed = 0;    // bit per learning::Step that made the coffee worse
+    uint32_t settled = 0;  // the revision that was reviewed as good, 0 = none
     GrindAdvice advice;
     std::vector<BeanChange> log; // newest first
+
+    // Good as it is, so there is no need to ask for reviews. Any change to the recipe ends that.
+    bool isSettled() const { return settled != 0 && settled == rev; }
 };
 
 struct Bean {
@@ -223,6 +227,7 @@ inline void writeBean(JsonObject obj, const Bean &bean) {
         item["grind"] = drink.grind;
         item["rev"] = drink.rev;
         item["failed"] = drink.failed;
+        item["settled"] = drink.settled;
         if (drink.advice.active)
             bean_json::write(item["advice"].to<JsonObject>(), drink.advice.change);
         auto log = item["log"].to<JsonArray>();
@@ -266,6 +271,7 @@ inline bool parseBean(JsonObjectConst obj, Bean &bean) {
         drink.grind = std::max(0.0f, bean_json::number(item["grind"]));
         drink.rev = item["rev"] | 0u;
         drink.failed = item["failed"] | 0;
+        drink.settled = item["settled"] | 0u;
         if (item["advice"].is<JsonObjectConst>()) {
             drink.advice.active = true;
             drink.advice.change = bean_json::readChange(item["advice"]);

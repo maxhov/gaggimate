@@ -25,6 +25,8 @@ class BeansPlugin : public Plugin {
     BeanBook &getBook() { return book; }
     // False when the bag, the drink or its profile is gone. An empty selection stops using beans.
     bool select(const BeanBook::Selection &recipe);
+    // Back to the last recipe that was in use. False when there is none to go back to.
+    bool selectRecent();
     Reviewed review(uint32_t shot, learning::Taste taste, learning::Strength strength);
     bool undo(const BeanBook::Selection &recipe);
     bool grindDone(const BeanBook::Selection &recipe);

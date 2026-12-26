@@ -12,9 +12,11 @@ def at(x, y):
     return 0.5 + x / SIZE, 0.5 + y / SIZE
 
 
-CHOOSE, SETTINGS = at(-160, 0), at(160, -20)
+CHOOSE, SETTINGS = at(-160, -20), at(160, -20)  # with beans in use
+PROFILE, BEANS = at(-49, -140), at(49, -140)  # the switch
 USE, LATER, OK, DONE, UNDO = at(0, 126), at(0, 166), at(0, 104), at(82, 104), at(-82, 104)
-SOUR, GOOD_TASTE, WEAK = at(-134, -52), at(0, -52), at(-134, 72)
+REVIEW_SHOT = at(-82, 126)  # next to "Use this"
+SOUR, GOOD_TASTE, WEAK, GOOD_STRENGTH = at(-134, -52), at(0, -52), at(-134, 72), at(0, 72)
 WARMER, SAVE, SAVE_AS_NEW = at(80, -54), at(-100, 130), at(97, 130)
 
 PROFILE_NAME = (0.25, 0.36, 0.75, 0.62)  # left, top, right and bottom of what the Brew screen tells about the profile
@@ -73,7 +75,7 @@ class BeansTest(unittest.TestCase):
     def test_a_shot_is_reviewed_on_the_screen_and_the_next_one_changes(self):
         sim = self.simulator()
         self.to_brew()
-        self.tap(CHOOSE, USE)
+        self.tap(BEANS, USE)  # no bag was used before, so it asks which one
         self.assertTrue(wait_for(lambda: self.ask("list")["active"] == self.espresso))
         self.assertTrue(wait_for(lambda: sim.state()["target"] == 92))
         self.shot()
@@ -103,6 +105,77 @@ class BeansTest(unittest.TestCase):
         self.assertTrue(self.ask("review", shot=0, taste="sour", strength="weak")["result"]["outdated"])
         self.tap(DONE)  # the screen went from the review to the advice by itself
         self.assertTrue(wait_for(lambda: round(self.ask("list")["beans"][0]["grind"], 2) == 4.4))
+
+    def test_the_switch_goes_back_to_what_each_side_used_last(self):
+        sim = self.simulator()
+        own = {**self.profile, "id": "own", "label": "Own", "temperature": 88, "favorite": True}
+        sim.request("profiles:save", profile=own)
+        sim.request("profiles:select", id="own")
+        cappuccino = {"bean": self.bean, "drink": "cappuccino"}
+        self.ask("select", **cappuccino)
+        self.to_brew()
+        self.assertTrue(wait_for(lambda: sim.state()["target"] == 93))
+        self.tap(PROFILE)
+        self.assertTrue(wait_for(lambda: sim.state()["target"] == 88))
+        self.assertIsNone(self.ask("list")["active"])
+        self.assertEqual(cappuccino, self.ask("list")["last"])
+        sim.restart()
+        self.to_brew()
+        self.assertEqual(88, sim.state()["target"])
+        self.tap(BEANS)
+        self.assertTrue(wait_for(lambda: self.ask("list")["active"] == cappuccino))
+        self.assertTrue(wait_for(lambda: sim.state()["target"] == 93))
+        self.tap(CHOOSE, at(-78, -42), USE)  # the bags, not the profiles
+        self.assertTrue(wait_for(lambda: self.ask("list")["active"] == self.espresso))
+        # Without the bag the own profile comes back
+        self.ask("delete", id=self.bean)
+        self.assertTrue(wait_for(lambda: sim.state()["target"] == 88))
+        self.tap(BEANS)  # the switch is gone too
+        self.assertIsNone(self.ask("list")["active"])
+
+    def test_the_profile_side_asks_nothing(self):
+        sim = self.simulator()
+        self.ask("select", **self.espresso)
+        self.to_brew()
+        self.shot()
+        self.tap(LATER)
+        self.ask("select", bean="", drink="")
+        sim.state({"tp": "req:change-mode", "mode": STANDBY})
+        self.assertTrue(wait_for(lambda: sim.mode() == STANDBY))
+        self.to_brew()
+        self.tap(GOOD_TASTE, WEAK)
+        self.assertIsNotNone(self.ask("list")["pending"])
+        self.assertEqual(36, self.drink()["yield"])
+
+    def test_after_a_good_shot_it_only_asks_when_wanted(self):
+        sim = self.simulator()
+        self.ask("select", **self.espresso)
+        self.to_brew()
+        self.shot()
+        self.tap(GOOD_TASTE, GOOD_STRENGTH)
+        self.assertTrue(wait_for(lambda: self.drink()["settled"] == self.drink()["rev"]))
+        self.tap(OK)
+        self.shot()
+        self.tap(GOOD_TASTE, WEAK)  # nothing asks, so these do nothing
+        self.assertEqual(1, self.ask("list")["pending"]["shot"])
+        self.assertEqual(36, self.drink()["yield"])
+        self.tap(CHOOSE, REVIEW_SHOT, GOOD_TASTE, WEAK)
+        self.assertTrue(wait_for(lambda: self.drink()["yield"] == 33))
+        self.assertNotEqual(self.drink()["settled"], self.drink()["rev"])
+        self.assertTrue(sim.request("history:notes:get", id="1")["notes"]["bean"]["learned"])
+
+    def test_with_the_questions_off_it_only_asks_when_wanted(self):
+        sim = self.simulator()
+        self.ask("select", **self.espresso)
+        self.assertIs(False, self.ask("reviews", ask=False)["askReviews"])
+        self.assertIn("error", sim.request("beans:reviews"))  # nothing said, so nothing changes
+        self.to_brew()
+        self.shot()
+        self.tap(GOOD_TASTE, WEAK)  # nothing asks, so these do nothing
+        self.assertIsNotNone(self.ask("list")["pending"])
+        self.assertEqual(36, self.drink()["yield"])
+        self.tap(CHOOSE, REVIEW_SHOT, GOOD_TASTE, WEAK)
+        self.assertTrue(wait_for(lambda: self.drink()["yield"] == 33))
 
     def test_later_asks_once_more_after_the_next_wake_up(self):
         sim = self.simulator()

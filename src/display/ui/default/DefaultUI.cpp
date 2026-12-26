@@ -185,8 +185,7 @@ int16_t calculate_angle(int set_temp, int range, int offset) {
 void DefaultUI::reloadProfiles() { profileLoaded = 0; }
 
 DefaultUI::DefaultUI(Controller *controller, Driver *driver, PluginManager *pluginManager)
-    : controller(controller), panelDriver(driver), pluginManager(pluginManager),
-      beanScreens(controller, [this]() { openProfiles(); }) {
+    : controller(controller), panelDriver(driver), pluginManager(pluginManager), beanScreens(controller) {
     setupPanel();
     xTaskCreatePinnedToCore(loopTask, "DefaultUI::loop", configMINIMAL_STACK_SIZE * 8, this, 1, &taskHandle, 1);
 }
@@ -530,7 +529,7 @@ void DefaultUI::changeBrewScreenMode(BrewScreenState state) {
 }
 
 void DefaultUI::onProfileSwitch() {
-    if (!beanScreens.openPicker())
+    if (beanScreens.beanName() == nullptr || !beanScreens.openPicker())
         openProfiles();
 }
 

@@ -62,16 +62,20 @@ void BeanBook::begin(fs::FS *fileSystem, const String &directory) {
     JsonDocument state(&psramAllocator);
     if (fs_util::readJson(*fs, dir + STATE_FILE, state)) {
         selected = {state["bean"] | "", state["drink"] | ""};
+        lastSelected = {state["last"]["bean"] | "", state["last"]["drink"] | ""};
+        lastProfile = state["profile"] | "";
         waiting.shot = state["pending"]["shot"] | NO_SHOT;
         waiting.recipe = {state["pending"]["bean"] | "", state["pending"]["drink"] | ""};
         waiting.asks = state["pending"]["asks"] | 0;
+        askReviews = state["askReviews"] | true;
         const float step = bean_json::number(state["grinder"]["step"]);
         if (step > 0)
             grinderSettings = {step, state["grinder"]["lowerIsFiner"] | true};
     }
-    Bean *current = bean(selected.bean);
-    if (current == nullptr || current->archived || current->drink(selected.drink) == nullptr)
+    if (!usable(selected))
         selected = {};
+    if (!selected.bean.isEmpty())
+        lastSelected = selected; // also from before it was stored
     changes++;
 }
 
@@ -100,9 +104,32 @@ BeanBook::Selection BeanBook::active() const {
     return selected;
 }
 
+BeanBook::Selection BeanBook::recent() const {
+    std::lock_guard<std::recursive_mutex> guard(mutex);
+    return usable(lastSelected) ? lastSelected : Selection{};
+}
+
+String BeanBook::ownProfile() const {
+    std::lock_guard<std::recursive_mutex> guard(mutex);
+    return lastProfile;
+}
+
+void BeanBook::rememberProfile(const String &id) {
+    std::lock_guard<std::recursive_mutex> guard(mutex);
+    if (lastProfile == id)
+        return;
+    lastProfile = id;
+    storeState();
+}
+
 BeanBook::Pending BeanBook::pending() const {
     std::lock_guard<std::recursive_mutex> guard(mutex);
     return waiting;
+}
+
+bool BeanBook::asksReviews() const {
+    std::lock_guard<std::recursive_mutex> guard(mutex);
+    return askReviews;
 }
 
 learning::Grinder BeanBook::grinder() const {
@@ -116,6 +143,12 @@ Bean *BeanBook::bean(const String &id) {
             return &candidate;
     }
     return nullptr;
+}
+
+bool BeanBook::usable(const Selection &recipe) const {
+    Bean found;
+    BeanDrink drink;
+    return find(recipe, found, drink) && !found.archived;
 }
 
 bool BeanBook::store(const Bean &changed) {
@@ -138,10 +171,14 @@ bool BeanBook::storeState() {
     JsonDocument doc(&psramAllocator);
     doc["bean"] = selected.bean;
     doc["drink"] = selected.drink;
+    doc["last"]["bean"] = lastSelected.bean;
+    doc["last"]["drink"] = lastSelected.drink;
+    doc["profile"] = lastProfile;
     doc["pending"]["shot"] = waiting.shot;
     doc["pending"]["bean"] = waiting.recipe.bean;
     doc["pending"]["drink"] = waiting.recipe.drink;
     doc["pending"]["asks"] = waiting.asks;
+    doc["askReviews"] = askReviews;
     doc["grinder"]["step"] = grinderSettings.step;
     doc["grinder"]["lowerIsFiner"] = grinderSettings.lowerIsFiner;
     return fs != nullptr && fs_util::writeJson(*fs, dir + STATE_FILE, doc);
@@ -183,6 +220,7 @@ void BeanBook::changedByHand(Bean &bean, BeanDrink &drink) {
     nextRev(bean, drink);
     drink.start = drink.temperature;
     drink.failed = 0;
+    drink.settled = 0;
     drink.advice.active = false;
 }
 
@@ -220,6 +258,7 @@ const char *BeanBook::save(JsonObjectConst obj, Bean &stored) {
         drink.start = before->start;
         drink.rev = before->rev;
         drink.failed = before->failed;
+        drink.settled = before->settled;
         drink.advice = before->advice;
         drink.log = before->log;
         if (before->profileId != drink.profileId || !same(before->temperature, drink.temperature) ||
@@ -253,14 +292,13 @@ bool BeanBook::remove(const String &beanId) {
 
 bool BeanBook::select(const Selection &recipe) {
     std::lock_guard<std::recursive_mutex> guard(mutex);
-    if (!recipe.bean.isEmpty()) {
-        Bean *wanted = bean(recipe.bean);
-        if (wanted == nullptr || wanted->archived || wanted->drink(recipe.drink) == nullptr)
-            return false;
-    }
+    if (!recipe.bean.isEmpty() && !usable(recipe))
+        return false;
     if (selected == recipe)
         return true;
     selected = recipe.bean.isEmpty() ? Selection{} : recipe;
+    if (!selected.bean.isEmpty())
+        lastSelected = selected;
     storeState();
     return true;
 }
@@ -290,9 +328,17 @@ bool BeanBook::adjust(const Selection &recipe, float temperature, float dose, fl
     return store(changed);
 }
 
+bool BeanBook::setAsksReviews(bool ask) {
+    std::lock_guard<std::recursive_mutex> guard(mutex);
+    askReviews = ask;
+    if (!ask)
+        waiting.asks = MAX_REVIEW_ASKS;
+    return storeState();
+}
+
 void BeanBook::shotSaved(uint32_t shot, const Selection &recipe) {
     std::lock_guard<std::recursive_mutex> guard(mutex);
-    waiting = Pending{shot, recipe, 0};
+    waiting = Pending{shot, recipe, askReviews ? uint8_t{0} : MAX_REVIEW_ASKS};
     storeState();
 }
 
@@ -363,10 +409,12 @@ BeanBook::Result BeanBook::review(const Review &review) {
     const bool proves = hasPrevious && previous.provenBy == NO_SHOT && decision.outcome != Outcome::REVERT;
     if (proves)
         drink.log[0].provenBy = review.shot;
+    const bool wasSettled = drink.isSettled();
+    drink.settled = decision.outcome == Outcome::KEEP ? drink.rev : 0;
 
     switch (decision.outcome) {
     case Outcome::KEEP:
-        if (!proves && drink.failed == 0 && !drink.advice.active)
+        if (!proves && wasSettled && drink.failed == 0 && !drink.advice.active)
             return result;
         drink.failed = 0;
         drink.advice.active = false;
@@ -395,7 +443,7 @@ BeanBook::Result BeanBook::review(const Review &review) {
         }
         break;
     default:
-        if (!proves)
+        if (!proves && !wasSettled)
             return result;
     }
     if (!store(changed)) {
