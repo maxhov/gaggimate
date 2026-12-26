@@ -26,16 +26,16 @@ void test_small_bookkeeping_stays_in_fast_memory() {
 void test_wifi_cannot_take_all_memory() {
     WifiConfig config{32, 0}; // what Arduino asks for
     network_memory::limitSendBuffers(config);
-    // About 35 KB is free and every buffer takes 1626 bytes; leave a quarter for everything else.
-    TEST_ASSERT_LESS_OR_EQUAL(35 * 1024 * 3 / 4, config.dynamic_tx_buf_num * 1626);
-    TEST_ASSERT_GREATER_OR_EQUAL(12, config.dynamic_tx_buf_num); // three connections sending at full speed
+    // Measured on the display: 35 KB is free, and the web server itself takes up to 9 KB. Keep 10 KB for everything else.
+    TEST_ASSERT_LESS_OR_EQUAL((35 - 9 - 10) * 1024, config.dynamic_tx_buf_num * 1626);
+    TEST_ASSERT_GREATER_OR_EQUAL(7, config.dynamic_tx_buf_num); // the connections of one browser, live data included
     TEST_ASSERT_EQUAL(0, config.static_tx_buf_num);
 }
 
 void test_a_lower_limit_is_kept() {
-    WifiConfig config{8, 0};
+    WifiConfig config{4, 0};
     network_memory::limitSendBuffers(config);
-    TEST_ASSERT_EQUAL(8, config.dynamic_tx_buf_num);
+    TEST_ASSERT_EQUAL(4, config.dynamic_tx_buf_num);
 }
 
 int main(int, char **) {

@@ -8,7 +8,7 @@
 namespace network_memory {
 
 constexpr size_t PACKET_SIZE = 512;
-constexpr int MAX_SEND_BUFFERS = 16; // 26 KB at most, only while sending
+constexpr int MAX_SEND_BUFFERS = 8; // 13 KB at most, only while sending; 16 left less than 1 KB free
 
 // Smaller requests are the bookkeeping of connections, which stays in fast memory.
 constexpr bool isPacket(size_t size) { return size >= PACKET_SIZE; }
