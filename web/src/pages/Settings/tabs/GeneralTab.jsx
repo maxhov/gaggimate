@@ -242,6 +242,21 @@ export function GeneralTab({
               ))}
             </div>
           </SettingsFormField>
+          <div className='mt-4'>
+            <ToggleField
+              label={t`Cooling flush after steaming`}
+              htmlFor='coolingFlush'
+              checked={!!formData.coolingFlush}
+              onChange={onChange('coolingFlush')}
+            />
+            <p className='mt-1 text-sm opacity-70'>
+              <Trans>
+                When the boiler is still hot from steaming, a flush runs long enough to cool it down
+                for coffee. The machine learns how long that is. This can take up to 300 ml of
+                water, so use a large cup. Not used when the flush duration is set to Hold.
+              </Trans>
+            </p>
+          </div>
         </div>
       </Section>
 

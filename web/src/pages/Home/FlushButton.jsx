@@ -6,7 +6,15 @@ import { Trans, useLingui } from '@lingui/react/macro';
 
 // A flush with a fixed length starts on a click, so scrolling past the button cannot start it.
 // A hold-to-flush (flush duration 0) runs until the pointer or key is released.
-export function FlushButton({ className, holdToFlush, isFlushing, startFlush, stopFlush }) {
+// After steaming the machine makes the flush long enough to cool the boiler; the button then says so.
+export function FlushButton({
+  className,
+  holdToFlush,
+  isFlushing,
+  flushCools,
+  startFlush,
+  stopFlush,
+}) {
   const { t } = useLingui();
   // The release is caught on the window so it still arrives when the pointer left the button.
   useEffect(() => {
@@ -37,9 +45,14 @@ export function FlushButton({ className, holdToFlush, isFlushing, startFlush, st
       className={`${className} ${isFlushing ? 'btn-active' : ''}`}
       {...handlers}
       aria-pressed={isFlushing}
-      aria-label={t`Flush water`}
+      aria-label={flushCools ? t`Cool the boiler with a flush` : t`Flush water`}
     >
-      <FontAwesomeIcon icon={faTint} /> <Trans context='action'>Flush</Trans>
+      <FontAwesomeIcon icon={faTint} />{' '}
+      {flushCools ? (
+        <Trans context='action'>Cool down</Trans>
+      ) : (
+        <Trans context='action'>Flush</Trans>
+      )}
     </button>
   );
 }
@@ -48,6 +61,7 @@ FlushButton.propTypes = {
   className: PropTypes.string.isRequired,
   holdToFlush: PropTypes.bool.isRequired,
   isFlushing: PropTypes.bool.isRequired,
+  flushCools: PropTypes.bool,
   startFlush: PropTypes.func.isRequired,
   stopFlush: PropTypes.func.isRequired,
 };

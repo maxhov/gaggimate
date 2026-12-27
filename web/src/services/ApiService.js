@@ -251,6 +251,7 @@ export default class ApiService {
     map('btd', 'brewTargetDuration', v => v || 0);
     map('bta', 'volumetricAvailable', v => v || false);
     map('fd', 'flushDuration');
+    map('fc', 'flushCools');
     map('gtd', 'grindTargetDuration', v => v || 0);
     map('gtv', 'grindTargetVolume', v => v || 0);
     map('gt', 'grindTarget', v => v || 0);

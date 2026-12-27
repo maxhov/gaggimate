@@ -715,6 +715,7 @@ void Controller::loopLogic() {
     std::vector<const char *> events;
     double newBrewDelay = -1.0;
     double newGrindDelay = -1.0;
+    float newCoolingTime = 0.0f;
     bool processEnded = false;
     {
         std::lock_guard<std::recursive_mutex> guard(processMutex);
@@ -730,11 +731,16 @@ void Controller::loopLogic() {
                 brewProcess->updateWaterPumped(currentWaterPumped);
             }
             currentProcess->progress();
+            if (currentProcess->getType() == MODE_BREW && static_cast<BrewProcess *>(currentProcess.get())->phaseIndex > 0)
+                coolingFlush.waterStopped(millis(), pressure);
             if (!isActiveLocked()) {
                 deactivateLocked(events);
                 processEnded = true;
             }
         }
+
+        if (coolingFlush.update(millis(), currentTemp))
+            newCoolingTime = coolingFlush.learn(settings.getCoolingTime());
 
         // Handle last process - Calculate auto delay
         if (lastProcess != nullptr && !lastProcess->isComplete()) {
@@ -763,6 +769,9 @@ void Controller::loopLogic() {
     }
     if (newGrindDelay >= 0) {
         settings.setGrindDelay(newGrindDelay);
+    }
+    if (newCoolingTime > 0.0f) {
+        settings.setCoolingTime(newCoolingTime);
     }
 
     unsigned long now = millis();
@@ -886,6 +895,7 @@ void Controller::startProcessLocked(std::unique_ptr<Process> process, std::vecto
         return;
     }
     processCompleted = false;
+    coolingFlush.disturb(millis()); // what runs now changes the temperature too
     this->currentProcess = std::move(process);
     applyConnectionPriority(); // shot started -> tight BLE interval
     events.push_back("controller:process:start");
@@ -1380,6 +1390,8 @@ void Controller::deactivateLocked(std::vector<const char *> &events) {
         brew->stop();
         brewAborted = brew->lastExitReason == PhaseExitReason::ABORTED;
         utility = brew->isUtility();
+        if (brewAborted)
+            coolingFlush.disturb(millis());
         if (!utility)
             flushPending = true; // a shot leaves grounds behind, a flush does not
         events.push_back("controller:brew:end");
@@ -1498,6 +1510,11 @@ void Controller::setMode(int newMode) {
     if (mode == MODE_BREW && previousMode != MODE_BREW)
         flushPending = true; // entering brew mode, including wake-up from standby
     steamReady = false;
+
+    if (mode != MODE_BREW) {
+        std::lock_guard<std::recursive_mutex> guard(processMutex);
+        coolingFlush.disturb(millis());
+    }
 
     updateLastAction();
     setTargetTemp(getTargetTemp());
@@ -1745,6 +1762,15 @@ bool Controller::isHardwareScaleHealthy() const {
     return lastMeasurement != 0 && millis() - lastMeasurement < HARDWARE_GRACE_PERIOD_MS;
 }
 
+float Controller::getCoolingFlushSeconds() const {
+    std::lock_guard<std::recursive_mutex> guard(processMutex);
+    // With a flush that runs as long as the button is held, the user decides.
+    if (!settings.isCoolingFlush() || settings.getFlushDuration() == 0 || mode != MODE_BREW || coolingFlush.isRunning())
+        return 0.0f;
+    return CoolingFlush::secondsNeeded(currentTemp, getTargetTemp(), static_cast<float>(settings.getTemperatureOffset()),
+                                       settings.getCoolingTime());
+}
+
 void Controller::onFlush() {
     if (!isMachineHardwareReady())
         return;
@@ -1753,6 +1779,11 @@ void Controller::onFlush() {
     Profile profile = FLUSH_PROFILE;
     profile.temperature = profileManager->getSelectedProfile().temperature;
     profile.phases[0].duration = duration > 0 ? duration : FLUSH_HOLD_MAX_DURATION_S; // 0 = hold, capped
+    const float coolingSeconds = getCoolingFlushSeconds();
+    if (coolingSeconds > 0.0f) {
+        profile.phases[0].name = "Cooling";
+        profile.phases[0].duration = coolingSeconds;
+    }
     auto flush = std::make_unique<BrewProcess>(profile, ProcessTarget::TIME, settings.getBrewDelay());
     flush->holdPhase = duration == 0; // pump phase ends on onFlushRelease(), the drain phase still runs
     std::vector<const char *> events;
@@ -1763,6 +1794,8 @@ void Controller::onFlush() {
         }
         clearLocked(events);
         startProcessLocked(std::move(flush), events);
+        if (coolingSeconds > 0.0f && isActiveLocked())
+            coolingFlush.start(currentTemp, static_cast<float>(settings.getTemperatureOffset()), coolingSeconds);
         flushPending = false;
         events.push_back("controller:brew:start");
     }

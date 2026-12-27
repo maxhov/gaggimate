@@ -1,11 +1,13 @@
 """What must not happen to a running machine: lost links, updates and restarts at the wrong moment, and lost Wi-Fi."""
 
+import json
 import time
 import unittest
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from simulator import BREW, STANDBY, STEAM, START_BUTTON, WATER, Simulator, wait_for
+from test_storage import shots
 
 BUSY, OK = 409, 200
 UPDATE_FAILED = 5
@@ -102,6 +104,71 @@ class MachineTest(unittest.TestCase):
         self.assertEqual(80, sim.state()["target"])
         sim.state({"tp": "req:process:deactivate"})
         self.assertEqual(93, sim.state()["target"])
+
+    def after_steaming(self, **settings):
+        sim = self.simulator(settings)
+        self.steam(sim)
+        return sim
+
+    def steam(self, sim):
+        sim.state({"tp": "req:change-mode", "mode": STEAM})
+        self.assertTrue(wait_for(lambda: sim.state()["temperature"] > 140, 60))
+        self.assertFalse(sim.state({"tp": "req:none"})["flushCools"])
+        sim.state({"tp": "req:change-mode", "mode": BREW})
+        self.assertTrue(wait_for(lambda: sim.mode() == BREW and not sim.active()))
+
+    def flush(self, sim):
+        """Flushes until it is over; returns the name and length of the flush."""
+        sim.request("flush:start")
+        process = sim.state()["process"]
+        self.assertTrue(wait_for(lambda: not sim.active(), 40))
+        return process["l"], process["pt"] / 1000
+
+    def test_a_flush_after_steaming_cools_the_boiler_and_learns(self):
+        sim = self.after_steaming()
+        sim.key("g")  # with coffee in the group it learns nothing
+        start = json.loads(sim.get("/api/settings"))["coolingTime"]
+        self.assertTrue(sim.state({"tp": "req:none"})["flushCools"])
+        name, seconds = self.flush(sim)
+        self.assertEqual("Cooling", name)
+        self.assertTrue(8 < seconds < 20, seconds)
+        landed = sim.state()["temperature"]
+        self.assertTrue(93 < landed < 125, landed)  # this boiler holds more heat than the first guess
+        with self.subTest("the thermometer still has to catch up"):
+            self.assertFalse(sim.state({"tp": "req:none"})["flushCools"])
+        read = lambda: json.loads(sim.get("/api/settings"))["coolingTime"]
+        self.assertTrue(wait_for(lambda: read() > start + 2, 40))
+        with self.subTest("the next one is longer and ends closer to the brew temperature"):
+            self.steam(sim)
+            name, longer = self.flush(sim)
+            self.assertEqual("Cooling", name)
+            self.assertGreater(longer, seconds + 1)
+            self.assertTrue(91 < sim.state()["temperature"] < landed - 2)
+        self.assertEqual([], shots(sim))  # it is no coffee
+
+    def test_a_flush_keeps_its_own_length(self):
+        with self.subTest("at brew temperature"):
+            sim = self.simulator()
+            sim.state({"tp": "req:change-mode", "mode": BREW})
+            self.assertTrue(wait_for(lambda: sim.state()["temperature"] > 90, 60))
+            self.assertFalse(sim.state({"tp": "req:none"})["flushCools"])
+            self.assertEqual(("Flush", 5), self.flush(sim))
+        with self.subTest("cooling switched off"):
+            sim = self.after_steaming(coolingFlush=0)
+            self.assertFalse(sim.state({"tp": "req:none"})["flushCools"])
+            self.assertEqual(("Flush", 5), self.flush(sim))
+
+    def test_a_cooling_flush_can_be_stopped(self):
+        sim = self.after_steaming()
+        start = json.loads(sim.get("/api/settings"))["coolingTime"]
+        sim.request("flush:start")
+        self.assertTrue(wait_for(sim.active))
+        time.sleep(2)
+        sim.state({"tp": "req:process:deactivate"})
+        self.assertFalse(sim.active())
+        self.assertFalse(sim.state({"tp": "req:none"})["flushCools"])  # the thermometer still has to catch up
+        self.assertTrue(wait_for(lambda: sim.state({"tp": "req:none"})["flushCools"], 40))  # still hot
+        self.assertEqual(start, json.loads(sim.get("/api/settings"))["coolingTime"])
 
     def selected_profile(self, sim):
         return [p["id"] for p in sim.request("profiles:list")["profiles"] if p["selected"]]

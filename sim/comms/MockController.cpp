@@ -41,7 +41,9 @@ void MockController::update() {
     const bool warmsUp = targetTemp > 0.0f && !thermometerLoose;
     const float tau = warmsUp ? 12.0f : thermometerLoose ? 15.0f : 90.0f;
     const float dest = warmsUp ? targetTemp : ambient;
-    const float gain = (dest - temperature) * (1.0f - expf(-dt / tau));
+    float gain = (dest - temperature) * (1.0f - expf(-dt / tau));
+    if (warmsUp && temperature > targetTemp) // too hot, after steaming: only time and cold water help
+        gain = (ambient - temperature) * dt * (1.0f / 600.0f + flow / COOLING_WATER);
     temperature += gain;
 
     // The pump is "active" when the display asks for any drive.
@@ -58,6 +60,8 @@ void MockController::update() {
             pDest = pumpPower / 100.0f * (brewValveOpen ? 10.0f : 12.0f); // closed valve: deadhead up to the OPV
             fDest = std::max(0.3f, pumpPower / 40.0f);
         }
+        if (groupOpen && brewValveOpen)
+            pDest = std::min(pDest, 1.6f);
     }
     pressure += (pDest - pressure) * (1.0f - expf(-dt / 0.4f));
     flow += (fDest - flow) * (1.0f - expf(-dt / 0.4f));

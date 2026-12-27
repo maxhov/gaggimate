@@ -15,6 +15,7 @@ export const CHECKBOX_KEYS = [
   'momentaryButtons',
   'heaterCoordinationEnabled',
   'delayAdjust',
+  'coolingFlush',
   'clock24hFormat',
   'autowakeupEnabled',
   'smartGrindToggle',
@@ -32,6 +33,7 @@ export function splitPidString(pidString) {
 // Never saved, exported or imported: device facts GET /api/settings reports for display only.
 export const READ_ONLY_KEYS = [
   'deviceIp',
+  'coolingTime',
   'setupDone',
   'apMode',
   'setupStep',

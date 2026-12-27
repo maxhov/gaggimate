@@ -62,6 +62,8 @@ IDE (CLion/VSCode) it shows up under the `display-sim` environment as the
 - **Faults**: `c` disconnects the controller (again to reconnect), `e` reports a temperature runaway,
   `l` takes the thermometer off the boiler (again to put it back).
   Start with `GAGGIMATE_SIM_NO_CONTROLLER=1` to have no controller from the beginning.
+- **Portafilter**: the pump builds pressure as if there is coffee in the group; `g` takes the portafilter out, for a
+  flush (again to put it back).
 - **Slow router**: `GAGGIMATE_SIM_WIFI_AFTER=30` lets Wi-Fi connect only after 30 seconds, as after a power cut.
 - **AP mode**: `--ap` clears the Wi-Fi credentials, so the display falls back to
   its access point like a fresh device (setup wizard Wi-Fi step). The next run

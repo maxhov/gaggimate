@@ -12,6 +12,7 @@
 #include <display/core/WarningManager.h>
 #include <display/core/process/Process.h>
 #include <display/drivers/Driver.h>
+#include <display/util/CoolingFlush.h>
 #include <display/util/HeatingCheck.h>
 #include <memory>
 #include <mutex>
@@ -191,6 +192,7 @@ class Controller {
     bool isSteamBoilerLow() const { return steamBoilerLow; }
     bool isSteamSwitchOn() const { return steamSwitchOn; }
     bool isFlushPending() const { return flushPending; }
+    float getCoolingFlushSeconds() const; // how long the next flush runs to cool the boiler; 0: a normal flush
     WarningManager &getWarnings() { return warnings; }
     const WarningManager &getWarnings() const { return warnings; }
 
@@ -369,6 +371,7 @@ class Controller {
     bool steamRefillPostClear = false;
     int error = 0;
     HeatingCheck heatingCheck;
+    CoolingFlush coolingFlush; // guarded by processMutex
 
     // Bluetooth scale connection monitoring
     VolumetricMeasurementSource currentVolumetricSource = VolumetricMeasurementSource::INACTIVE;

@@ -1174,9 +1174,22 @@ msgstr "收敛增益"
 msgid "Convert to Pro"
 msgstr "转换为 Pro"
 
+#: src/pages/Home/FlushButton.jsx
+msgctxt "action"
+msgid "Cool down"
+msgstr "降温"
+
+#: src/pages/Home/FlushButton.jsx
+msgid "Cool the boiler with a flush"
+msgstr "用冲洗给锅炉降温"
+
 #: src/pages/Beans/parts.jsx
 msgid "Cooler"
 msgstr "降低温度"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Cooling flush after steaming"
+msgstr "打蒸汽后的降温冲洗"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Could not delete calibration profile: {message}"
@@ -6948,6 +6961,10 @@ msgstr "学到的内容"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "What percentage to run the pump at during steaming"
 msgstr "打蒸汽时泵的运行功率百分比"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "When the boiler is still hot from steaming, a flush runs long enough to cool it down for coffee. The machine learns how long that is. This can take up to 300 ml of water, so use a large cup. Not used when the flush duration is set to Hold."
+msgstr "打蒸汽后锅炉仍然很热时，冲洗会持续足够长的时间，使其降到适合制作咖啡的温度。机器会学习所需的时长。最多可能用掉 300 毫升水，请使用大杯子。冲洗时长设为“按住”时不使用此功能。"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "When the toggle is off, brightness will be set to 0"

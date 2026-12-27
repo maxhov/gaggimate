@@ -1174,9 +1174,22 @@ msgstr "Gain de convergence"
 msgid "Convert to Pro"
 msgstr "Convertir en Pro"
 
+#: src/pages/Home/FlushButton.jsx
+msgctxt "action"
+msgid "Cool down"
+msgstr "Refroidir"
+
+#: src/pages/Home/FlushButton.jsx
+msgid "Cool the boiler with a flush"
+msgstr "Refroidir la chaudière par un rinçage"
+
 #: src/pages/Beans/parts.jsx
 msgid "Cooler"
 msgstr "Moins chaud"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Cooling flush after steaming"
+msgstr "Rinçage de refroidissement après la vapeur"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Could not delete calibration profile: {message}"
@@ -6948,6 +6961,10 @@ msgstr "Ce qu'elle a appris"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "What percentage to run the pump at during steaming"
 msgstr "Pourcentage de puissance de la pompe pendant la vapeur"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "When the boiler is still hot from steaming, a flush runs long enough to cool it down for coffee. The machine learns how long that is. This can take up to 300 ml of water, so use a large cup. Not used when the flush duration is set to Hold."
+msgstr "Quand la chaudière est encore chaude après la vapeur, un rinçage dure assez longtemps pour la refroidir pour le café. La machine apprend la durée nécessaire. Cela peut demander jusqu'à 300 ml d'eau : utilisez une grande tasse. Non utilisé quand la durée du rinçage est réglée sur Maintien."
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "When the toggle is off, brightness will be set to 0"

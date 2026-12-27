@@ -1182,9 +1182,22 @@ msgstr "Ganho de convergência"
 msgid "Convert to Pro"
 msgstr "Converter para Pro"
 
+#: src/pages/Home/FlushButton.jsx
+msgctxt "action"
+msgid "Cool down"
+msgstr "Resfriar"
+
+#: src/pages/Home/FlushButton.jsx
+msgid "Cool the boiler with a flush"
+msgstr "Resfriar a caldeira com um enxágue"
+
 #: src/pages/Beans/parts.jsx
 msgid "Cooler"
 msgstr "Mais frio"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Cooling flush after steaming"
+msgstr "Enxágue de resfriamento após o vapor"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Could not delete calibration profile: {message}"
@@ -6956,6 +6969,10 @@ msgstr "O que ela aprendeu"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "What percentage to run the pump at during steaming"
 msgstr "Em que porcentagem a bomba deve funcionar durante a vaporização"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "When the boiler is still hot from steaming, a flush runs long enough to cool it down for coffee. The machine learns how long that is. This can take up to 300 ml of water, so use a large cup. Not used when the flush duration is set to Hold."
+msgstr "Quando a caldeira ainda está quente depois do vapor, um enxágue dura o suficiente para resfriá-la para o café. A máquina aprende quanto tempo é necessário. Isso pode usar até 300 ml de água, então use uma xícara grande. Não é usado quando a duração do enxágue está em Manter pressionado."
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "When the toggle is off, brightness will be set to 0"

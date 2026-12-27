@@ -59,6 +59,7 @@ ws.onmessage = event => {
   if ('tw' in m) state.weight = m.tw;
   if ('ct' in m) state.temperature = m.ct;
   if (m.sys) state.system = m.sys;
+  if ('fc' in m) state.flushCools = m.fc;
   if (m.process) state.process = m.process;
   if ('phase' in m) state.phases.push(m.phase);
   if (!message && 'active' in state && 'mode' in state) done();

@@ -1174,9 +1174,22 @@ msgstr "Ganancia de convergencia"
 msgid "Convert to Pro"
 msgstr "Convertir a Pro"
 
+#: src/pages/Home/FlushButton.jsx
+msgctxt "action"
+msgid "Cool down"
+msgstr "Enfriar"
+
+#: src/pages/Home/FlushButton.jsx
+msgid "Cool the boiler with a flush"
+msgstr "Enfriar la caldera con un enjuague"
+
 #: src/pages/Beans/parts.jsx
 msgid "Cooler"
 msgstr "Más frío"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Cooling flush after steaming"
+msgstr "Enjuague de enfriamiento después del vapor"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Could not delete calibration profile: {message}"
@@ -6948,6 +6961,10 @@ msgstr "Lo que ha aprendido"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "What percentage to run the pump at during steaming"
 msgstr "Porcentaje al que funciona la bomba mientras se vaporiza"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "When the boiler is still hot from steaming, a flush runs long enough to cool it down for coffee. The machine learns how long that is. This can take up to 300 ml of water, so use a large cup. Not used when the flush duration is set to Hold."
+msgstr "Cuando la caldera sigue caliente después de usar el vapor, un enjuague dura lo suficiente para enfriarla para el café. La máquina aprende cuánto tiempo hace falta. Puede necesitar hasta 300 ml de agua, así que usa una taza grande. No se usa cuando la duración del enjuague está en Mantener."
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "When the toggle is off, brightness will be set to 0"

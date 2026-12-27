@@ -95,6 +95,9 @@ components:
         ct:
           type: number
           description: Current temperature
+        fc:
+          type: boolean
+          description: The boiler is still hot from steaming, so the next flush runs as long as it takes to cool it.
         tt:
           type: number
           description: Target temperature
@@ -869,7 +872,7 @@ components:
                   type: integer
         required: [tp, success, networks]
     FlushStartRequest:
-      summary: Start a flush (brew valve open, pump on) for the configured flush duration; with duration 0 it runs until req:flush:stop. The valve stays open for one more second after the pump stops.
+      summary: Start a flush (brew valve open, pump on) for the configured flush duration; with duration 0 it runs until req:flush:stop. The valve stays open for one more second after the pump stops. While the boiler is still at least 10 °C too hot after steaming and the setting coolingFlush is on, a flush with a fixed length runs as long as it takes to cool the boiler instead; fc in evt:status announces that.
       payload:
         type: object
         properties:

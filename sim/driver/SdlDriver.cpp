@@ -169,6 +169,9 @@ void SdlDriver::pumpAndRender() {
                 case SDLK_l:
                     controller.getClientController()->simulateLooseThermometer();
                     break;
+                case SDLK_g:
+                    controller.getClientController()->simulatePortafilter();
+                    break;
                 case SDLK_e:
                     controller.getClientController()->simulateError(ERROR_CODE_RUNAWAY);
                     break;

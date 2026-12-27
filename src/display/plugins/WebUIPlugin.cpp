@@ -665,6 +665,8 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
                 settings->setMomentaryButtons(parseBoolArg(request->arg("momentaryButtons")));
             if (request->hasArg("flushDuration"))
                 settings->setFlushDuration(request->arg("flushDuration").toInt());
+            if (request->hasArg("coolingFlush"))
+                settings->setCoolingFlush(parseBoolArg(request->arg("coolingFlush")));
             if (request->hasArg("warnWaterLevel"))
                 settings->setWarnWaterLevel(request->arg("warnWaterLevel").toInt());
             if (request->hasArg("warnFlush"))
@@ -899,6 +901,8 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
     doc["deviceIp"] = apMode ? WIFI_AP_IP.toString() : WiFi.localIP().toString(); // read-only, for plugin setup hints
     doc["momentaryButtons"] = settings.isMomentaryButtons();
     doc["flushDuration"] = settings.getFlushDuration();
+    doc["coolingFlush"] = settings.isCoolingFlush();
+    doc["coolingTime"] = settings.getCoolingTime(); // read-only, the machine learns it
     doc["warnWaterLevel"] = settings.getWarnWaterLevel();
     doc["warnFlush"] = settings.getWarnFlush();
     doc["warnSteamSwitch"] = settings.getWarnSteamSwitch();

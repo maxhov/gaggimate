@@ -12,6 +12,7 @@
 #include <display/core/Property.h>
 #include <display/core/constants.h>
 #include <display/core/utils.h>
+#include <display/util/CoolingFlush.h>
 #include <esp_err.h>
 #include <mutex>
 #include <vector>
@@ -321,6 +322,8 @@ class Settings {
     int getIdleBrightness() const { return idleBrightness.get(); }
     int getIdleBrightnessTimeout() const { return idleBrightnessTimeout.get(); }
     int getWarnWaterLevel() const { return warnWaterLevel.get(); }
+    bool isCoolingFlush() const { return coolingFlush.get(); }
+    float getCoolingTime() const { return coolingTime.get(); } // learned, see CoolingFlush
     int getWarnFlush() const { return warnFlush.get(); }
     int getWarnSteamSwitch() const { return warnSteamSwitch.get(); }
     int getWarnScaleConnected() const { return warnScaleConnected.get(); }
@@ -429,6 +432,8 @@ class Settings {
     void setHomeAssistantTopic(const String &homeAssistantTopic);
     void setMomentaryButtons(bool momentary_buttons);
     void setFlushDuration(int seconds);
+    void setCoolingFlush(bool enabled);
+    void setCoolingTime(float seconds);
     void setWarnWaterLevel(int level);
     void setWarnFlush(int level);
     void setWarnSteamSwitch(int level);
@@ -579,6 +584,8 @@ class Settings {
     Property<String> homeAssistantTopic{registry, "ha_t", DEFAULT_HOME_ASSISTANT_TOPIC};
     Property<bool> momentaryButtons{registry, "mb", false};
     Property<int> flushDuration{registry, "fl_dur", DEFAULT_FLUSH_DURATION_S};
+    Property<bool> coolingFlush{registry, "fl_cool", true};
+    Property<float> coolingTime{registry, "fl_cool_time", CoolingFlush::DEFAULT_COOLING_TIME};
     Property<String> timezone{registry, "tz", DEFAULT_TIMEZONE};
     Property<bool> clock24hFormat{registry, "clk_24h", true};
     Property<String> otaChannel{registry, "oc", DEFAULT_OTA_CHANNEL};

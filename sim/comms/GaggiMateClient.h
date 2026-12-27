@@ -93,6 +93,7 @@ class GaggiMateClient {
         }
     }
     void simulateLooseThermometer() { _mock.toggleLooseThermometer(); }
+    void simulatePortafilter() { _mock.togglePortafilter(); }
     void simulateError(int code) {
         if (_errorCb)
             _errorCb(code);

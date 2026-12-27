@@ -1174,9 +1174,22 @@ msgstr "Convergence Gain"
 msgid "Convert to Pro"
 msgstr "Convert to Pro"
 
+#: src/pages/Home/FlushButton.jsx
+msgctxt "action"
+msgid "Cool down"
+msgstr "Cool down"
+
+#: src/pages/Home/FlushButton.jsx
+msgid "Cool the boiler with a flush"
+msgstr "Cool the boiler with a flush"
+
 #: src/pages/Beans/parts.jsx
 msgid "Cooler"
 msgstr "Cooler"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Cooling flush after steaming"
+msgstr "Cooling flush after steaming"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Could not delete calibration profile: {message}"
@@ -6948,6 +6961,10 @@ msgstr "What it learned"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "What percentage to run the pump at during steaming"
 msgstr "What percentage to run the pump at during steaming"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "When the boiler is still hot from steaming, a flush runs long enough to cool it down for coffee. The machine learns how long that is. This can take up to 300 ml of water, so use a large cup. Not used when the flush duration is set to Hold."
+msgstr "When the boiler is still hot from steaming, a flush runs long enough to cool it down for coffee. The machine learns how long that is. This can take up to 300 ml of water, so use a large cup. Not used when the flush duration is set to Hold."
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "When the toggle is off, brightness will be set to 0"

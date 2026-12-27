@@ -18,6 +18,7 @@ SETTINGS = {
     "pid": "61.500,1.200,240.000,0.000",
     "brewDelay": 750,
     "flushDuration": 7,
+    "coolingFlush": False,
     "mainBrightness": 9,
     "idleBrightness": 2,
     "idleBrightnessTimeout": 45,
