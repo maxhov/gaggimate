@@ -22,7 +22,7 @@ ENV = os.environ.get("SIM_ENV", "display-sim-amoled")
 AMOLED = "amoled" in ENV
 SIZE = 466 if AMOLED else 480
 
-STANDBY, BREW, STEAM, WATER = 0, 1, 2, 3
+STANDBY, BREW, STEAM, WATER, GRIND = 0, 1, 2, 3, 4
 CENTER = (0.5, 0.5)
 START_BUTTON = (0.5, 0.785)  # on the brew screen
 
@@ -60,6 +60,8 @@ ws.onmessage = event => {
   if ('ct' in m) state.temperature = m.ct;
   if (m.sys) state.system = m.sys;
   if ('fc' in m) state.flushCools = m.fc;
+  if ('wh' in m) state.tooHot = m.wh;
+  if ('wu' in m) state.warmupMinutes = m.wu;
   if (m.process) state.process = m.process;
   if ('phase' in m) state.phases.push(m.phase);
   if (!message && 'active' in state && 'mode' in state) done();

@@ -128,6 +128,10 @@ msgstr "{recentShotCount, plural, one {# extração} other {# extrações}}"
 msgid "{scaleName} disconnected"
 msgstr "{scaleName} desconectada"
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "{step} min"
+msgstr "{step} min"
+
 #: src/pages/Settings/PatchNotes.jsx
 msgid "{total, plural, one {# commit} other {# commits}}"
 msgstr ""
@@ -143,6 +147,10 @@ msgstr "{totalFilteredItems, plural, one {Isso excluirá permanentemente a # ext
 #: src/pages/ShotHistory/index.jsx
 msgid "{totalFilteredItems} of {historyCount} shots"
 msgstr "{totalFilteredItems} de {historyCount} extrações"
+
+#: src/pages/Home/cards/ActionCard.jsx
+msgid "{warmupMinutes, plural, one {Warming up the group: # minute left, then flush} other {Warming up the group: # minutes left, then flush}}"
+msgstr "{warmupMinutes, plural, one {A aquecer o grupo: falta # minuto, depois enxague} other {A aquecer o grupo: faltam # minutos, depois enxague}}"
 
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "* Restart required for Wi-Fi, Timezone, or Plugin changes."
@@ -175,6 +183,10 @@ msgstr "Uma extração foi iniciada na máquina."
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "A cleaning warning is shown once either interval is reached; set an interval to 0 to turn it off. Running the cleaning profile to the end marks it complete."
 msgstr "Um aviso de limpeza é exibido quando qualquer um dos intervalos é atingido; defina um intervalo como 0 para desativá-lo. Executar o perfil de limpeza até o fim marca a limpeza como concluída."
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "A cold machine first makes the boiler 15 °C hotter than your brew temperature for this many minutes, so the group gets warm sooner. Try 3 minutes first. Then flush before you make coffee. The first water is above 100 °C and spits steam, so keep your hands away. To stop earlier, just flush."
+msgstr "Uma máquina fria aquece primeiro a caldeira 15 °C acima da sua temperatura de extração durante estes minutos, para que o grupo aqueça mais cedo. Experimente primeiro 3 minutos. Depois enxague antes de fazer café. A primeira água está acima de 100 °C e cospe vapor, por isso mantenha as mãos afastadas. Para parar mais cedo, basta enxaguar."
 
 #: src/pages/SetupWizard/index.jsx
 msgid "A few brew profiles come pre-installed for use after configuring your machine:"
@@ -2100,6 +2112,14 @@ msgstr "Estendido:"
 msgid "External LED ({extLedPct}%)"
 msgstr "LED externo ({extLedPct}%)"
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Extra heat for a cold machine: {warmupBoost} min"
+msgstr "Calor extra para uma máquina fria: {warmupBoost} min"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Extra heat for a cold machine: off"
+msgstr "Calor extra para uma máquina fria: desligado"
+
 #: src/pages/ProfileList/index.jsx
 msgctxt "profile tab"
 msgid "Extraction"
@@ -3581,6 +3601,11 @@ msgstr "Extraindo agora"
 msgctxt "pump mode"
 msgid "Off"
 msgstr "Desligada"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgctxt "warm-up boost"
+msgid "Off"
+msgstr "Não"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Official"
@@ -6102,6 +6127,10 @@ msgstr "O ajuste de moagem deve ser um número."
 msgid "The grinder reaches GaggiMate at this address, so both need to share a network (the E64 WS is 2.4 GHz only) and the address must not change: reserve it for GaggiMate in your router."
 msgstr "O moedor acessa o GaggiMate neste endereço, portanto os dois precisam estar na mesma rede (o E64 WS só funciona em 2,4 GHz) e o endereço não pode mudar: reserve-o para o GaggiMate no seu roteador."
 
+#: src/pages/Home/cards/ActionCard.jsx
+msgid "The group is warm. Flush now to cool the boiler."
+msgstr "O grupo está quente. Enxague agora para arrefecer a caldeira."
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The heater runs at full power for up to 10 seconds. The test passes as soon as the boiler temperature has risen by a few degrees, which can take up to 30 more seconds on a larger boiler."
 msgstr "O aquecedor funciona em potência máxima por até 10 segundos. O teste é aprovado assim que a temperatura da caldeira sobe alguns graus, o que pode levar até 30 segundos a mais em uma caldeira maior."
@@ -6779,6 +6808,10 @@ msgstr "Aguardando a configuração do controlador…"
 #: src/utils/machineProfiles.js
 msgid "Waiting for your controller to identify its board. Please keep the machine connected."
 msgstr "Aguardando o controlador identificar a placa. Mantenha a máquina conectada."
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Warm-up boost"
+msgstr "Reforço de aquecimento"
 
 #: src/pages/Beans/parts.jsx
 msgid "Warmer"

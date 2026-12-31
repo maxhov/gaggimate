@@ -252,6 +252,8 @@ export default class ApiService {
     map('bta', 'volumetricAvailable', v => v || false);
     map('fd', 'flushDuration');
     map('fc', 'flushCools');
+    map('wu', 'warmupMinutes');
+    map('wh', 'tooHotFromWarmup');
     map('gtd', 'grindTargetDuration', v => v || 0);
     map('gtv', 'grindTargetVolume', v => v || 0);
     map('gt', 'grindTarget', v => v || 0);

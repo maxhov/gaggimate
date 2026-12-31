@@ -14,6 +14,7 @@
 #include <display/drivers/Driver.h>
 #include <display/util/CoolingFlush.h>
 #include <display/util/HeatingCheck.h>
+#include <display/util/WarmupBoost.h>
 #include <memory>
 #include <mutex>
 #include <vector>
@@ -192,6 +193,8 @@ class Controller {
     bool isSteamBoilerLow() const { return steamBoilerLow; }
     bool isSteamSwitchOn() const { return steamSwitchOn; }
     bool isFlushPending() const { return flushPending; }
+    int getWarmupMinutesLeft() const;     // of the warm-up boost, 0: not running
+    bool isTooHotFromWarmup() const;      // the warm-up boost is over, but nobody has flushed yet
     float getCoolingFlushSeconds() const; // how long the next flush runs to cool the boiler; 0: a normal flush
     WarningManager &getWarnings() { return warnings; }
     const WarningManager &getWarnings() const { return warnings; }
@@ -372,6 +375,7 @@ class Controller {
     int error = 0;
     HeatingCheck heatingCheck;
     CoolingFlush coolingFlush; // guarded by processMutex
+    WarmupBoost warmupBoost;   // guarded by processMutex
 
     // Bluetooth scale connection monitoring
     VolumetricMeasurementSource currentVolumetricSource = VolumetricMeasurementSource::INACTIVE;

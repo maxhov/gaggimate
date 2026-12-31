@@ -896,6 +896,8 @@ void Controller::startProcessLocked(std::unique_ptr<Process> process, std::vecto
     }
     processCompleted = false;
     coolingFlush.disturb(millis()); // what runs now changes the temperature too
+    if (process->getType() != MODE_GRIND)
+        warmupBoost.stop(); // the user does not want to wait
     this->currentProcess = std::move(process);
     applyConnectionPriority(); // shot started -> tight BLE interval
     events.push_back("controller:process:start");
@@ -1167,6 +1169,9 @@ void Controller::updateControl() {
     // The controller does not know about ERROR_NOT_HEATING, so only this keeps the heater off.
     float targetTemp = isErrorState() ? 0.0f : getTargetTemp();
     if (targetTemp > .0f) {
+        // Not part of getTargetTemp(): that is the user's choice, and it is saved in the profile.
+        if (mode == MODE_BREW || mode == MODE_GRIND)
+            targetTemp += warmupBoost.extra(targetTemp);
         targetTemp = targetTemp + static_cast<float>(settings.getTemperatureOffset());
     }
 
@@ -1305,8 +1310,10 @@ void Controller::activate(bool ignoreWarnings) {
         ESP_LOGW(LOG_TAG, "Brew requested but profile id %s has no phases", profileManager->getSelectedProfile().id.c_str());
         return;
     }
-    // An error-level warning turns the start into a confirmation request; the UIs answer with activate(true).
-    if (mode == MODE_BREW && !ignoreWarnings && warnings.hasError()) {
+    // An error-level warning, or a boiler that is too hot on purpose, turns the start into a confirmation request; the UIs answer
+    // with activate(true).
+    if (mode == MODE_BREW && !ignoreWarnings &&
+        (warnings.hasError() || (warnings.isHotOnPurpose() && !profileManager->getSelectedProfile().utility))) {
         pluginManager->trigger("controller:brew:confirm");
         return;
     }
@@ -1511,9 +1518,14 @@ void Controller::setMode(int newMode) {
         flushPending = true; // entering brew mode, including wake-up from standby
     steamReady = false;
 
-    if (mode != MODE_BREW) {
+    {
         std::lock_guard<std::recursive_mutex> guard(processMutex);
-        coolingFlush.disturb(millis());
+        if (mode != MODE_BREW)
+            coolingFlush.disturb(millis());
+        if (mode != MODE_BREW && mode != MODE_GRIND)
+            warmupBoost.stop();
+        else if (previousMode == MODE_STANDBY)
+            warmupBoost.arm();
     }
 
     updateLastAction();
@@ -1525,6 +1537,20 @@ void Controller::onTempRead(float temperature) {
     float temp = temperature - static_cast<float>(settings.getTemperatureOffset());
     Event event = pluginManager->trigger("boiler:currentTemperature:change", "value", temp);
     currentTemp = event.getFloat("value");
+    if (temperature > 0.0f) { // 0: no measurement
+        std::lock_guard<std::recursive_mutex> guard(processMutex);
+        warmupBoost.update(millis(), currentTemp, getTargetTemp(), settings.getWarmupBoost());
+    }
+}
+
+int Controller::getWarmupMinutesLeft() const {
+    std::lock_guard<std::recursive_mutex> guard(processMutex);
+    return warmupBoost.minutesLeft(millis(), settings.getWarmupBoost());
+}
+
+bool Controller::isTooHotFromWarmup() const {
+    std::lock_guard<std::recursive_mutex> guard(processMutex);
+    return warmupBoost.isTooHot();
 }
 
 void Controller::checkHeating(float temperature, float heaterPower, bool waterMoves) {

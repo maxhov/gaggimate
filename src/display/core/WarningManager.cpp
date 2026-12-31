@@ -65,7 +65,9 @@ void WarningManager::evaluate() {
                                (controller->getMode() != MODE_GRIND && settings.getPreferredScaleSource() == "hardware");
 
     active[WARNING_WATER] = controller->getSystemInfo().capabilities.tof && controller->isLowWaterLevel();
-    active[WARNING_FLUSH] = controller->isFlushPending();
+    warmupMinutesLeft = controller->getWarmupMinutesLeft();
+    tooHotFromWarmup = controller->isTooHotFromWarmup();
+    active[WARNING_FLUSH] = controller->isFlushPending() && warmupMinutesLeft == 0; // comes back when the boiler may cool
     active[WARNING_SWITCH] = controller->isSteamSwitchOn();
     active[WARNING_SCALE_CONNECTED] = !scaleConnected && scaleExpected;
     active[WARNING_SCALE_BATTERY] =
@@ -81,6 +83,10 @@ void WarningManager::evaluate() {
     level[WARNING_SCALE_CONNECTED] = settings.getWarnScaleConnected();
     level[WARNING_SCALE_BATTERY] = settings.getWarnScaleBattery();
     level[WARNING_TEMPERATURE] = settings.getWarnTemperature();
+    if (isHotOnPurpose()) { // coffee made now would burn, so this is shown even when the user ignores the warning
+        active[WARNING_TEMPERATURE] = true;
+        level[WARNING_TEMPERATURE] = max(level[WARNING_TEMPERATURE], static_cast<int>(WARNING_LEVEL_WARN));
+    }
     level[WARNING_BACKFLUSH] = settings.getWarnBackflush();
     level[WARNING_DESCALING] = settings.getWarnDescaling();
 }
@@ -112,7 +118,12 @@ String WarningManager::getLabels() const {
             continue;
         if (labels.length() > 0)
             labels += "\n";
-        labels += WARNING_INFO[i].label;
+        if (type == WARNING_TEMPERATURE && warmupMinutesLeft > 0)
+            labels += "Warming up, " + String(warmupMinutesLeft) + " min left";
+        else if (type == WARNING_TEMPERATURE && tooHotFromWarmup)
+            labels += "Too hot, flush first";
+        else
+            labels += WARNING_INFO[i].label;
     }
     return labels;
 }

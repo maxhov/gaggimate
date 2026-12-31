@@ -120,6 +120,10 @@ msgstr "{recentShotCount, plural, other {# ショット}}"
 msgid "{scaleName} disconnected"
 msgstr "{scaleName} の接続が切れました"
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "{step} min"
+msgstr "{step} 分"
+
 #: src/pages/Settings/PatchNotes.jsx
 msgid "{total, plural, one {# commit} other {# commits}}"
 msgstr "{total, plural, other {# 件のコミット}}"
@@ -135,6 +139,10 @@ msgstr "{totalFilteredItems, plural, other {現在の検索とフィルターに
 #: src/pages/ShotHistory/index.jsx
 msgid "{totalFilteredItems} of {historyCount} shots"
 msgstr "{historyCount} 件中 {totalFilteredItems} 件のショット"
+
+#: src/pages/Home/cards/ActionCard.jsx
+msgid "{warmupMinutes, plural, one {Warming up the group: # minute left, then flush} other {Warming up the group: # minutes left, then flush}}"
+msgstr "{warmupMinutes, plural, one {グループを温めています: 残り # 分、その後フラッシュ} other {グループを温めています: 残り # 分、その後フラッシュ}}"
 
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "* Restart required for Wi-Fi, Timezone, or Plugin changes."
@@ -167,6 +175,10 @@ msgstr "マシンで抽出が開始されました。"
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "A cleaning warning is shown once either interval is reached; set an interval to 0 to turn it off. Running the cleaning profile to the end marks it complete."
 msgstr "いずれかの間隔に達するとクリーニングの警告が表示されます。間隔を 0 にするとオフになります。クリーニングプロファイルを最後まで実行すると完了として記録されます。"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "A cold machine first makes the boiler 15 °C hotter than your brew temperature for this many minutes, so the group gets warm sooner. Try 3 minutes first. Then flush before you make coffee. The first water is above 100 °C and spits steam, so keep your hands away. To stop earlier, just flush."
+msgstr "マシンが冷えているとき、最初にこの分数だけボイラーを抽出温度より 15 °C 高くし、グループを早く温めます。まず 3 分で試してください。その後、コーヒーを淹れる前にフラッシュしてください。最初のお湯は 100 °C を超え、蒸気が飛び散るので手を近づけないでください。早く終えるには、フラッシュするだけです。"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "A few brew profiles come pre-installed for use after configuring your machine:"
@@ -2092,6 +2104,14 @@ msgstr "延長込み:"
 msgid "External LED ({extLedPct}%)"
 msgstr "外部 LED（{extLedPct}%）"
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Extra heat for a cold machine: {warmupBoost} min"
+msgstr "冷えたマシンの追加加熱: {warmupBoost} 分"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Extra heat for a cold machine: off"
+msgstr "冷えたマシンの追加加熱: オフ"
+
 #: src/pages/ProfileList/index.jsx
 msgctxt "profile tab"
 msgid "Extraction"
@@ -3571,6 +3591,11 @@ msgstr "抽出中"
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgctxt "pump mode"
+msgid "Off"
+msgstr "オフ"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgctxt "warm-up boost"
 msgid "Off"
 msgstr "オフ"
 
@@ -6094,6 +6119,10 @@ msgstr "挽き目設定は数字で入力してください。"
 msgid "The grinder reaches GaggiMate at this address, so both need to share a network (the E64 WS is 2.4 GHz only) and the address must not change: reserve it for GaggiMate in your router."
 msgstr "グラインダーはこのアドレスで GaggiMate に接続するため、両方が同じネットワーク上にある必要があり（E64 WS は 2.4 GHz のみ対応）、アドレスが変わってはいけません。ルーターで GaggiMate 用にアドレスを予約してください。"
 
+#: src/pages/Home/cards/ActionCard.jsx
+msgid "The group is warm. Flush now to cool the boiler."
+msgstr "グループが温まりました。今フラッシュしてボイラーを冷ましてください。"
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The heater runs at full power for up to 10 seconds. The test passes as soon as the boiler temperature has risen by a few degrees, which can take up to 30 more seconds on a larger boiler."
 msgstr "ヒーターを最大出力で最長 10 秒間動作させます。ボイラーの温度が数度上昇した時点でテストは合格です。大きなボイラーでは、さらに最長 30 秒かかる場合があります。"
@@ -6771,6 +6800,10 @@ msgstr "コントローラーの設定を待機中…"
 #: src/utils/machineProfiles.js
 msgid "Waiting for your controller to identify its board. Please keep the machine connected."
 msgstr "コントローラーがボードを識別するのを待っています。マシンを接続したままにしてください。"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Warm-up boost"
+msgstr "急速ウォームアップ"
 
 #: src/pages/Beans/parts.jsx
 msgid "Warmer"

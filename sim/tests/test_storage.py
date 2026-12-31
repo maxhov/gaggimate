@@ -19,6 +19,7 @@ SETTINGS = {
     "brewDelay": 750,
     "flushDuration": 7,
     "coolingFlush": False,
+    "warmupBoost": 3,
     "mainBrightness": 9,
     "idleBrightness": 2,
     "idleBrightnessTimeout": 45,

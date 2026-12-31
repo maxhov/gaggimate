@@ -120,6 +120,10 @@ msgstr "{recentShotCount, plural, other {# 次萃取}}"
 msgid "{scaleName} disconnected"
 msgstr "{scaleName} 已断开"
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "{step} min"
+msgstr "{step} 分钟"
+
 #: src/pages/Settings/PatchNotes.jsx
 msgid "{total, plural, one {# commit} other {# commits}}"
 msgstr "{total, plural, other {# 个提交}}"
@@ -135,6 +139,10 @@ msgstr "{totalFilteredItems, plural, other {将永久删除符合当前搜索和
 #: src/pages/ShotHistory/index.jsx
 msgid "{totalFilteredItems} of {historyCount} shots"
 msgstr "{totalFilteredItems} / {historyCount} 次萃取"
+
+#: src/pages/Home/cards/ActionCard.jsx
+msgid "{warmupMinutes, plural, one {Warming up the group: # minute left, then flush} other {Warming up the group: # minutes left, then flush}}"
+msgstr "{warmupMinutes, plural, one {正在预热冲煮头：还剩 # 分钟，然后冲洗} other {正在预热冲煮头：还剩 # 分钟，然后冲洗}}"
 
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "* Restart required for Wi-Fi, Timezone, or Plugin changes."
@@ -167,6 +175,10 @@ msgstr "咖啡机上已开始冲煮。"
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "A cleaning warning is shown once either interval is reached; set an interval to 0 to turn it off. Running the cleaning profile to the end marks it complete."
 msgstr "达到任一间隔时将显示清洁提醒；将间隔设为 0 可关闭提醒。完整运行清洁曲线即标记为已完成。"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "A cold machine first makes the boiler 15 °C hotter than your brew temperature for this many minutes, so the group gets warm sooner. Try 3 minutes first. Then flush before you make coffee. The first water is above 100 °C and spits steam, so keep your hands away. To stop earlier, just flush."
+msgstr "机器冷却时，锅炉会先在这段时间内比冲煮温度高 15 °C，让冲煮头更快变热。请先试 3 分钟。之后在制作咖啡前先冲洗。最初的水超过 100 °C 并会喷出蒸汽，请勿将手靠近。想提前结束，只需冲洗。"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "A few brew profiles come pre-installed for use after configuring your machine:"
@@ -2092,6 +2104,14 @@ msgstr "含延长记录："
 msgid "External LED ({extLedPct}%)"
 msgstr "外部 LED（{extLedPct}%）"
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Extra heat for a cold machine: {warmupBoost} min"
+msgstr "冷机额外加热：{warmupBoost} 分钟"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Extra heat for a cold machine: off"
+msgstr "冷机额外加热：关闭"
+
 #: src/pages/ProfileList/index.jsx
 msgctxt "profile tab"
 msgid "Extraction"
@@ -3571,6 +3591,11 @@ msgstr "正在冲煮"
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgctxt "pump mode"
+msgid "Off"
+msgstr "关闭"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgctxt "warm-up boost"
 msgid "Off"
 msgstr "关闭"
 
@@ -6094,6 +6119,10 @@ msgstr "研磨刻度必须是数字。"
 msgid "The grinder reaches GaggiMate at this address, so both need to share a network (the E64 WS is 2.4 GHz only) and the address must not change: reserve it for GaggiMate in your router."
 msgstr "磨豆机通过此地址访问 GaggiMate，因此两者需处于同一网络（E64 WS 仅支持 2.4 GHz），且地址不能变化：请在路由器中为 GaggiMate 保留此地址。"
 
+#: src/pages/Home/cards/ActionCard.jsx
+msgid "The group is warm. Flush now to cool the boiler."
+msgstr "冲煮头已变热。现在冲洗以冷却锅炉。"
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The heater runs at full power for up to 10 seconds. The test passes as soon as the boiler temperature has risen by a few degrees, which can take up to 30 more seconds on a larger boiler."
 msgstr "加热器将以全功率运行最多 10 秒。锅炉温度上升几度后即通过测试，较大的锅炉可能还需要最多 30 秒。"
@@ -6771,6 +6800,10 @@ msgstr "正在等待控制器配置…"
 #: src/utils/machineProfiles.js
 msgid "Waiting for your controller to identify its board. Please keep the machine connected."
 msgstr "正在等待控制器识别其主板。请保持咖啡机连接。"
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Warm-up boost"
+msgstr "快速预热"
 
 #: src/pages/Beans/parts.jsx
 msgid "Warmer"

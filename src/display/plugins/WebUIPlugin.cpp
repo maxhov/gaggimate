@@ -667,6 +667,8 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
                 settings->setFlushDuration(request->arg("flushDuration").toInt());
             if (request->hasArg("coolingFlush"))
                 settings->setCoolingFlush(parseBoolArg(request->arg("coolingFlush")));
+            if (request->hasArg("warmupBoost"))
+                settings->setWarmupBoost(request->arg("warmupBoost").toInt());
             if (request->hasArg("warnWaterLevel"))
                 settings->setWarnWaterLevel(request->arg("warnWaterLevel").toInt());
             if (request->hasArg("warnFlush"))
@@ -903,6 +905,7 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
     doc["flushDuration"] = settings.getFlushDuration();
     doc["coolingFlush"] = settings.isCoolingFlush();
     doc["coolingTime"] = settings.getCoolingTime(); // read-only, the machine learns it
+    doc["warmupBoost"] = settings.getWarmupBoost();
     doc["warnWaterLevel"] = settings.getWarnWaterLevel();
     doc["warnFlush"] = settings.getWarnFlush();
     doc["warnSteamSwitch"] = settings.getWarnSteamSwitch();

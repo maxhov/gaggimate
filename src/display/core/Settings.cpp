@@ -287,6 +287,8 @@ void Settings::setFlushDuration(int seconds) { flushDuration.set(std::clamp(seco
 
 void Settings::setCoolingFlush(bool enabled) { coolingFlush.set(enabled); }
 
+void Settings::setWarmupBoost(int minutes) { warmupBoost.set(std::clamp(minutes, 0, WarmupBoost::MAX_MINUTES)); }
+
 void Settings::setCoolingTime(float seconds) { coolingTime.set(seconds); }
 
 // Clamp to the WarningLevel range so a bad web value can't leave a warning in an undefined state.

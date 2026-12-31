@@ -452,7 +452,9 @@ void WebSocketHandler::publishState(unsigned long now) {
     doc["bt"] = controller->isVolumetricAvailable() && profile.isVolumetric() ? 1 : 0;
     doc["btd"] = profile.getTotalDuration();
     doc["fd"] = controller->getSettings().getFlushDuration(); // 0 = as long as the button is held
-    doc["fc"] = controller->getCoolingFlushSeconds() > 0.0f; // the next flush cools the boiler
+    doc["fc"] = controller->getCoolingFlushSeconds() > 0.0f;  // the next flush cools the boiler
+    doc["wu"] = controller->getWarmupMinutesLeft();           // 0 = no warm-up boost
+    doc["wh"] = controller->isTooHotFromWarmup();             // the boost is over: flush first
     doc["gtd"] = controller->getTargetGrindDuration();
     doc["gtv"] = controller->getSettings().getTargetGrindVolume();
     doc["gt"] = controller->isVolumetricAvailable() && controller->getSettings().isVolumetricTarget() ? 1 : 0;

@@ -13,6 +13,7 @@
 #include <display/core/constants.h>
 #include <display/core/utils.h>
 #include <display/util/CoolingFlush.h>
+#include <display/util/WarmupBoost.h>
 #include <esp_err.h>
 #include <mutex>
 #include <vector>
@@ -324,6 +325,7 @@ class Settings {
     int getWarnWaterLevel() const { return warnWaterLevel.get(); }
     bool isCoolingFlush() const { return coolingFlush.get(); }
     float getCoolingTime() const { return coolingTime.get(); } // learned, see CoolingFlush
+    int getWarmupBoost() const { return warmupBoost.get(); }   // minutes, 0 = off
     int getWarnFlush() const { return warnFlush.get(); }
     int getWarnSteamSwitch() const { return warnSteamSwitch.get(); }
     int getWarnScaleConnected() const { return warnScaleConnected.get(); }
@@ -434,6 +436,7 @@ class Settings {
     void setFlushDuration(int seconds);
     void setCoolingFlush(bool enabled);
     void setCoolingTime(float seconds);
+    void setWarmupBoost(int minutes);
     void setWarnWaterLevel(int level);
     void setWarnFlush(int level);
     void setWarnSteamSwitch(int level);
@@ -586,6 +589,7 @@ class Settings {
     Property<int> flushDuration{registry, "fl_dur", DEFAULT_FLUSH_DURATION_S};
     Property<bool> coolingFlush{registry, "fl_cool", true};
     Property<float> coolingTime{registry, "fl_cool_time", CoolingFlush::DEFAULT_COOLING_TIME};
+    Property<int> warmupBoost{registry, "wu_boost", 0};
     Property<String> timezone{registry, "tz", DEFAULT_TIMEZONE};
     Property<bool> clock24hFormat{registry, "clk_24h", true};
     Property<String> otaChannel{registry, "oc", DEFAULT_OTA_CHANNEL};

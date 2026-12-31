@@ -141,6 +141,8 @@ export const PANEL_DEFINITIONS = [
       holdToFlush: ds.holdToFlush,
       isFlushing: ds.isFlushing,
       flushCools: ds.flushCools,
+      warmupMinutes: ds.warmupMinutes,
+      tooHotFromWarmup: ds.tooHotFromWarmup,
       activate: ds.activate,
       deactivate: ds.deactivate,
       clear: ds.clear,

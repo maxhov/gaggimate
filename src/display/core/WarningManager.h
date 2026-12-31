@@ -33,6 +33,8 @@ class WarningManager {
     bool hasWarning() const;
     bool hasError() const;
     String getLabels() const;
+    // The warm-up boost made the boiler too hot for coffee: starting a shot asks for confirmation.
+    bool isHotOnPurpose() const { return warmupMinutesLeft > 0 || tooHotFromWarmup; }
     bool isTemperatureStable() const { return temperatureStable; }
 
     static const char *key(WarningType type);
@@ -45,6 +47,8 @@ class WarningManager {
     Controller *controller = nullptr;
     bool active[WARNING_TYPE_COUNT] = {false};
     int level[WARNING_TYPE_COUNT] = {0};
+    int warmupMinutesLeft = 0;
+    bool tooHotFromWarmup = false;
 
     int tempHistory[WARNING_TEMP_HISTORY_LENGTH] = {0};
     int tempHistoryIndex = 0;

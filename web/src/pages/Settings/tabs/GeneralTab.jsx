@@ -23,6 +23,7 @@ const headless = computed(() => !!machine.value.capabilities.headless);
 const amoled = computed(() => !!machine.value.capabilities.amoled);
 
 const FLUSH_DURATION_STEPS = [0, 5, 10, 15, 20];
+const WARMUP_BOOST_STEPS = [0, 2, 4, 6, 8]; // minutes
 
 function WarningLevelSelect({ id, label, icon, value, onChange }) {
   const { t } = useLingui();
@@ -96,6 +97,7 @@ export function GeneralTab({
 }) {
   // Snap legacy free-form values onto the 5 s steps the slider offers.
   const { t } = useLingui();
+  const warmupBoost = Number(formData.warmupBoost ?? 0);
   const flushDuration = Math.min(20, Math.round(Number(formData.flushDuration ?? 5) / 5) * 5);
   return (
     <div className='space-y-4 sm:space-y-6 lg:grid lg:grid-cols-2 lg:gap-4'>
@@ -257,6 +259,42 @@ export function GeneralTab({
               </Trans>
             </p>
           </div>
+        </div>
+
+        {/* Warm-up boost */}
+        <div className='border-base-content/5 mt-6 border-t pt-6'>
+          <h3 className='text-md text-base-content mb-2 font-semibold'>
+            <Trans>Warm-up boost</Trans>
+          </h3>
+          <SettingsFormField
+            label={
+              warmupBoost > 0
+                ? t`Extra heat for a cold machine: ${warmupBoost} min`
+                : t`Extra heat for a cold machine: off`
+            }
+            htmlFor='warmupBoost'
+            helpText={t`A cold machine first makes the boiler 15 °C hotter than your brew temperature for this many minutes, so the group gets warm sooner. Try 3 minutes first. Then flush before you make coffee. The first water is above 100 °C and spits steam, so keep your hands away. To stop earlier, just flush.`}
+            noMargin
+          >
+            <input
+              id='warmupBoost'
+              name='warmupBoost'
+              type='range'
+              className='range w-full'
+              min={0}
+              max={8}
+              step={1}
+              value={warmupBoost}
+              onChange={onChange('warmupBoost')}
+            />
+            <div className='mt-1 flex justify-between px-1 text-xs opacity-70' aria-hidden='true'>
+              {WARMUP_BOOST_STEPS.map(step => (
+                <span key={step}>
+                  {step === 0 ? t({ message: 'Off', context: 'warm-up boost' }) : t`${step} min`}
+                </span>
+              ))}
+            </div>
+          </SettingsFormField>
         </div>
       </Section>
 

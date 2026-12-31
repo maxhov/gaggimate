@@ -6,7 +6,7 @@ import unittest
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from simulator import BREW, STANDBY, STEAM, START_BUTTON, WATER, Simulator, wait_for
+from simulator import BREW, GRIND, STANDBY, STEAM, START_BUTTON, WATER, Simulator, wait_for
 from test_storage import shots
 
 BUSY, OK = 409, 200
@@ -169,6 +169,70 @@ class MachineTest(unittest.TestCase):
         self.assertFalse(sim.state({"tp": "req:none"})["flushCools"])  # the thermometer still has to catch up
         self.assertTrue(wait_for(lambda: sim.state({"tp": "req:none"})["flushCools"], 40))  # still hot
         self.assertEqual(start, json.loads(sim.get("/api/settings"))["coolingTime"])
+
+    def status(self, sim):
+        return sim.state({"tp": "req:none"})
+
+    def warming_up(self, minutes, **settings):
+        """A cold machine that was just switched on."""
+        sim = self.simulator({"warmupBoost": minutes, **settings})
+        sim.state({"tp": "req:change-mode", "mode": BREW})
+        self.assertTrue(wait_for(lambda: self.status(sim)["warmupMinutes"] == minutes))
+        return sim
+
+    def test_a_cold_machine_first_gets_hotter_and_a_flush_cools_it(self):
+        sim = self.warming_up(1)
+        self.assertTrue(wait_for(lambda: sim.state()["temperature"] > 105, 80))
+        self.assertEqual(93, sim.state()["target"])  # the profile keeps its temperature
+        self.assertEqual(1, self.status(sim)["warmupMinutes"])
+        sim.state({"tp": "req:change-mode", "mode": GRIND})  # the coffee can be ground in the meantime
+        sim.state({"tp": "req:change-mode", "mode": BREW})
+        self.assertEqual(1, self.status(sim)["warmupMinutes"])
+        self.assertTrue(wait_for(lambda: self.status(sim)["warmupMinutes"] == 0, 70))
+        self.assertTrue(self.status(sim)["flushCools"])
+        self.assertTrue(self.status(sim)["tooHot"])
+        with self.subTest("a shot still has to be confirmed"):
+            sim.state({"tp": "req:process:activate"})
+            self.assertFalse(sim.active())
+            sim.state({"tp": "req:brew:confirm:cancel"})
+        sim.key("g")
+        self.assertEqual("Cooling", self.flush(sim)[0])
+        self.assertFalse(self.status(sim)["tooHot"])
+        landed = sim.state()["temperature"]
+        self.assertTrue(91 < landed < 104, landed)
+        with self.subTest("a warm machine does not start it again"):
+            sim.state({"tp": "req:change-mode", "mode": STANDBY})
+            sim.state({"tp": "req:change-mode", "mode": BREW})
+            time.sleep(1)
+            self.assertEqual(0, self.status(sim)["warmupMinutes"])
+
+    def test_who_does_not_want_to_wait_ends_the_warm_up_boost(self):
+        with self.subTest("with a flush"):
+            sim = self.warming_up(8)
+            self.assertTrue(wait_for(lambda: sim.state()["temperature"] > 104, 80))
+            self.assertEqual("Cooling", self.flush(sim)[0])
+            self.assertEqual(0, self.status(sim)["warmupMinutes"])
+        with self.subTest("with steam"):
+            sim = self.warming_up(8)
+            sim.state({"tp": "req:change-mode", "mode": STEAM})
+            sim.state({"tp": "req:change-mode", "mode": BREW})
+            self.assertEqual(0, self.status(sim)["warmupMinutes"])
+        with self.subTest("with a shot"):
+            sim = self.warming_up(8, warnTemperature=0)
+            sim.tap(START_BUTTON)
+            time.sleep(1)
+            self.assertFalse(sim.active())  # it asks first, even when the user ignores the temperature
+            sim.state({"tp": "req:process:activate", "ignoreWarnings": True})
+            self.assertTrue(wait_for(sim.active))
+            self.assertEqual(0, self.status(sim)["warmupMinutes"])
+
+    def test_without_the_setting_a_cold_machine_goes_to_brew_temperature(self):
+        sim = self.simulator()
+        sim.state({"tp": "req:change-mode", "mode": BREW})
+        self.assertTrue(wait_for(lambda: sim.state()["temperature"] > 92, 80))
+        self.assertEqual(0, self.status(sim)["warmupMinutes"])
+        time.sleep(5)
+        self.assertLess(sim.state()["temperature"], 94)
 
     def selected_profile(self, sim):
         return [p["id"] for p in sim.request("profiles:list")["profiles"] if p["selected"]]

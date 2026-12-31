@@ -14,6 +14,8 @@ const STEAM_LEFT_ON_MS = 5 * 60 * 1000;
 // Below target by this much counts as heating; within READY_BAND of target counts as preheated.
 const HEATING_BAND = 3;
 const READY_BAND = 1;
+// Above target by more than this is too hot for coffee: after the warm-up boost a flush has to cool the boiler.
+const TOO_HOT_BAND = 6;
 
 // Watches one machine's ApiService and reports state transitions as notification events.
 export class MachineMonitor {
@@ -38,6 +40,7 @@ export class MachineMonitor {
       steamMode: status.mode === MODE_STEAM,
       temperature: status.currentTemperature,
       target: status.targetTemperature,
+      warmingUp: status.warmupMinutes > 0 || !!status.tooHotFromWarmup,
       shotActive: isShot(status.process) && !!status.process.a,
       process: status.process,
       weight: status.currentWeight,
@@ -87,9 +90,13 @@ export class MachineMonitor {
       this.heating = false;
       return;
     }
-    if (current.temperature < current.target - HEATING_BAND) {
+    if (current.warmingUp || current.temperature < current.target - HEATING_BAND) {
       this.heating = true;
-    } else if (this.heating && current.temperature >= current.target - READY_BAND) {
+    } else if (
+      this.heating &&
+      current.temperature >= current.target - READY_BAND &&
+      current.temperature <= current.target + TOO_HOT_BAND
+    ) {
       this.heating = false;
       if (notify) {
         const temperature = Math.round(current.temperature);

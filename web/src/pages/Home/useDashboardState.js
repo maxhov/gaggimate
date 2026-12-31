@@ -194,6 +194,8 @@ export function useDashboardState() {
     isFlushing,
     holdToFlush: !(s.flushDuration > 0), // older firmware does not report it and stops a fixed flush by itself
     flushCools: !!s.flushCools,
+    warmupMinutes: s.warmupMinutes ?? 0,
+    tooHotFromWarmup: !!s.tooHotFromWarmup,
     // handlers
     changeMode,
     toggleSteam,

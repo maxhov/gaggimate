@@ -20,6 +20,7 @@ class MachineEventDetector {
     private static final int MODE_STEAM = 2;
     private static final double HEATING_BAND = 3;
     private static final double READY_BAND = 1;
+    private static final double TOO_HOT_BAND = 6;
     private static final long STEAM_LEFT_ON_MS = 5 * 60 * 1000;
     private static final int WARNING_ERROR = 2;
 
@@ -101,9 +102,13 @@ class MachineEventDetector {
             heating = false;
             return;
         }
-        if (current.temperature < current.target - HEATING_BAND) {
+        if (current.warmingUp || current.temperature < current.target - HEATING_BAND) {
             heating = true;
-        } else if (heating && current.temperature >= current.target - READY_BAND) {
+        } else if (
+            heating &&
+            current.temperature >= current.target - READY_BAND &&
+            current.temperature <= current.target + TOO_HOT_BAND
+        ) {
             heating = false;
             if (notify) listener.onEvent("preheated", "Ready to brew", "Boiler at " + Math.round(current.temperature) + " °C");
         }
@@ -127,6 +132,7 @@ class MachineEventDetector {
         final int mode;
         final double temperature;
         final double target;
+        final boolean warmingUp;
         final JSONObject process;
         final boolean shotActive;
         final double weight;
@@ -139,6 +145,7 @@ class MachineEventDetector {
             mode = status.optInt("m", 0);
             temperature = status.optDouble("ct", 0);
             target = status.optDouble("tt", 0);
+            warmingUp = status.optInt("wu", 0) > 0 || status.optBoolean("wh", false);
             process = status.optJSONObject("process");
             weight = status.optDouble("cw", 0);
             // Brews only: flushes, backflushes and descaling run as utility brews, grinding isn't a shot.

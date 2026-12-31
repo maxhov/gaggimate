@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useLingui } from '@lingui/react/macro';
+import { Plural, useLingui } from '@lingui/react/macro';
 import { getPrimaryIcon, getPrimaryLabel } from '../utils.js';
 import { WarningIcon } from '../../../components/WarningIcon.jsx';
 import { activeWarnings, WARNING_LEVEL } from '../../../utils/warnings.js';
@@ -18,6 +18,8 @@ export function ActionCard({
   holdToFlush,
   isFlushing,
   flushCools,
+  warmupMinutes = 0,
+  tooHotFromWarmup,
   activate,
   deactivate,
   clear,
@@ -81,6 +83,20 @@ export function ActionCard({
           />
         </div>
       )}
+      {warmupMinutes > 0 && (
+        <span className='text-base-content/70 col-span-full pb-3 text-center text-sm'>
+          <Plural
+            value={warmupMinutes}
+            one='Warming up the group: # minute left, then flush'
+            other='Warming up the group: # minutes left, then flush'
+          />
+        </span>
+      )}
+      {tooHotFromWarmup && (
+        <span className='text-base-content/70 col-span-full pb-3 text-center text-sm'>
+          {t`The group is warm. Flush now to cool the boiler.`}
+        </span>
+      )}
       {!showStandby && (
         <div className='flex items-center justify-start gap-2' aria-label={t`Active warnings`}>
           {shownWarnings.map(w => (
@@ -142,6 +158,8 @@ ActionCard.propTypes = {
   holdToFlush: PropTypes.bool.isRequired,
   isFlushing: PropTypes.bool.isRequired,
   flushCools: PropTypes.bool,
+  warmupMinutes: PropTypes.number,
+  tooHotFromWarmup: PropTypes.bool,
   activate: PropTypes.func.isRequired,
   deactivate: PropTypes.func.isRequired,
   clear: PropTypes.func.isRequired,

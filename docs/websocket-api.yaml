@@ -97,7 +97,13 @@ components:
           description: Current temperature
         fc:
           type: boolean
-          description: The boiler is still hot from steaming, so the next flush runs as long as it takes to cool it.
+          description: The boiler is still hot from steaming or the warm-up boost, so the next flush runs as long as it takes to cool it.
+        wu:
+          type: integer
+          description: Minutes left of the warm-up boost, 0 when it does not run. The boiler is then hotter than tt on purpose.
+        wh:
+          type: boolean
+          description: The warm-up boost is over, but the boiler is still too hot for coffee until someone flushes or it has cooled by itself.
         tt:
           type: number
           description: Target temperature
@@ -872,7 +878,7 @@ components:
                   type: integer
         required: [tp, success, networks]
     FlushStartRequest:
-      summary: Start a flush (brew valve open, pump on) for the configured flush duration; with duration 0 it runs until req:flush:stop. The valve stays open for one more second after the pump stops. While the boiler is still at least 10 °C too hot after steaming and the setting coolingFlush is on, a flush with a fixed length runs as long as it takes to cool the boiler instead; fc in evt:status announces that.
+      summary: Start a flush (brew valve open, pump on) for the configured flush duration; with duration 0 it runs until req:flush:stop. The valve stays open for one more second after the pump stops. While the boiler is still at least 10 °C too hot after steaming or the warm-up boost and the setting coolingFlush is on, a flush with a fixed length runs as long as it takes to cool the boiler instead; fc in evt:status announces that.
       payload:
         type: object
         properties:
