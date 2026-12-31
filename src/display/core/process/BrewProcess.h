@@ -107,11 +107,13 @@ class BrewProcess : public Process {
     double getNewDelayTime() {
         if (lastExitReason != PhaseExitReason::TARGET_VOLUMETRIC && lastExitReason != PhaseExitReason::TARGET_RATIO)
             return -1;
-        double newDelay = brewDelay + volumetricRateCalculator.getOvershootAdjustMillis(getBrewVolume(), currentVolume);
+        const double adjust = volumetricRateCalculator.getOvershootAdjustMillis(getBrewVolume(), currentVolume);
+        const double newDelay = brewDelay + adjust;
         if (newDelay <= 0.0 || newDelay >= PREDICTIVE_TIME) {
             return -1;
         }
-        return newDelay;
+        // The drip differs from shot to shot. Correcting all of the last miss would make the next shot miss the other way.
+        return brewDelay + adjust / 2;
     }
 
     bool isRelayActive() override {

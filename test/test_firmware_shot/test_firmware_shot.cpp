@@ -250,11 +250,30 @@ void test_learns_how_much_still_drips_after_the_pump_stops() {
     run(shot, 8.5f);
     run(shot, 100, [&](float t) { shot.updateVolume(2 * t); });
     shot.updateVolume(37);                                      // 1 g too much at 2 g/s
-    TEST_ASSERT_FLOAT_WITHIN(60, 1500, shot.getNewDelayTime()); // so stop half a second earlier
+    TEST_ASSERT_FLOAT_WITHIN(30, 1250, shot.getNewDelayTime()); // half a second late, of which half is corrected
     shot.updateVolume(60);                                      // cup lifted or scale touched
     TEST_ASSERT_EQUAL_FLOAT(-1, shot.getNewDelayTime());        // not learned
     BrewProcess noScale(profile(WEIGHT_PROFILE), ProcessTarget::VOLUMETRIC, 1000);
     TEST_ASSERT_EQUAL_FLOAT(-1, noScale.getNewDelayTime());
+}
+
+void test_the_stop_settles_when_the_drip_differs_per_shot() {
+    // The delay that would have been right for each shot differs. The next stop must not chase the last one.
+    double learned = 700, lowest = 5000, highest = 0;
+    for (int i = 0; i < 12; i++) {
+        BrewProcess shot(profile(WEIGHT_PROFILE), ProcessTarget::VOLUMETRIC, learned);
+        run(shot, 8.5f);
+        run(shot, 100, [&](float t) { shot.updateVolume(2 * t); });
+        const double needed = i % 2 ? 550 : 850;
+        shot.updateVolume(36 + (needed - learned) / 1000 * 2);
+        learned = shot.getNewDelayTime();
+        if (i >= 4) {
+            lowest = std::min(lowest, learned);
+            highest = std::max(highest, learned);
+        }
+    }
+    TEST_ASSERT_LESS_THAN_FLOAT(150, highest - lowest); // chasing the last shot would give 300
+    TEST_ASSERT_FLOAT_WITHIN(100, 700, (highest + lowest) / 2);
 }
 
 void test_learns_nothing_from_a_shot_stopped_by_hand() {
@@ -403,6 +422,7 @@ int main() {
     RUN_TEST(test_pressure_can_follow_the_weight_or_the_water);
     RUN_TEST(test_phase_can_keep_the_flow_it_finds);
     RUN_TEST(test_learns_how_much_still_drips_after_the_pump_stops);
+    RUN_TEST(test_the_stop_settles_when_the_drip_differs_per_shot);
     RUN_TEST(test_learns_nothing_from_a_shot_stopped_by_hand);
     RUN_TEST(test_a_finished_shot_stays_finished);
     RUN_TEST(test_steam_and_hot_water_stop_by_themselves);
