@@ -30,7 +30,7 @@ class MachineTest(unittest.TestCase):
 
     def assertRestarts(self, sim):
         """The simulator quits where the device restarts."""
-        self.assertIn(sim.post(restart=1), (OK, 0))
+        self.assertEqual(OK, sim.post(restart=1))
         self.assertTrue(wait_for(lambda: not sim.running()))
 
     def test_a_shot_does_not_go_on_after_a_lost_link(self):
@@ -414,6 +414,18 @@ class MachineTest(unittest.TestCase):
         sim.state({"tp": "req:process:deactivate"})
         self.assertTrue(wait_for(lambda: not sim.active()))
         self.assertRestarts(sim)
+
+    def test_a_shot_started_just_before_the_restart_is_finished_first(self):
+        sim = self.simulator()
+        sim.tap()
+        self.assertTrue(wait_for(lambda: sim.mode() == BREW))
+        self.assertEqual(OK, sim.post(restart=1))
+        sim.state({"tp": "req:process:activate"})
+        self.assertTrue(sim.active())
+        time.sleep(3)
+        self.assertTrue(sim.running() and sim.active())
+        sim.state({"tp": "req:process:deactivate"})
+        self.assertTrue(wait_for(lambda: not sim.running()))
 
     def test_update_is_refused_during_a_shot(self):
         sim = self.with_running_shot()

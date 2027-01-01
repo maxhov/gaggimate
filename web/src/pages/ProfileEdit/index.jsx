@@ -18,6 +18,7 @@ import { useProfileList } from '../../services/hooks.js';
 import { computed } from '@preact/signals';
 import { Spinner } from '../../components/Spinner.jsx';
 import { ExtendedProfileForm } from './ExtendedProfileForm.jsx';
+import { newProfileId, saveProfile } from './saveProfile.js';
 import { Trans, useLingui } from '@lingui/react/macro';
 
 Chart.register(
@@ -45,12 +46,14 @@ export function ProfileEdit() {
   const [data, setData] = useState(null);
   const [saveError, setSaveError] = useState(null);
   const loadedId = useRef(null);
+  const newId = useRef(null); // for a profile that the machine does not have yet
   useEffect(() => {
     // A reconnect must not replace what the user is editing
     if (loadedId.current === params.id) return;
     async function fetchData() {
       if (params.id === 'new') {
         loadedId.current = params.id;
+        newId.current = newProfileId();
         setData({
           label: 'New Profile',
           description: '',
@@ -121,9 +124,7 @@ export function ProfileEdit() {
       setSaving(true);
       setSaveError(null);
       try {
-        const response = await apiService.request({ tp: 'req:profiles:save', profile: data });
-        if (response?.error) throw new Error(response.error);
-        setData(response.profile);
+        setData(await saveProfile(apiService, data, newId.current));
       } catch (error) {
         // Keep the form as the user left it and stay on the page
         console.error('Failed to save profile:', error);

@@ -16,6 +16,7 @@
 
 constexpr size_t UPDATE_CHECK_INTERVAL = 30 * 60 * 1000;
 constexpr size_t DNS_PERIOD = 50;
+constexpr unsigned long RESTART_DELAY = 2000; // from the reply to a save until the restart it asked for
 
 const String LOCAL_URL = "http://4.4.4.1/";
 // This build only updates the display: the controller keeps its official firmware.
@@ -57,7 +58,7 @@ class WebUIPlugin : public Plugin {
     // (catch-all for any path not claimed by an explicit route). [GM-106]
     void serveWebAsset(AsyncWebServerRequest *request);
     void handleMachineProfiles(AsyncWebServerRequest *request);
-    void handleSettings(AsyncWebServerRequest *request) const;
+    void handleSettings(AsyncWebServerRequest *request);
     void handleBLEScaleList(AsyncWebServerRequest *request);
     void handleBLEScaleScan(AsyncWebServerRequest *request);
     void handleBLEScaleConnect(AsyncWebServerRequest *request);
@@ -85,6 +86,9 @@ class WebUIPlugin : public Plugin {
 
     long lastUpdateCheck = 0;
     long lastDns = 0;
+    // Set by the web server when a save asks for a restart.
+    std::atomic<unsigned long> restartRequestedAt{0};
+    std::atomic<bool> restartRequested{false};
     bool updating = false;
     bool apMode = false;
     bool serverRunning = false;

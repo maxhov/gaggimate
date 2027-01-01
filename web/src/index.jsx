@@ -142,8 +142,8 @@ export function App() {
                           path='/statistics/:sourceAlias/:profileName'
                           component={StatisticsPage}
                         />
-                        <Route path='/analyzer/:source/:id' component={ShotAnalyzer} />{' '}
-                        {/*deep-link route (sorce & ID)*/}
+                        {/* deep-link route (source and id); only elements may stand here, text breaks the router */}
+                        <Route path='/analyzer/:source/:id' component={ShotAnalyzer} />
                         <Route default component={NotFound} />
                       </Router>
                     )}

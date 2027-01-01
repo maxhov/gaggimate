@@ -6099,6 +6099,10 @@ msgstr "Il controller non è ancora connesso."
 msgid "The controller reported an error."
 msgstr "Il controller ha segnalato un errore."
 
+#: src/utils/pumpFlowCalibration.js
+msgid "The current coefficients \"{raw}\" are a polynomial model. This tool only adjusts the two-value form: flow at 1 bar, flow at 9 bar."
+msgstr "I coefficienti attuali \"{raw}\" sono un modello polinomiale. Questo strumento regola solo la forma a due valori: flusso a 1 bar, flusso a 9 bar."
+
 #: src/pages/Settings/index.jsx
 msgid "The file contains no known settings."
 msgstr "Il file non contiene impostazioni note."

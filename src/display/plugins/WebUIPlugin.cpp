@@ -19,6 +19,7 @@
 #include <esp_core_dump.h>
 #include <esp_err.h>
 #include <esp_heap_caps.h>
+#include <esp_littlefs.h>
 #include <esp_partition.h>
 #include <esp_timer.h>
 #include <mbedtls/platform.h>
@@ -91,6 +92,9 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
 }
 
 void WebUIPlugin::loop() {
+    // Something that was started in the meantime is finished first.
+    if (restartRequested && millis() - restartRequestedAt >= RESTART_DELAY && !controller->isBusy())
+        ESP.restart();
     if (updating && !canStartUpdate()) {
         updateOTAProgress(PHASE_FAILED, 0);
         updating = false;
@@ -445,7 +449,7 @@ void WebUIPlugin::handleMachineProfiles(AsyncWebServerRequest *request) {
     request->send(response);
 }
 
-void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
+void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) {
     const uint32_t previousHardwareHash = machineHardwareHash(controller->getSettings().getMachineHardware());
     // Dual-boiler fields are only exposed when the POST validator will accept them back.
     const bool hardwareSupported =
@@ -974,8 +978,11 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
     serializeJson(doc, *response);
     request->send(response);
 
-    if (request->method() == HTTP_POST && request->hasArg("restart"))
-        ESP.restart();
+    // The server sends the reply only after this function returns, so loop() restarts when it has had time to go out.
+    if (request->method() == HTTP_POST && request->hasArg("restart")) {
+        restartRequestedAt = millis();
+        restartRequested = true;
+    }
 }
 
 void WebUIPlugin::handleBLEScaleList(AsyncWebServerRequest *request) {
@@ -1076,8 +1083,10 @@ void WebUIPlugin::updateOTAStatus(const String &version) {
     doc["updating"] = updating;
     // LittleFS usage metrics
     {
-        size_t total = LittleFS.totalBytes();
-        size_t used = LittleFS.usedBytes();
+        // totalBytes() and usedBytes() each read through the whole storage, this does it once.
+        size_t total = 0;
+        size_t used = 0;
+        esp_littlefs_info("spiffs", &total, &used);
         size_t freeBytes = total > used ? (total - used) : 0;
         doc["spiffsTotal"] = static_cast<uint32_t>(total);
         doc["spiffsUsed"] = static_cast<uint32_t>(used);
